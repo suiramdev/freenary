@@ -442,7 +442,7 @@ describe("calendarMonthDays", () => {
       recurringData({ items: [item({ intervalDays: 7 })] }),
       asOf,
       2026,
-      8,
+      8
     );
     expect(days.length).toBe(30);
     expect(days[0]?.payments).toEqual([]);
@@ -460,7 +460,7 @@ describe("calendarMonthDays", () => {
       }),
       asOf,
       2026,
-      8,
+      8
     );
     expect(days[3]?.balanceMinor).toBeNull();
     expect(days[3]?.payments.length).toBe(1);
@@ -483,7 +483,7 @@ describe("calendarMonthDays", () => {
       }),
       asOf,
       2026,
-      8,
+      8
     );
     expect(days[7]?.balanceMinor).toBe(5000);
     expect(days[7]?.isNegative).toBe(false);
@@ -511,7 +511,7 @@ describe("calendarMonthDays", () => {
       }),
       asOf,
       2026,
-      9,
+      9
     );
     expect(days.length).toBe(31);
     expect(days[0]?.balanceMinor).toBe(94_000);
@@ -526,7 +526,7 @@ describe("calendarMonthDays", () => {
       recurringData({ items: [item()] }),
       asOf,
       2026,
-      8,
+      8
     );
     expect(days[3]?.payments.length).toBe(1);
     expect(days.every((day) => day.balanceMinor === null)).toBe(true);
