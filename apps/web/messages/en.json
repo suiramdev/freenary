@@ -685,6 +685,18 @@
   "budget_recurrence_frequency_quarterly": "Quarterly",
   "budget_recurrence_frequency_weekly": "Weekly",
   "budget_recurring_amount_approx": "≈ {amount}",
+  "budget_recurring_calendar_empty": "No recurring payment falls due in this month.",
+  "budget_recurring_calendar_more": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} more payment",
+        "countPlural=other": "{count} more payments"
+      }
+    }
+  ],
+  "budget_recurring_calendar_negative": "Below zero",
   "budget_recurring_categories_chart_label": "Monthly recurring cost per category",
   "budget_recurring_categories_empty": "No recurring cost by category.",
   "budget_recurring_categories_loading": "Loading recurring costs by category",
@@ -697,6 +709,9 @@
   "budget_recurring_column_next": "Next",
   "budget_recurring_cost_rank_chart_label": "Yearly cost of the most expensive recurring payments, one bar per company, with payments per year on hover",
   "budget_recurring_cost_rank_top": "Top {shown} of {total} by yearly cost",
+  "budget_recurring_display_calendar": "Calendar",
+  "budget_recurring_display_label": "Recurring view",
+  "budget_recurring_display_list": "List",
   "budget_recurring_empty_body": "Freenary needs a few months of transactions from the same company before it can read a cadence.",
   "budget_recurring_empty_title": "No recurring payment detected yet",
   "budget_recurring_filter_cost": "Cost",
