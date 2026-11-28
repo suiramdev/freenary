@@ -104,7 +104,7 @@ jobs:
           POSTGRES_PASSWORD: freenary
           POSTGRES_DB: freenary
         ports:
-          - 5432:5432
+          - "5432:5432"
         options: >-
           --health-cmd "pg_isready -U freenary -d freenary"
           --health-interval 5s
