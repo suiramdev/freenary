@@ -9,7 +9,7 @@ const FAILURE = 1;
 
 export const outOfOrderMigrations = (
   baseMigrationNames: string[],
-  addedMigrationNames: string[],
+  addedMigrationNames: string[]
 ): string[] => {
   const newest = [...baseMigrationNames].toSorted().pop();
 
