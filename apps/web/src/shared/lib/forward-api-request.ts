@@ -29,7 +29,8 @@ const HEADERS_FETCH_INVALIDATES = ["content-encoding", "content-length"];
 
 const BAD_GATEWAY = 502;
 const CLIENT_CLOSED_REQUEST = 499;
-const UPSTREAM_ANSWER_TIMEOUT: Duration.Input = "9 seconds";
+// 120 s is the longest probe the server allows, plus a 15 s margin.
+export const UPSTREAM_ANSWER_TIMEOUT: Duration.Input = "135 seconds";
 
 const BODYLESS_METHODS = new Set(["GET", "HEAD"]);
 
