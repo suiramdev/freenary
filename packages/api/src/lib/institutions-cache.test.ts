@@ -44,7 +44,7 @@ describe("institutionsLoaderWith", () => {
   test("reaches the provider once for two calls within the hour", async () => {
     const { clock, now } = controlledClock();
     const load = institutionsLoaderWith({ now });
-    const { calls, provider } = fakeProvider("enable-banking", []);
+    const { calls, provider } = fakeProvider("powens", []);
 
     expect(await load(provider)).toEqual(BANKS);
 
@@ -57,7 +57,7 @@ describe("institutionsLoaderWith", () => {
   test("reloads the list once the hour has passed", async () => {
     const { clock, now } = controlledClock();
     const load = institutionsLoaderWith({ now });
-    const { calls, provider } = fakeProvider("enable-banking", []);
+    const { calls, provider } = fakeProvider("powens", []);
 
     await load(provider);
 
@@ -71,7 +71,7 @@ describe("institutionsLoaderWith", () => {
   test("does not keep a failed load, and still answers SERVICE_UNAVAILABLE", async () => {
     const { now } = controlledClock();
     const load = institutionsLoaderWith({ now });
-    const { calls, provider } = fakeProvider("enable-banking", [
+    const { calls, provider } = fakeProvider("powens", [
       "unavailable",
       "banks",
     ]);
@@ -87,7 +87,7 @@ describe("institutionsLoaderWith", () => {
   test("keeps each provider's list apart", async () => {
     const { now } = controlledClock();
     const load = institutionsLoaderWith({ now });
-    const first = fakeProvider("enable-banking", []);
+    const first = fakeProvider("mock", []);
     const second = fakeProvider("powens", []);
 
     await load(first.provider);
