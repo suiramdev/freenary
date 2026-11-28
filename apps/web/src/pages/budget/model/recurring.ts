@@ -500,7 +500,7 @@ export const calendarMonthDays = (
   recurring: RecurringData,
   asOf: Date,
   year: number,
-  month: number,
+  month: number
   ): CalendarDay[] => {
     const monthStart = new Date(year, month, 1);
     const monthEnd = new Date(year, month + 1, 0);
@@ -509,7 +509,7 @@ export const calendarMonthDays = (
     const monthPayments = upcomingPayments(
       recurring.items,
       monthStart,
-      daysInMonth - 1,
+      daysInMonth - 1
     );
     let openingBalance = recurring.availableBalanceMinor;
     const gapDays = dayDelta(start, monthStart);
@@ -517,7 +517,7 @@ export const calendarMonthDays = (
       for (const payment of upcomingPayments(
         recurring.items,
         start,
-        gapDays - 1,
+        gapDays - 1
       )) {
         openingBalance -= payment.reportingAmountMinor;
       }
@@ -535,7 +535,7 @@ export const calendarMonthDays = (
       const payments = paymentsByDay.get(index + 1) ?? [];
       const dueMinor = payments.reduce(
         (sum, payment) => sum + payment.reportingAmountMinor,
-        0,
+        0
       );
       let balanceMinor: number | null = null;
       if (balance !== null && dayDelta(start, date) >= 0) {
