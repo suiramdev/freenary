@@ -92,7 +92,7 @@ jobs:
           SERVICE_PASSWORD_POSTGRES=x SERVICE_HEX_64_AUTHSECRET=y SERVICE_URL_WEB=https://freenary.example.com \
             docker compose -f "$RUNNER_TEMP/coolify.yml" config --quiet
 
-migrations:
+  migrations:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
