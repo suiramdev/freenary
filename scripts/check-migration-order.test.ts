@@ -6,6 +6,7 @@ import {
 } from "./check-migration-order";
 
 const NEWEST_ON_DEV = "20261230120000_account_exclusion_and_reasons";
+
 const BASE = [
   "20261201120000_add_notifications",
   "20261210120000_add_user_timezone",
