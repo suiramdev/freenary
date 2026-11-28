@@ -7,7 +7,10 @@ const SUCCESS = 0;
 
 const FAILURE = 1;
 
-export const outOfOrderMigrations = (baseMigrationNames: string[], addedMigrationNames: string[]): string[] => {
+export const outOfOrderMigrations = (
+  baseMigrationNames: string[],
+  addedMigrationNames: string[],
+): string[] => {
   const newest = [...baseMigrationNames].toSorted().pop();
 
   if (newest === undefined) {
@@ -21,7 +24,8 @@ export const migrationFolderNames = (paths: string[]): string[] => {
   const names = new Set<string>();
 
   for (const path of paths) {
-    const match = /^packages\/db\/prisma\/migrations\/(?<name>[^/]+)\//u.exec(path);
+    const match =
+      /^packages\/db\/prisma\/migrations\/(?<name>[^/]+)\//u.exec(path);
 
     const name = match?.groups?.name;
 
@@ -33,40 +37,62 @@ export const migrationFolderNames = (paths: string[]): string[] => {
   return [...names].toSorted();
 };
 
-const gitLines = (args: string[]): Result.Result<string[], Error> => Result.try({
-  catch: (error) => error instanceof Error ? error : new Error(String(error)),
-  try: () => {
-    const spawned = Bun.spawnSync(["git", ...args]);
+const gitLines = (args: string[]): Result.Result<string[], Error> =>
+  Result.try({
+    catch: (error) =>
+      error instanceof Error ? error : new Error(String(error)),
+    try: () => {
+      const spawned = Bun.spawnSync(["git", ...args]);
 
-    if (spawned.exitCode !== 0) {
-      throw new Error(`git ${args.join(" ")} failed: ${spawned.stderr.toString("utf-8").trim()}`);
-    }
+      if (spawned.exitCode !== 0) {
+        throw new Error(
+          `git ${args.join(" ")} failed: ${spawned.stderr.toString("utf-8").trim()}`
+        );
+      }
 
-    const text = spawned.stdout.toString("utf-8");
+      const text = spawned.stdout.toString("utf-8");
 
-    return text.split("\n").flatMap((line) => {
-      const trimmed = line.trim();
+      return text.split("\n").flatMap((line) => {
+        const trimmed = line.trim();
 
-      return trimmed === "" ? [] : [trimmed];
-    });
-  },
-});
+        return trimmed === "" ? [] : [trimmed];
+      });
+    },
+  });
 
 const main = (): number => {
   const baseRef = process.argv[2] ?? "origin/dev";
 
-  const baseResult = gitLines(["ls-tree", "-r", "--name-only", baseRef, "--", MIGRATIONS_DIR]);
+  const baseResult = gitLines([
+    "ls-tree",
+    "-r",
+    "--name-only",
+    baseRef,
+    "--",
+    MIGRATIONS_DIR,
+  ]);
 
   if (Result.isFailure(baseResult)) {
-    process.stderr.write(`check-migration-order: ${baseResult.failure.message}\n`);
+    process.stderr.write(
+      `check-migration-order: ${baseResult.failure.message}\n`
+    );
 
     return FAILURE;
   }
 
-  const addedResult = gitLines(["diff", "--name-only", "--diff-filter=A", `${baseRef}...HEAD`, "--", MIGRATIONS_DIR]);
+  const addedResult = gitLines([
+    "diff",
+    "--name-only",
+    "--diff-filter=A",
+    `${baseRef}...HEAD`,
+    "--",
+    MIGRATIONS_DIR,
+  ]);
 
   if (Result.isFailure(addedResult)) {
-    process.stderr.write(`check-migration-order: ${addedResult.failure.message}\n`);
+    process.stderr.write(
+      `check-migration-order: ${addedResult.failure.message}\n`
+    );
 
     return FAILURE;
   }
@@ -82,7 +108,7 @@ const main = (): number => {
   if (outOfOrder.length > 0) {
     for (const name of outOfOrder) {
       process.stderr.write(
-        `check-migration-order: migration ${name} sorts before the newest migration on ${baseRef} (${newest}); rename it so it sorts after ${newest}.\n`,
+        `check-migration-order: migration ${name} sorts before the newest migration on ${baseRef} (${newest}); rename it so it sorts after ${newest}.\n`
       );
     }
 
@@ -90,7 +116,7 @@ const main = (): number => {
   }
 
   process.stdout.write(
-    `check-migration-order: no added migration sorts before the newest migration on ${baseRef}${newest === undefined ? "" : ` (${newest})`}\n`,
+    `check-migration-order: no added migration sorts before the newest migration on ${baseRef}${newest === undefined ? "" : ` (${newest})`}\n`
   );
 
   return SUCCESS;
