@@ -39,8 +39,7 @@ export const migrationFolderNames = (paths: string[]): string[] => {
 
 const gitLines = (args: string[]): Result.Result<string[], Error> =>
   Result.try({
-    catch: (error) =>
-      error instanceof Error ? error : new Error(String(error)),
+    catch: (error) => error instanceof Error ? error : new Error(String(error)),
     try: () => {
       const spawned = Bun.spawnSync(["git", ...args]);
 
