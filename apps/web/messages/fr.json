@@ -694,6 +694,18 @@
   "budget_recurrence_frequency_quarterly": "Trimestriel",
   "budget_recurrence_frequency_weekly": "Hebdomadaire",
   "budget_recurring_amount_approx": "≈ {amount}",
+  "budget_recurring_calendar_empty": "Aucun paiement récurrent n’est prévu ce mois-ci.",
+  "budget_recurring_calendar_more": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} autre paiement",
+        "countPlural=other": "{count} autres paiements"
+      }
+    }
+  ],
+  "budget_recurring_calendar_negative": "Solde négatif",
   "budget_recurring_categories_chart_label": "Coût récurrent mensuel par catégorie",
   "budget_recurring_categories_empty": "Aucun coût récurrent par catégorie.",
   "budget_recurring_categories_loading": "Chargement des coûts récurrents par catégorie",
@@ -706,6 +718,9 @@
   "budget_recurring_column_next": "Prochain",
   "budget_recurring_cost_rank_chart_label": "Coût annuel des paiements récurrents les plus chers, une barre par entreprise, avec le nombre de paiements par an au survol",
   "budget_recurring_cost_rank_top": "{shown} premiers sur {total} par coût annuel",
+  "budget_recurring_display_calendar": "Calendrier",
+  "budget_recurring_display_label": "Affichage des récurrents",
+  "budget_recurring_display_list": "Liste",
   "budget_recurring_empty_body": "Freenary a besoin de plusieurs mois de transactions de la même entreprise avant de reconnaître une cadence.",
   "budget_recurring_empty_title": "Aucun paiement récurrent détecté",
   "budget_recurring_filter_cost": "Coût",
