@@ -24,8 +24,7 @@ export const migrationFolderNames = (paths: string[]): string[] => {
   const names = new Set<string>();
 
   for (const path of paths) {
-    const match =
-      /^packages\/db\/prisma\/migrations\/(?<name>[^/]+)\//u.exec(path);
+    const match = /^packages\/db\/prisma\/migrations\/(?<name>[^/]+)\//u.exec(path);
 
     const name = match?.groups?.name;
 
@@ -39,6 +38,7 @@ export const migrationFolderNames = (paths: string[]): string[] => {
 
 const gitLines = (args: string[]): Result.Result<string[], Error> =>
   Result.try({
+    catch: (error) => error instanceof Error ? error : new Error(String(error)),
     try: () => {
       const spawned = Bun.spawnSync(["git", ...args]);
 
@@ -56,8 +56,6 @@ const gitLines = (args: string[]): Result.Result<string[], Error> =>
         return trimmed === "" ? [] : [trimmed];
       });
     },
-    catch: (error) =>
-      error instanceof Error ? error : new Error(String(error)),
   });
 
 const main = (): number => {
@@ -73,9 +71,7 @@ const main = (): number => {
   ]);
 
   if (Result.isFailure(baseResult)) {
-    process.stderr.write(
-      `check-migration-order: ${baseResult.failure.message}\n`,
-    );
+    process.stderr.write(`check-migration-order: ${baseResult.failure.message}\n`);
 
     return FAILURE;
   }
@@ -90,9 +86,7 @@ const main = (): number => {
   ]);
 
   if (Result.isFailure(addedResult)) {
-    process.stderr.write(
-      `check-migration-order: ${addedResult.failure.message}\n`,
-    );
+    process.stderr.write(`check-migration-order: ${addedResult.failure.message}\n`);
 
     return FAILURE;
   }
