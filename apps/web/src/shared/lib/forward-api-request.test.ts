@@ -3,12 +3,13 @@ import { gzipSync } from "node:zlib";
 
 import { z } from "zod";
 
-import { forwardApiRequest, isForwardedPath } from "./forward-api-request";
+import { UPSTREAM_ANSWER_TIMEOUT, forwardApiRequest, isForwardedPath } from "./forward-api-request";
 
 const WEB_ORIGIN = "https://app.example.com";
 const UNREACHABLE_ORIGIN = "http://127.0.0.1:1";
 const GZIPPED_BODY = '{"compressed":true}';
 const SLOW_ANSWER_MS = 2000;
+const VERY_SLOW_ANSWER_MS = 10_000;
 
 const echoServer = Bun.serve({
   fetch: async (request) => {
@@ -35,8 +36,8 @@ const echoServer = Bun.serve({
       });
     }
 
-    if (url.pathname === "/rpc/slow") {
-      await Bun.sleep(SLOW_ANSWER_MS);
+    if (url.pathname === "/rpc/slow" || url.pathname === "/rpc/very-slow") {
+      await Bun.sleep(url.pathname === "/rpc/very-slow" ? VERY_SLOW_ANSWER_MS : SLOW_ANSWER_MS);
 
       return new Response("late");
     }
@@ -349,6 +350,12 @@ describe("forwardApiRequest", () => {
     expect(logged).toContain("/rpc/slow");
     expect(logged).not.toContain("SECRET456");
   });
+  it("forwards an answer that arrives after more than 9 seconds", async () => {
+    expect(UPSTREAM_ANSWER_TIMEOUT).toBe("135 seconds");
+    const response = await withServerUrl(echoServer.url.origin, () => forwardApiRequest(new Request(`${WEB_ORIGIN}/rpc/very-slow`)));
+    expect(response?.status).toBe(200);
+    expect(await response?.text()).toBe("late");
+  }, 20_000);
 
   it("answers 499, not 502, when the caller closes the request", async () => {
     const caller = new AbortController();
