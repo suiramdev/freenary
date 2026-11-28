@@ -16,6 +16,7 @@ This page helps you change the database: you edit the Prisma schema, let Prisma 
 ## Steps
 
 1. Edit the model in the matching file of `packages/db/prisma/schema/`, or add a file for a new area. The existing models name their table with `@@map`, such as `@@map("dashboard")`, and describe themselves with `///` comments.
+
 2. Create the migration and apply it to your local database. Pass a snake_case name after the script:
 
 ```bash
@@ -74,10 +75,10 @@ bun scripts/dev.ts logs bootstrap
 
 ## If something goes wrong
 
-- `Error: The datasource.url property is required in your Prisma config file when using prisma migrate status.` (or `migrate dev`) — `DATABASE_URL` is missing. Write it to `apps/server/.env`, as in step 4 of the local path of [Run from source](run-from-source.md#run-the-apps-on-your-machine).
-- `Error: P1001: Can't reach database server at localhost:5432` — PostgreSQL is not running. Start it with `docker compose up -d --wait postgres`.
-- `Following migrations have not yet been applied:` from `prisma migrate status` — your database is behind the migrations folder. Run `(cd packages/db && bun run db:migrate:deploy)`.
-- Type errors on a new field after the migration — the client is stale. Run `bun run db:generate`.
+- `Error: The datasource.url property is required in your Prisma config file when using prisma migrate status.` (or `migrate dev`) → `DATABASE_URL` is missing. Write it to `apps/server/.env`, as in step 4 of the local path of [Run from source](run-from-source.md#run-the-apps-on-your-machine).
+- ``Error: P1001: Can't reach database server at `localhost:5432` `` → PostgreSQL is not running. Start it with `docker compose up -d --wait postgres`.
+- `Following migrations have not yet been applied:` from `prisma migrate status` → your database is behind the migrations folder. Run `(cd packages/db && bun run db:migrate:deploy)`.
+- Type errors on a new field after the migration → the client is stale. Run `bun run db:generate`.
 
 ## Name a new migration while existing migrations are dated ahead
 
@@ -95,6 +96,6 @@ If the newest folder is dated after today, rename the folder Prisma just created
 ## Related
 
 - [Run from source](run-from-source.md)
-- [Run the checks](run-the-checks.md)
+- [Run the checks](run-checks.md)
 - [Compose files](../../reference/compose-files.md)
 - [Architecture](../../explanation/architecture.md)
