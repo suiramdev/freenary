@@ -27,7 +27,7 @@ function weekdayLabels(firstDay: number): string[] {
     const date = new Date(base);
     date.setDate(base.getDate() + offset + index);
     return new Intl.DateTimeFormat(getLocale(), { weekday: "short" }).format(
-      date,
+      date
     );
   });
 }
@@ -208,7 +208,7 @@ export function RecurringCalendar({
                           <span className="shrink-0">
                             {formatCurrency(
                               payment.reportingAmountMinor,
-                              currency,
+                              currency
                             )}
                           </span>
                         </button>
