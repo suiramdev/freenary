@@ -29,6 +29,7 @@ export type PrimaryView = (typeof PRIMARY_VIEWS)[number];
 export type CompanionView = (typeof COMPANION_VIEWS)[number];
 
 export type RecurringView = (typeof RECURRING_VIEWS)[number];
+export type RecurringDisplay = (typeof RECURRING_DISPLAYS)[number];
 
 export type RecurringCompanionView = (typeof RECURRING_COMPANION_VIEWS)[number];
 
@@ -40,6 +41,7 @@ export type BudgetSearchPatch = BudgetSearch;
 
 export const PRIMARY_VIEWS = ["flow", "categories"] as const;
 export const COMPANION_VIEWS = ["fixed", "planned"] as const;
+export const RECURRING_DISPLAYS = ["list", "calendar"] as const;
 export const RECURRING_VIEWS = ["trend", "forecast", "scatter"] as const;
 
 export const RECURRING_COMPANION_VIEWS = [
@@ -104,14 +106,17 @@ export const budgetSearchSchema = transactionListSearchSchema.extend({
   rcat: absentUnlessSlugList(SPENDING_CATEGORIES),
   rcomp: absentUnlessOneOf(RECURRING_COMPANION_VIEWS),
   rconf: absentUnlessSlugList(RECURRENCE_CONFIDENCES),
+  rdisplay: absentUnlessOneOf(RECURRING_DISPLAYS),
   rfreq: absentUnlessSlugList(RECURRENCE_FREQUENCIES),
   rgrp: absentUnlessSlugList(CATEGORY_GROUPS),
   rkind: absentUnlessOneOf(RECURRENCE_KINDS),
   rmax: absentUnlessPositiveAmount,
   rmin: absentUnlessPositiveAmount,
+  rmonth: absentUnlessBoundedInt(0, LAST_MONTH_INDEX),
   rq: absentUnlessNonEmptyText(MAX_SEARCH_TEXT_LENGTH),
   rsort: absentUnlessOneOf(RECURRING_SORT_MODES),
   rview: absentUnlessOneOf(RECURRING_VIEWS),
+  ryear: absentUnlessBoundedInt(EARLIEST_PLAUSIBLE_YEAR, LATEST_PLAUSIBLE_YEAR),
   view: absentUnlessOneOf(PRIMARY_VIEWS),
   year: absentUnlessBoundedInt(EARLIEST_PLAUSIBLE_YEAR, LATEST_PLAUSIBLE_YEAR),
 });
@@ -128,6 +133,7 @@ export const BUDGET_SEARCH_DEFAULTS = {
   companion: "fixed",
   range: "1M",
   rcomp: "categories",
+  rdisplay: "list",
   rkind: "fixed",
   rmax: 0,
   rmin: 0,
@@ -168,6 +174,10 @@ const nextRecurringSearch = (
     BUDGET_SEARCH_DEFAULTS.rcomp
   ),
   rconf: absentWhenEmpty(patch.rconf ?? current.rconf),
+  rdisplay: absentWhenDefault(
+    patch.rdisplay ?? current.rdisplay,
+    BUDGET_SEARCH_DEFAULTS.rdisplay
+),
   rfreq: absentWhenEmpty(patch.rfreq ?? current.rfreq),
   rgrp: absentWhenEmpty(patch.rgrp ?? current.rgrp),
   rkind: absentWhenDefault(
@@ -182,6 +192,7 @@ const nextRecurringSearch = (
     patch.rmin ?? current.rmin,
     BUDGET_SEARCH_DEFAULTS.rmin
   ),
+  rmonth: patch.rmonth ?? current.rmonth,
   rq: absentWhenDefault(patch.rq ?? current.rq, BUDGET_SEARCH_DEFAULTS.rq),
   rsort: absentWhenDefault(
     patch.rsort ?? current.rsort,
@@ -191,6 +202,7 @@ const nextRecurringSearch = (
     patch.rview ?? current.rview,
     BUDGET_SEARCH_DEFAULTS.rview
   ),
+  ryear: patch.ryear ?? current.ryear,
 });
 
 export const nextBudgetSearch = (
