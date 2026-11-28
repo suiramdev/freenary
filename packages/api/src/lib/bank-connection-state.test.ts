@@ -24,7 +24,7 @@ describe("bank connection state", () => {
         institution,
         nonce: "nonce-1",
         original: "csrf-state",
-        providerId: "enable-banking",
+        providerId: "powens",
         returnTo: "settings",
         secret,
         userId,
@@ -34,7 +34,7 @@ describe("bank connection state", () => {
     expect(state).toMatchObject({
       institution,
       original: "csrf-state",
-      providerId: "enable-banking",
+      providerId: "powens",
       returnTo: "settings",
     });
 
@@ -45,7 +45,7 @@ describe("bank connection state", () => {
     const encoded = encodeBankConnectionState({
       institution,
       nonce: "nonce-1",
-      providerId: "enable-banking",
+      providerId: "powens",
       returnTo: "onboarding",
       secret,
       userId,
@@ -60,7 +60,7 @@ describe("bank connection state", () => {
     const encoded = encodeBankConnectionState({
       institution,
       nonce: "nonce-1",
-      providerId: "enable-banking",
+      providerId: "powens",
       returnTo: "onboarding",
       secret,
       userId,
@@ -76,7 +76,7 @@ describe("bank connection state", () => {
       encodeBankConnectionState({
         institution,
         nonce: "nonce-1",
-        providerId: "enable-banking",
+        providerId: "powens",
         returnTo: "onboarding",
         secret,
         userId,
@@ -97,7 +97,7 @@ describe("bank connection state", () => {
       encodeBankConnectionState({
         institution,
         nonce: "nonce-1",
-        providerId: "enable-banking",
+        providerId: "powens",
         returnTo: "onboarding",
         secret,
         userId,
@@ -115,7 +115,7 @@ describe("bank connection state", () => {
         connectionId: "connection-1",
         institution,
         nonce: "nonce-1",
-        providerId: "enable-banking",
+        providerId: "powens",
         returnTo: "settings",
         secret,
         userId,
@@ -139,7 +139,7 @@ describe("bank connection state", () => {
         JSON.stringify({
           hmac: "deadbeef",
           institution,
-          providerId: "enable-banking",
+          providerId: "powens",
         })
       )
     ).toThrow();
