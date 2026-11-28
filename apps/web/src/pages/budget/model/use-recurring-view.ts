@@ -7,6 +7,7 @@ import { BUDGET_SEARCH_DEFAULTS, nextBudgetSearch } from "./search";
 import type {
   BudgetSearchPatch,
   RecurringCompanionView,
+  RecurringDisplay,
   RecurringSortMode,
   RecurringView,
 } from "./search";
@@ -64,10 +65,17 @@ export const useRecurringView = () => {
   const kind: RecurrenceKind = search.rkind ?? BUDGET_SEARCH_DEFAULTS.rkind;
   const sort: RecurringSortMode = search.rsort ?? BUDGET_SEARCH_DEFAULTS.rsort;
   const view: RecurringView = search.rview ?? BUDGET_SEARCH_DEFAULTS.rview;
+  const calendarMonth = search.rmonth;
+  const calendarYear = search.ryear;
+  const display: RecurringDisplay =
+    search.rdisplay ?? BUDGET_SEARCH_DEFAULTS.rdisplay;
 
   return {
     applyPatch,
+    calendarMonth,
+    calendarYear,
     companion,
+    display,
     filter,
     kind,
     searchQuery: search.rq ?? BUDGET_SEARCH_DEFAULTS.rq,
