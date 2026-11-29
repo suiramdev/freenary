@@ -93,7 +93,7 @@ const exportOf = (accounts: ExportedAccount[]): DataExport => ({
       institutionId: "BNP_PARIBAS_FR",
       institutionName: "BNP Paribas",
       lastSyncedAt: null,
-      provider: "enable-banking",
+      provider: "powens",
       status: "ACTIVE",
     },
   ],
