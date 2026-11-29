@@ -22,11 +22,6 @@ const fieldStep = (key: string): CredentialStep => ({ key, kind: "field" });
 const REDIRECT_STEP: CredentialStep = { kind: "redirect" };
 
 const SEQUENCES: Readonly<Record<string, readonly CredentialStep[]>> = {
-  "enable-banking": [
-    fieldStep("ENABLE_BANKING_APP_ID"),
-    REDIRECT_STEP,
-    fieldStep("ENABLE_BANKING_PRIVATE_KEY"),
-  ],
   powens: [
     fieldStep("POWENS_DOMAIN"),
     REDIRECT_STEP,
