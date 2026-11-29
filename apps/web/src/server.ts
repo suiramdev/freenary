@@ -14,7 +14,7 @@ const SECURITY_HEADERS = {
 const PAGE_SECURITY_HEADERS = {
   ...SECURITY_HEADERS,
   "Content-Security-Policy":
-    "img-src 'self' data: blob: https://enablebanking.com; frame-ancestors 'none'",
+        "img-src 'self' data: blob:; frame-ancestors 'none'",
 } as const;
 
 const withHeaders = (
