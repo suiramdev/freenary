@@ -15,8 +15,6 @@ const FIELD_LABELS = {
   AI_BASE_URL: m.setup_field_ai_base_url,
   AI_MODEL: m.setup_field_ai_model,
   EMAIL_FROM: m.setup_field_email_from,
-  ENABLE_BANKING_APP_ID: m.setup_field_enable_banking_app_id,
-  ENABLE_BANKING_PRIVATE_KEY: m.setup_field_enable_banking_private_key,
   POWENS_CLIENT_ID: m.setup_field_powens_client_id,
   POWENS_CLIENT_SECRET: m.setup_field_powens_client_secret,
   POWENS_DOMAIN: m.setup_field_powens_domain,
@@ -32,18 +30,8 @@ const FIELD_LABELS = {
 } satisfies Record<string, Label>;
 
 const POWENS_REGISTER_URL = "https://console.powens.com/auth/register";
-const ENABLE_BANKING_PANEL_URL = "https://enablebanking.com/sign-in/";
 
 const FIELD_HELP: Readonly<Record<string, () => MessagePart[]>> = {
-  ENABLE_BANKING_APP_ID: () =>
-    messageParts(m.setup_field_enable_banking_app_id_help, {
-      panel: link(
-        m.setup_enable_banking_panel_link(),
-        ENABLE_BANKING_PANEL_URL
-      ),
-    }),
-  ENABLE_BANKING_PRIVATE_KEY: () =>
-    messageParts(m.setup_field_enable_banking_private_key_help, {}),
   POWENS_CLIENT_ID: () => messageParts(m.setup_field_powens_client_help, {}),
   POWENS_CLIENT_SECRET: () =>
     messageParts(m.setup_field_powens_client_secret_help, {}),
@@ -55,8 +43,6 @@ const FIELD_HELP: Readonly<Record<string, () => MessagePart[]>> = {
 };
 
 const REDIRECT_HELP: Readonly<Record<string, () => MessagePart[]>> = {
-  "enable-banking": () =>
-    messageParts(m.setup_redirect_enable_banking_help, {}),
   powens: () =>
     messageParts(m.setup_redirect_powens_help, {
       section: strong(POWENS_CLIENT_APPLICATIONS),
@@ -102,7 +88,6 @@ const STATE_LABELS = {
 
 const VARIANT_LABELS = {
   disabled: m.setup_variant_disabled,
-  "enable-banking": m.setup_variant_enable_banking,
   jev: m.setup_variant_jev,
   laya: m.setup_variant_laya,
   llm: m.setup_variant_openai_compatible,
@@ -132,7 +117,6 @@ const VARIANT_DESCRIPTIONS = {
 } satisfies Record<string, Label>;
 
 const VARIANT_GUIDE_PATHS: Record<string, string> = {
-  "enable-banking": "/how-to/configure-enable-banking",
   jev: "/how-to/enable-transaction-categorisation#in-the-app",
   laya: "/how-to/enable-transaction-categorisation#in-env",
   llm: "/how-to/enable-transaction-categorisation#in-the-app",

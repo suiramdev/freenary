@@ -35,7 +35,7 @@ Because of this forwarding, `BETTER_AUTH_URL` (the API's public address) and `CO
 ```text
 browser ──► [reverse proxy, optional] ──► web :3001 ──► server :3000 ──► postgres :5432
                                              │                │
-                                             └ renders pages  ├► bank provider (Powens or Enable Banking)
+                                             └ renders pages  ├► bank provider (Powens)
                                                               ├► email provider (Resend or SMTP), optional
                                                               ├► assistant model, optional
                                                               └► transaction classifier, optional
@@ -72,7 +72,7 @@ The repository is a Bun workspace managed with Turborepo.
 | `apps/server` | `server` | The API server entry point. |
 | `apps/web` | `web` | The web app. |
 | `apps/fumadocs` | `fumadocs` | The documentation site. It renders the `docs/` folder. |
-| `packages/api` | `@freenary/api` | The oRPC routers, bank providers (`powens`, `enable-banking`, `mock`), categorisation and the assistant. |
+| `packages/api` | `@freenary/api` | The oRPC routers, bank providers (`powens`, `mock`), categorisation and the assistant. |
 | `packages/auth` | `@freenary/auth` | The better-auth setup. |
 | `packages/db` | `@freenary/db` | The Prisma schema (`prisma/schema/*.prisma`), migrations and client. |
 | `packages/email` | `@freenary/email` | The Resend and SMTP email adapters. |

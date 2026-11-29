@@ -101,13 +101,13 @@ export const serverEnvSchema = {
       section: "sign-in",
     }),
   BANKING_PROVIDER: z
-    .enum(["powens", "enable-banking", "mock"])
+        .enum(["powens", "mock"])
     .refine((provider) => !(isProduction && provider === "mock"), {
       error: "mock generates bank data and is refused in production",
     })
     .default("powens")
     .describe(
-      "Picks the provider a new bank connection uses: `powens`, `enable-banking`, or `mock`, which generates bank data for development."
+            "Picks the provider a new bank connection uses: `powens`, or `mock`, which generates bank data for development."
     )
     .meta({
       example: "powens",
@@ -212,26 +212,6 @@ export const serverEnvSchema = {
       onError:
         "Unset means no email at all: Freenary sends no one-time code and asks for no address confirmation.",
       section: "email",
-    }),
-  ENABLE_BANKING_APP_ID: z
-    .string()
-    .optional()
-    .describe("The Enable Banking application identifier.")
-    .meta({
-      example: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
-      onError: "Enable Banking needs both of its values.",
-      section: "bank",
-    }),
-  ENABLE_BANKING_PRIVATE_KEY: z
-    .string()
-    .optional()
-    .describe("The Enable Banking PEM private key.")
-    .meta({
-      example:
-        "-----BEGIN PRIVATE KEY-----\\nMIIEvQ...\\n-----END PRIVATE KEY-----",
-      onError: "Enable Banking needs both of its values.",
-      secret: true,
-      section: "bank",
     }),
   FREENARY_BUILD_VERSION: z
     .string()

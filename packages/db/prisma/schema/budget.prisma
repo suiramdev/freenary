@@ -1,12 +1,12 @@
-/// A link to an external banking provider (Powens, Enable Banking).
+/// A link to an external banking provider (Powens).
 /// Hierarchy: User → BankConnection → BankAccount → Transaction.
 model BankConnection {
   id                String   @id @default(cuid())
   userId            String
   user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  /// Provider identifier (e.g. "powens", "enable-banking").
+  /// Provider identifier (e.g. "powens").
   provider          String
-  /// Provider-level handle used to refresh data: Enable Banking session_id, Powens connection id.
+  /// Provider-level handle used to refresh data: Powens connection id.
   providerSessionId String
   /// Nonce of the last callback state exchanged for this connection, so a replayed callback finds it again.
   exchangeNonce     String?
@@ -39,7 +39,7 @@ enum BankConnectionStatus {
   ERROR
 }
 
-/// A user's identity at a provider that scopes data per user (Powens). Enable Banking has none.
+/// A user's identity at a provider that scopes data per user (Powens).
 model BankProviderUser {
   id             String   @id @default(cuid())
   userId         String

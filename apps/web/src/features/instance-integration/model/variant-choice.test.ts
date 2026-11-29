@@ -9,7 +9,7 @@ import {
 
 const bank = {
   requiredForSetup: true,
-  variants: [{ id: "disabled" }, { id: "powens" }, { id: "enable-banking" }],
+    variants: [{ id: "disabled" }, { id: "powens" }],
 };
 
 const categories = {
@@ -38,7 +38,7 @@ describe("offersSkip", () => {
 
 describe("choosableVariants", () => {
   it("leaves the disabled variant out of a required integration", () => {
-    expect(choosableIds(bank)).toEqual(["powens", "enable-banking"]);
+        expect(choosableIds(bank)).toEqual(["powens"]);
   });
 
   it("leaves the disabled variant out of an optional integration", () => {

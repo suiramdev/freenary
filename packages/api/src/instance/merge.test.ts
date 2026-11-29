@@ -278,7 +278,7 @@ describe("environmentVariantOf", () => {
   test("defers to a provider saved in the app", () => {
     const found = environmentVariantOf(
       banking,
-      { BANKING_PROVIDER: "enable-banking" },
+        { BANKING_PROVIDER: "powens" },
       heldFrom({ BANKING_PROVIDER: "powens" }),
       powensFields
     );

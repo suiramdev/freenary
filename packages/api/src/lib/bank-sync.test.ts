@@ -2,8 +2,6 @@ import { describe, expect, it, mock } from "bun:test";
 
 import { Effect } from "effect";
 
-import { enableBankingProvider } from "../providers/enable-banking";
-import { EnableBankingRequestFailed } from "../providers/enable-banking/client";
 import { mockProvider } from "../providers/mock";
 import { PowensConnectionUnusable, powensProvider } from "../providers/powens";
 import { PowensRequestFailed } from "../providers/powens/client";
@@ -146,17 +144,11 @@ describe("importAccountsInSeries", () => {
   });
 });
 
-const enableBankingRejected = (status: number, body: string) =>
-  new EnableBankingRequestFailed({
+const powensRejected = (status: number, body: string) =>
+  new PowensRequestFailed({
     operation: "transactions",
     reason: { body, kind: "rejected", status },
   });
-
-const endedSession = (errorCode: string) =>
-  enableBankingRejected(
-    401,
-    JSON.stringify({ code: 401, error: errorCode, message: "Session is over" })
-  );
 
 const concludeAfter = async (provider: BankingProvider, cause: Error) => {
   const expireConnection = mock(() => Promise.resolve());
@@ -191,18 +183,6 @@ describe("concludeSync", () => {
     }
   );
 
-  it.each(["CLOSED_SESSION", "EXPIRED_SESSION", "REVOKED_SESSION"])(
-    "expires an Enable Banking connection on %s",
-    async (code) => {
-      const { expired } = await concludeAfter(
-        enableBankingProvider,
-        endedSession(code)
-      );
-
-      expect(expired).toBe(true);
-    }
-  );
-
   it.each([
     [
       "a Powens timeout",
@@ -221,22 +201,9 @@ describe("concludeSync", () => {
       }),
     ],
     [
-      "an Enable Banking timeout",
-      enableBankingProvider,
-      new EnableBankingRequestFailed({
-        operation: "transactions",
-        reason: { detail: "TimeoutError", kind: "unreachable" },
-      }),
-    ],
-    [
-      "an Enable Banking 5xx with no JSON",
-      enableBankingProvider,
-      enableBankingRejected(502, "<html>Bad Gateway</html>"),
-    ],
-    [
-      "an Enable Banking 401 about the application",
-      enableBankingProvider,
-      endedSession("UNAUTHORIZED_ACCESS"),
+          "a Powens 401 about the application",
+      powensProvider,
+            powensRejected(401, JSON.stringify({ code: 401, error: "UNAUTHORIZED_ACCESS", message: "Session is over" })),
     ],
   ])("keeps the connection active after %s", async (_, provider, cause) => {
     const { expired, reported } = await concludeAfter(provider, cause);
@@ -245,16 +212,16 @@ describe("concludeSync", () => {
     expect(reported).toHaveLength(1);
   });
 
-  it("recognises a session that ended when an account is read", async () => {
+    it("recognises a Powens connection that needs user action when an account is read", async () => {
     const context = contextFailing([]);
     const failures = await Effect.runPromise(
       importAccountsInSeries(
         {
           ...context,
           provider: {
-            ...enableBankingProvider,
+            ...powensProvider,
             fetchTransactions: () =>
-              Promise.reject(endedSession("EXPIRED_SESSION")),
+              Promise.reject(powensUnusable("passwordExpired")),
           },
         },
         [checking]

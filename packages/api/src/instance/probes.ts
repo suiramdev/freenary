@@ -10,7 +10,6 @@ import { Effect, Option } from "effect";
 
 import { probeAssistantEndpoint } from "../assistant/probe";
 import { probeClassifier } from "../categorisation/classifier/probe";
-import { probeEnableBankingCredentials } from "../providers/enable-banking/probe";
 import { probePowensCredentials } from "../providers/powens/probe";
 
 export type IntegrationProbe = (
@@ -48,22 +47,6 @@ const probePowens: IntegrationProbe = (candidate) => {
   });
 };
 
-const probeEnableBanking: IntegrationProbe = (candidate) => {
-  const { ENABLE_BANKING_APP_ID, ENABLE_BANKING_PRIVATE_KEY } = candidate;
-
-  if (
-    ENABLE_BANKING_APP_ID === undefined ||
-    ENABLE_BANKING_PRIVATE_KEY === undefined
-  ) {
-    return absent("banking", "enable-banking", "ENABLE_BANKING_APP_ID");
-  }
-
-  return probeEnableBankingCredentials({
-    appId: ENABLE_BANKING_APP_ID,
-    privateKey: ENABLE_BANKING_PRIVATE_KEY,
-  });
-};
-
 const probeEmail: IntegrationProbe = (candidate) =>
   probeEmailSettings(emailSettingsOf(candidate));
 
@@ -90,7 +73,6 @@ const probes: Record<string, IntegrationProbe> = {
   "assistant:disabled": nothingToProbe,
   "assistant:openai-compatible": probeAssistant,
   "banking:disabled": nothingToProbe,
-  "banking:enable-banking": probeEnableBanking,
   "banking:mock": nothingToProbe,
   "banking:powens": probePowens,
   "email:disabled": nothingToProbe,

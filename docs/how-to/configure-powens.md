@@ -68,6 +68,5 @@ This page connects Freenary to Powens, the bank provider that links members' ban
 ## Related
 
 - [Choose which banks members can connect with Powens](choose-powens-banks.md)
-- [Configure Enable Banking](configure-enable-banking.md)
-- [Where settings come from](../explanation/settings-sources.md)
+ - [Where settings come from](../explanation/settings-sources.md)
 - [Configuration](../reference/configuration.md#bank-providers)

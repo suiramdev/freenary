@@ -3,9 +3,9 @@ title: Add a bank provider
 description: Implement the BankingProvider interface, register it and make it selectable on the setup screen.
 ---
 
-This page helps you add a bank provider: a service that connects bank accounts and returns their transactions, like Powens and Enable Banking. You implement one interface in `packages/api`, register it, declare its settings, and give the setup screen its labels.
+This page helps you add a bank provider: a service that connects bank accounts and returns their transactions, like Powens. You implement one interface in `packages/api`, register it, declare its settings, and give the setup screen its labels.
 
-In the steps, `<id>` is the provider id, such as `powens` or `enable-banking`. The same string is the provider's key in the registry, the value of `BANKING_PROVIDER`, the variant id on the setup screen and the last segment of its callback path.
+In the steps, `<id>` is the provider id, such as `powens` or `mock`. The same string is the provider's key in the registry, the value of `BANKING_PROVIDER`, the variant id on the setup screen and the last segment of its callback path.
 
 ## Before you start
 
@@ -18,7 +18,7 @@ In the steps, `<id>` is the provider id, such as `powens` or `enable-banking`. T
 
    - `id`: `"<id>"`.
    - `callbackPath`: `"/callback/<id>"`. The server sends the bank's consent page `${CORS_ORIGIN}${callbackPath}` as the redirect URL, and the web route `/callback/$provider` (`apps/web/src/app/routes/callback/$provider.tsx`) receives it for every provider.
-   - `isConfigured`: `true` when the credentials are present. Powens and Enable Banking read them from `settings` of `@freenary/instance-config` in their `client.ts`.
+   - `isConfigured`: `true` when the credentials are present. Powens reads them from `settings` of `@freenary/instance-config` in its `client.ts`.
    - `listInstitutions(country)`: an `Effect` that returns `ProviderInstitution[]`, or fails with `BankInstitutionsUnavailable`.
    - `startConnection(request)`: returns `{ url }`, the consent page to send the user to. It must carry `request.redirectUrl` and `request.state`. When `request.providerSessionId` is set, the user reconnects that connection: return the page that reopens it if the provider has one, or a new consent page.
    - `completeConnection(request)`: reads `request.callbackParams` (the query string of the callback) and returns a `CompletedConnection` with its accounts. `request.providerSessionId` is set for a reconnection. If the account ids differ from the first consent, return each account's `identificationHash` or `iban`, so `packages/api/src/lib/reopen-connection.ts` finds the stored account.
@@ -32,7 +32,6 @@ In the steps, `<id>` is the provider id, such as `powens` or `enable-banking`. T
 
    ```ts
    const providers: Record<string, BankingProvider> = {
-     [enableBankingProvider.id]: enableBankingProvider,
      [exampleProvider.id]: exampleProvider,
      [powensProvider.id]: powensProvider,
      ...developmentOnlyProviders,
@@ -42,7 +41,7 @@ In the steps, `<id>` is the provider id, such as `powens` or `enable-banking`. T
 3. Add `<id>` to the `BANKING_PROVIDER` enum in `packages/env/src/schema.ts`, and update its `.describe()` sentence:
 
    ```ts
-   BANKING_PROVIDER: z.enum(["powens", "enable-banking", "example", "mock"]);
+   BANKING_PROVIDER: z.enum(["powens", example", "mock"]);
    ```
 
    Declare each credential the provider needs as a new key of the same schema, with `section: "bank"` in `.meta()`, then run `bun run env:sync`. [Add an environment variable](add-an-environment-variable.md) has the details.
@@ -75,7 +74,7 @@ In the steps, `<id>` is the provider id, such as `powens` or `enable-banking`. T
 
 7. To ask for the credentials one at a time, like **Connect Powens** does, add a sequence for `<id>` to `SEQUENCES` in `apps/web/src/features/instance-integration/model/credential-steps.ts`, with a `REDIRECT_STEP` where the redirect URL belongs. Without a sequence, the screen shows all the fields together.
 
-8. Write tests next to the code, named `*.test.ts`, as the `map-*.test.ts` files of Powens and Enable Banking do for the provider's responses.
+8. Write tests next to the code, named `*.test.ts`, as the `map-*.test.ts` files of Powens do for the provider's responses.
 
 ## Check that it works
 
@@ -106,6 +105,5 @@ In the steps, `<id>` is the provider id, such as `powens` or `enable-banking`. T
 ## Related
 
 - [Configure Powens](../configure-powens.md)
-- [Configure Enable Banking](../configure-enable-banking.md)
 - [Where settings come from](../../explanation/settings-sources.md)
 - [Bank provider settings](../../reference/configuration.md#bank-providers)

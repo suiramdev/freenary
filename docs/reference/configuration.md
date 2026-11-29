@@ -101,13 +101,9 @@ Bank provider — leave every value unset to skip the bank-connection step.
 
 Powens: create a domain and a client application at https://console.powens.com, whitelist `https://<web origin>/callback/powens` as a redirect URL of that client.
 
-Enable Banking: register an app at https://enablebanking.com and download the private key .pem file. It needs BANKING_PROVIDER=enable-banking.
-
 | Variable | Default | What it does | Absent or wrong |
 | --- | --- | --- | --- |
-| `BANKING_PROVIDER` | `powens` | Picks the provider a new bank connection uses: `powens`, `enable-banking`, or `mock`, which generates bank data for development. | Any other value stops the start, and so does `mock` when `NODE_ENV` is `production`. |
-| `ENABLE_BANKING_APP_ID` | unset | The Enable Banking application identifier. | Enable Banking needs both of its values. |
-| `ENABLE_BANKING_PRIVATE_KEY` | unset | The Enable Banking PEM private key. | Enable Banking needs both of its values. |
+| `BANKING_PROVIDER` | `powens` | Picks the provider a new bank connection uses: `powens`, or `mock`, which generates bank data for development. | Any other value stops the start, and so does `mock` when `NODE_ENV` is `production`. |
 | `POWENS_CLIENT_ID` | unset | The Powens client identifier. | Powens needs all three of its values. |
 | `POWENS_CLIENT_SECRET` | unset | The Powens client secret. | Powens needs all three of its values. |
 | `POWENS_DOMAIN` | unset | The Powens domain, for example `acme-sandbox`. A value that ends with `.biapi.pro` also works. | Powens needs all three of its values. |

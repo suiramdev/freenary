@@ -80,7 +80,6 @@ describe("the mock bank in production", async () => {
     expect(production.listedVariants).toEqual([
       "disabled",
       "powens",
-      "enable-banking",
     ]);
   });
 
@@ -111,7 +110,6 @@ describe("the mock bank in development", async () => {
     expect(development.listedVariants).toEqual([
       "disabled",
       "powens",
-      "enable-banking",
       "mock",
     ]);
   });

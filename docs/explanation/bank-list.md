@@ -23,10 +23,6 @@ Freenary calls `GET /connectors?expand=countries` on the Powens domain. Powens a
 
 Freenary then drops the connectors that Powens marks as hidden or restricted, and the ones that offer neither the `bank` nor the `wealth` product. A connector can list several countries; Freenary labels it with the first country Powens lists.
 
-### Enable Banking
-
-Freenary calls `GET /aspsps` with no country and keeps every bank in the answer, with the country, BIC and logo Enable Banking returns.
-
 ### Mock provider
 
 The mock provider, for development, returns a fixed catalogue labelled France.
@@ -35,4 +31,3 @@ The mock provider, for development, returns a fixed catalogue labelled France.
 
 - [Choose which banks members can connect with Powens](../how-to/choose-powens-banks.md)
 - [Configure Powens](../how-to/configure-powens.md)
-- [Configure Enable Banking](../how-to/configure-enable-banking.md)

@@ -128,8 +128,6 @@ const SECTIONS: Section[] = [
       "Bank provider — leave every value unset to skip the bank-connection step.",
       "Powens: create a domain and a client application at https://console.powens.com,",
       "whitelist https://<web origin>/callback/powens as a redirect URL of that client.",
-      "Enable Banking: register an app at https://enablebanking.com and download the",
-      "private key .pem file. It needs BANKING_PROVIDER=enable-banking.",
     ],
     title: "Bank providers",
   },

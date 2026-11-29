@@ -177,7 +177,7 @@ Freenary answers on this computer alone: other devices on your network cannot op
 
 You see the message **Account created successfully**, and the browser opens the setup screen. Its progress bar shows three steps, **Bank**, **Categories** and **Done**, and the first page is titled **Bank provider**.
 
-![The setup screen on the Bank step, titled Bank provider, with Powens marked Recommended and Enable Banking](../images/03-setup-bank-provider.png)
+![The setup screen on the Bank step, titled Bank provider, with Powens marked Recommended](../images/03-setup-bank-provider.png)
 
 ## You're done
 
