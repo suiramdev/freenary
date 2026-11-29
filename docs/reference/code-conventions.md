@@ -95,7 +95,7 @@ The modules in use are `Effect`, `Data`, `Option`, `Match`, `Result`, `Schema`, 
 | `Effect.fn("<area>.<operation>")` with a generator | Named effect functions, in `packages/api` (providers, probes, `instance/release.ts`), `packages/instance-config` and `packages/email`. | `packages/api/src/providers/powens/probe.ts` (`"powens.probe"`) |
 | `Effect.mapError` | Turns one error into another. | `packages/api/src/providers/powens/index.ts` |
 | `Option.liftThrowable` | Turns a throwing function, such as `JSON.parse` or `getProvider`, into one that returns an `Option`. | `packages/api/src/routers/bank-connection.ts` |
-| `Schema.decodeUnknown*` | Decodes the responses of outside HTTP services (Powens, Enable Banking, classifiers, the assistant probe, the release check). Zod covers API inputs, the environment and web search parameters. | `packages/api/src/providers/powens/client.ts` |
+| `Schema.decodeUnknown*` | Decodes the responses of outside HTTP services (Powens, classifiers, the assistant probe, the release check). Zod covers API inputs, the environment and web search parameters. | `packages/api/src/providers/powens/client.ts` |
 | `Effect.result` | Returns success or failure as a `Result` value, read with `Result.isFailure` or `Result.match`. | `packages/api/src/routers/instance.ts` |
 | `Effect.retry` and `Effect.repeat` with `Schedule` | Polling and retries. | `apps/web/src/features/instance-integration/api/wait-for-server.ts` |
 | `Effect.runFork` | Background work that the caller does not await. | `packages/api/src/lib/bank-sync.ts`, `packages/api/src/categorisation/run.ts`, `packages/api/src/instance/release.ts` |
