@@ -3,7 +3,7 @@ import { describe, expect, it } from "bun:test";
 import { needsSwitchConfirmation } from "./switch-confirmation";
 
 const powensWithOneConnection = {
-  chosenVariantId: "enable-banking",
+    chosenVariantId: "mock",
   connectionCount: 1,
   currentVariantId: "powens",
   integrationId: "banking",
