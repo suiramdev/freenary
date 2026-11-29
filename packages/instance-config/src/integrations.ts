@@ -65,18 +65,6 @@ const bankingIntegration: Integration = {
       id: "powens",
       recommended: true,
     },
-    {
-      discriminantValue: "enable-banking",
-      fields: [
-        { key: "ENABLE_BANKING_APP_ID", kind: "text", required: true },
-        {
-          key: "ENABLE_BANKING_PRIVATE_KEY",
-          kind: "secret-block",
-          required: true,
-        },
-      ],
-      id: "enable-banking",
-    },
     ...developmentOnlyBankingVariants,
   ],
 };
