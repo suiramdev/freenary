@@ -11,7 +11,7 @@ The first source is the environment of the server process. With the Compose stac
 
 The second source is settings saved from the app. The operator, the account that claimed the instance (see [First run and the operator](first-run-and-operator.md)), saves them on the setup screen or in **Settings** › **Services**. Only four integrations can be saved this way, and only these keys:
 
-- **Bank provider**: `BANKING_PROVIDER`, the three `POWENS_` value.
+- **Bank provider**: `BANKING_PROVIDER`, the three `POWENS_` values.
 - **Email delivery**: `EMAIL_PROVIDER`, `EMAIL_FROM`, `RESEND_API_KEY` and the `SMTP_` values.
 - **Assistant model**: `AI_BASE_URL`, `AI_MODEL` and `AI_API_KEY`.
 - **Categorisation model**: `TRANSACTION_CLASSIFIER`, `TRANSACTION_CLASSIFIER_URL`, `TRANSACTION_CLASSIFIER_MODEL` and `TRANSACTION_CLASSIFIER_API_KEY`.
