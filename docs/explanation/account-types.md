@@ -33,13 +33,9 @@ Each account has one type, stored in the `type` column of `bank_account`.
 ## Where the type comes from
 
 - **Powens** reports a type for each account on every sync. `packages/api/src/providers/powens/map-account.ts` maps it, for example `livret_a` to `LIVRET_A`, `pea` to `PEA` and `market` to `BROKERAGE`.
-- **Enable Banking** reports an ISO 20022 cash account type when the bank is connected. `CACC` and `CASH` become `CHECKING`, `CARD` becomes `CARD`, `LOAN` becomes `LOAN` and `SVGS` becomes `SAVINGS`. The type is read once, when the connection is made.
-
-  > **TODO (unverified):** check that Enable Banking sends `cash_account_type` and `product` for the accounts of a French bank.
-
 - When the provider gives only `SAVINGS` or `UNKNOWN`, Freenary reads the product and account names. A name such as `LIVRET A`, `LDDS`, `Livret d'Épargne Populaire`, `PEL`, `CEL`, `PEA-PME` or `Compte à terme` gives the matching type. Any other type the provider sends is kept as it is.
 
-An account imported before these types existed keeps its old type until Powens reports it again on the next sync. An Enable Banking account keeps its old type until the bank is connected again.
+An account imported before these types existed keeps its old type until Powens reports it again on the next sync.
 
 ## Which figure counts which account
 
