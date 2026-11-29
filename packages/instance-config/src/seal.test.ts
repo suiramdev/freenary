@@ -64,10 +64,10 @@ describe("seal", () => {
     const pem =
       "-----BEGIN PRIVATE KEY-----\nMIIEvQ==\n-----END PRIVATE KEY-----";
 
-    const sealed = seal(SECRET, "ENABLE_BANKING_PRIVATE_KEY", pem);
+    const sealed = seal(SECRET, "POWENS_CLIENT_SECRET", pem);
 
     expect(
-      Result.getOrThrow(unseal(SECRET, "ENABLE_BANKING_PRIVATE_KEY", sealed))
+      Result.getOrThrow(unseal(SECRET, "POWENS_CLIENT_SECRET", sealed))
     ).toBe(pem);
   });
 });
