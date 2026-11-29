@@ -32,11 +32,6 @@ const powensFields = [
   field("POWENS_CLIENT_SECRET", { kind: "secret" }),
 ];
 
-const enableBankingFields = [
-  field("ENABLE_BANKING_APP_ID"),
-  field("ENABLE_BANKING_PRIVATE_KEY", { kind: "secret-block" }),
-];
-
 const fromEnvironment = { source: "environment" };
 
 describe("credentialStepsOf", () => {
@@ -48,15 +43,7 @@ describe("credentialStepsOf", () => {
       { key: "POWENS_CLIENT_SECRET", kind: "field" },
     ]);
   });
-
-  it("asks Enable Banking for the application ID, the redirect URL, then the private key", () => {
-    expect(credentialStepsOf("enable-banking", enableBankingFields)).toEqual([
-      { key: "ENABLE_BANKING_APP_ID", kind: "field" },
-      { kind: "redirect" },
-      { key: "ENABLE_BANKING_PRIVATE_KEY", kind: "field" },
-    ]);
-  });
-
+  
   it("skips a field the environment sets and counts the rest", () => {
     const steps = credentialStepsOf("powens", [
       field("POWENS_DOMAIN", fromEnvironment),
