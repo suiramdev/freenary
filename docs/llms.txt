@@ -1,6 +1,6 @@
 # Freenary
 
-> Freenary is a self-hosted, open-source personal finance app (AGPL-3.0-or-later). It runs as four Docker Compose services (postgres, migrate, server, web), connects to banks through Powens or Enable Banking, and stores everything in PostgreSQL. The web app on port 3001 forwards /api/auth, /rpc, /ai/chat, /api-reference and /mcp to the API server, so a deployment has one public address. Only POSTGRES_PASSWORD and BETTER_AUTH_SECRET are required to start; the first account to sign in becomes the operator.
+> Freenary is a self-hosted, open-source personal finance app (AGPL-3.0-or-later). It runs as four Docker Compose services (postgres, migrate, server, web), connects to banks through Powens, and stores everything in PostgreSQL. The web app on port 3001 forwards /api/auth, /rpc, /ai/chat, /api-reference and /mcp to the API server, so a deployment has one public address. Only POSTGRES_PASSWORD and BETTER_AUTH_SECRET are required to start; the first account to sign in becomes the operator.
 
 Every page is plain Markdown.
 
@@ -18,7 +18,6 @@ Every page is plain Markdown.
 - [Build the images from source](how-to/build-images-from-source.md): docker build and build: in Compose
 - [Configure Powens](how-to/configure-powens.md): default bank provider, in the app or in .env
 - [Choose which banks members can connect with Powens](how-to/choose-powens-banks.md): activate connectors in the Powens console; only activated ones reach Freenary
-- [Configure Enable Banking](how-to/configure-enable-banking.md): alternative bank provider
 - [Configure email](how-to/configure-email.md): Resend or SMTP
 - [Add sign-in providers](how-to/add-sign-in-providers.md): Google, Apple, OIDC
 - [Enable the assistant](how-to/enable-the-assistant.md): OpenAI-compatible model
