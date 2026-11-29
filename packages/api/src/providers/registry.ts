@@ -14,6 +14,7 @@ const providers: Record<string, BankingProvider> = {
 
 export const getProvider = (id: string): BankingProvider => {
   const provider = providers[id];
+
   if (!provider) {
     throw new Error(`Unknown banking provider: ${id}`);
   }
