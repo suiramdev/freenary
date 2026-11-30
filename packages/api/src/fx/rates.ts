@@ -11,6 +11,7 @@ const DEFAULT_HISTORY_DAYS = 2 * 365;
 const LOOKBACK_DAYS = 14;
 const DAYS_PER_REQUEST = 366;
 const REFRESH_INTERVAL = "6 hours";
+const CURRENCY_LIST_TIMEOUT = "5 seconds";
 const INSERT_BATCH_SIZE = 5000;
 const FIRST_EUR_DAY = "1999-01-01";
 
@@ -44,19 +45,23 @@ interface RequestRange {
   startDay: string;
 }
 
+export interface RateRequest extends RequestRange {
+  currencies: string[];
+}
+
 export interface StoredRange {
-  earliest: Date | null;
-  latest: Date | null;
+  earliest: Date;
+  latest: Date;
 }
 
 export const missingRateRanges = (
-  stored: StoredRange,
+  stored: StoredRange | undefined,
   earliestNeeded: Date,
   today: Date
 ): DayRange[] => {
   const wantedStart = laterDay(isoDay(earliestNeeded), FIRST_EUR_DAY);
 
-  if (stored.earliest === null || stored.latest === null) {
+  if (stored === undefined) {
     return [{ startDay: wantedStart }];
   }
 
@@ -101,15 +106,109 @@ export const requestRanges = (range: DayRange, today: Date): RequestRange[] => {
 };
 
 export const plannedRateRequests = (
-  stored: StoredRange,
+  currencies: readonly string[],
+  stored: ReadonlyMap<string, StoredRange>,
   earliestNeeded: Date,
   today: Date
-): RequestRange[] =>
-  missingRateRanges(stored, earliestNeeded, today).flatMap((range) =>
-    range.endDay === undefined
-      ? requestRanges(range, today)
-      : requestRanges(range, today).toReversed()
+): RateRequest[] => {
+  const groups = new Map<string, { currencies: string[]; range: DayRange }>();
+
+  for (const currency of currencies) {
+    for (const range of missingRateRanges(
+      stored.get(currency),
+      earliestNeeded,
+      today
+    )) {
+      const key = `${range.startDay}/${range.endDay ?? ""}`;
+      const group = groups.get(key);
+
+      if (group) {
+        group.currencies.push(currency);
+      } else {
+        groups.set(key, { currencies: [currency], range });
+      }
+    }
+  }
+
+  return [...groups.values()].flatMap(({ currencies: quoted, range }) => {
+    const requests = requestRanges(range, today);
+
+    return (range.endDay === undefined ? requests : requests.toReversed()).map(
+      (request) => ({ ...request, currencies: quoted })
+    );
+  });
+};
+
+export const currenciesInUse = async (): Promise<string[]> => {
+  const [accounts, balances, transactions, originals, holdings, members] =
+    await Promise.all([
+      prisma.bankAccount.findMany({
+        distinct: ["currency"],
+        select: { currency: true },
+      }),
+      prisma.accountBalance.findMany({
+        distinct: ["currency"],
+        select: { currency: true },
+      }),
+      prisma.transaction.findMany({
+        distinct: ["currency"],
+        select: { currency: true },
+      }),
+      prisma.transaction.findMany({
+        distinct: ["originalCurrency"],
+        select: { originalCurrency: true },
+      }),
+      prisma.holding.findMany({
+        distinct: ["currency"],
+        select: { currency: true },
+      }),
+      prisma.user.findMany({
+        distinct: ["reportingCurrency"],
+        select: { reportingCurrency: true },
+      }),
+    ]);
+
+  const codes = [
+    ...accounts.map((row) => row.currency),
+    ...balances.map((row) => row.currency),
+    ...transactions.map((row) => row.currency),
+    ...originals.map((row) => row.originalCurrency),
+    ...holdings.map((row) => row.currency),
+    ...members.map((row) => row.reportingCurrency),
+  ];
+
+  return [
+    ...new Set(
+      codes.filter(
+        (code): code is string => code !== null && code !== REFERENCE_CURRENCY
+      )
+    ),
+  ].toSorted();
+};
+
+const storedRanges = async (
+  currencies: readonly string[]
+): Promise<Map<string, StoredRange>> => {
+  const groups = await prisma.exchangeRate.groupBy({
+    _max: { date: true },
+    _min: { date: true },
+    by: ["currency"],
+    where: { currency: { in: [...currencies] } },
+  });
+
+  return new Map(
+    groups.flatMap((group) =>
+      group._min.date && group._max.date
+        ? [
+            [
+              group.currency,
+              { earliest: group._min.date, latest: group._max.date },
+            ] as const,
+          ]
+        : []
+    )
   );
+};
 
 const earliestNeededDay = async (today: Date): Promise<Date> => {
   const transactions = await prisma.transaction.aggregate({
@@ -151,35 +250,39 @@ export const refreshExchangeRates = Effect.fn("fx.refreshExchangeRates")(
     fetchResponse: FetchResponse,
     today: Date = new Date()
   ) {
-    const [stored, earliestNeeded] = yield* Effect.tryPromise({
+    const inUse = yield* Effect.tryPromise({
       catch: notStored,
-      try: () =>
-        Promise.all([
-          prisma.exchangeRate.aggregate({
-            _max: { date: true },
-            _min: { date: true },
-          }),
-          earliestNeededDay(today),
-        ]),
+      try: currenciesInUse,
     });
 
-    const requests = plannedRateRequests(
-      { earliest: stored._min.date, latest: stored._max.date },
-      earliestNeeded,
-      today
-    );
-
-    if (requests.length === 0) {
+    if (inUse.length === 0) {
       return 0;
     }
 
-    const currencies = yield* fetchCurrencies(fetchResponse);
+    const [stored, earliestNeeded] = yield* Effect.tryPromise({
+      catch: notStored,
+      try: () => Promise.all([storedRanges(inUse), earliestNeededDay(today)]),
+    });
+
+    const planned = plannedRateRequests(inUse, stored, earliestNeeded, today);
+
+    if (planned.length === 0) {
+      return 0;
+    }
+
+    const listed = new Set(yield* fetchCurrencies(fetchResponse));
+    const requests = planned.flatMap((request) => {
+      const currencies = request.currencies.filter((code) => listed.has(code));
+
+      return currencies.length === 0 ? [] : [{ ...request, currencies }];
+    });
+
     let added = 0;
 
     for (const range of requests) {
       const fetched = yield* fetchRates(
         fetchResponse,
-        currencies,
+        range.currencies,
         range.startDay,
         range.endDay
       );
@@ -270,15 +373,32 @@ export const loadRateBook = async (
   to: Date
 ): Promise<RateBook> => rateBookOf(await ratesBetween(currencies, from, to));
 
-export const availableRateCurrencies = async (): Promise<string[]> => {
+const storedRateCurrencies = async (): Promise<string[]> => {
   const rows = await prisma.exchangeRate.findMany({
     distinct: ["currency"],
-    orderBy: { currency: "asc" },
     select: { currency: true },
   });
 
-  return [REFERENCE_CURRENCY, ...rows.map((row) => row.currency)].toSorted();
+  return rows.map((row) => row.currency);
 };
+
+export const reportingCurrencyChoices = Effect.fn(
+  "fx.reportingCurrencyChoices"
+)(function* reportingCurrencyChoices(fetchResponse: FetchResponse) {
+  const stored = Effect.promise(storedRateCurrencies);
+  const currencies = yield* fetchCurrencies(fetchResponse).pipe(
+    Effect.timeoutOrElse({
+      duration: CURRENCY_LIST_TIMEOUT,
+      orElse: () => stored,
+    }),
+    Effect.catchTag("ExchangeRatesUnavailable", () => stored)
+  );
+
+  return [REFERENCE_CURRENCY, ...currencies].toSorted();
+});
+
+export const rateCurrencyOptions = (): Promise<string[]> =>
+  Effect.runPromise(reportingCurrencyChoices(fetch));
 
 export const latestRateDate = async (): Promise<Date | null> => {
   const latest = await prisma.exchangeRate.aggregate({ _max: { date: true } });

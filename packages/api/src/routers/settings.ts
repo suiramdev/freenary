@@ -3,7 +3,11 @@ import type { TransactionClient } from "@freenary/db";
 import { ORPCError } from "@orpc/server";
 import { z } from "zod";
 
-import { availableRateCurrencies, latestRateDate } from "../fx/rates";
+import {
+  latestRateDate,
+  rateCurrencyOptions,
+  refreshExchangeRatesNow,
+} from "../fx/rates";
 import { protectedProcedure } from "../index";
 import { budgetMonthSettingInput } from "../lib/budget-month";
 import {
@@ -172,7 +176,7 @@ const CURRENCY_CODE = /^[A-Z]{3}$/u;
 const reportingCurrencyOf = async (userId: string) => {
   const [setting, rated, ratesAsOf] = await Promise.all([
     userCurrencySetting(userId),
-    availableRateCurrencies(),
+    rateCurrencyOptions(),
     latestRateDate(),
   ]);
 
@@ -494,6 +498,10 @@ export const settingsRouter = {
         data: { reportingCurrency: input.currency },
         where: { id: userId },
       });
+
+      if (input.currency !== null) {
+        void refreshExchangeRatesNow();
+      }
 
       return reportingCurrencyOf(userId);
     }),

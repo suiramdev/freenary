@@ -26,7 +26,7 @@ Account balances list every currency the account holds, such as `€1,200.00 · 
 
 ## The reporting currency
 
-Totals add up money from different currencies, so Freenary converts them into one currency, the reporting currency. Each member chooses it in **Settings** › **Budget** under **Reporting currency**. **Automatic** follows the currency most of the member's current accounts use, and falls back to every account, then to euros. The choice is stored in the `reportingCurrency` column of the `user` table; empty means automatic. The list offers euros and every currency that has an exchange rate.
+Totals add up money from different currencies, so Freenary converts them into one currency, the reporting currency. Each member chooses it in **Settings** › **Budget** under **Reporting currency**. **Automatic** follows the currency most of the member's current accounts use, and falls back to every account, then to euros. The choice is stored in the `reportingCurrency` column of the `user` table; empty means automatic. The list offers euros and every currency Frankfurter lists. When Frankfurter does not answer within 5 seconds, the list offers euros and the currencies that have stored rates. Saving a currency other than euros starts a download of its rates.
 
 These figures are in the reporting currency:
 
@@ -39,7 +39,7 @@ Budget lines are amounts in the reporting currency. Changing the reporting curre
 
 ## Where the rates come from
 
-The server downloads euro exchange rates from [Frankfurter](https://frankfurter.dev), at `https://api.frankfurter.dev/v2`. Frankfurter is free, needs no account or API key, and gathers the reference rates of over 100 sources, most of them central banks. Freenary asks it for every currency it lists, such as the US dollar or the Vietnamese dong, and leaves out crypto-assets and precious metals. Freenary stores the rates in the `exchange_rate` table, one row per currency and day, as units of the currency for one euro. A rate between two other currencies goes through the euro.
+The server downloads euro exchange rates from [Frankfurter](https://frankfurter.dev), at `https://api.frankfurter.dev/v2`. Frankfurter is free, needs no account or API key, and gathers the reference rates of over 100 sources, most of them central banks. Freenary only asks for the currencies in use other than the euro: the currencies of accounts, account balances, transactions, the original currencies of transactions, holdings, and the reporting currencies members chose. It skips a currency Frankfurter does not list as a currency, such as a crypto-asset or a precious metal. An install where everything is in euros downloads nothing. Freenary stores the rates in the `exchange_rate` table, one row per currency and day, as units of the currency for one euro. A rate between two other currencies goes through the euro.
 
 When several sources publish the same currency, Frankfurter returns one blended rate, not the rate of one source. As its [methodology](https://frankfurter.dev/methodology/) describes, for each day it:
 
@@ -50,7 +50,7 @@ When several sources publish the same currency, Frankfurter returns one blended 
 
 A blended rate is Frankfurter's own figure, not an official rate from one institution. Frankfurter can still adjust a recent one as late sources publish; Freenary keeps the rate it downloaded first.
 
-The server asks for missing days when it starts, every 6 hours, and before it pairs internal transfers after a sync. The first download reaches back two years, or to the oldest transaction when that is older. Later downloads only add the days that are missing. Pages never call Frankfurter: every conversion reads the stored rates.
+The server asks for missing days when it starts, every 6 hours, before it pairs internal transfers after a sync, and after a member saves a reporting currency. It works out the missing days for each currency. A currency seen for the first time, such as the currency of a newly synced account, gets two years of rates, or rates back to the oldest transaction when that is older, and never before 1 January 1999. A currency already stored only gets the days it is missing. Currencies missing the same days are asked for in one request. Conversions never call Frankfurter: they read the stored rates. Only the **Reporting currency** list asks Frankfurter which currencies it has.
 
 When the download fails, the server logs `[exchange-rates] The Frankfurter exchange rates could not be read:` with the reason, keeps the stored rates and tries again 6 hours later. **Settings** shows the date of the last rate under **Reporting currency**.
 
