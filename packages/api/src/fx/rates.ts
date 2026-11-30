@@ -12,6 +12,7 @@ const LOOKBACK_DAYS = 14;
 const DAYS_PER_REQUEST = 366;
 const REFRESH_INTERVAL = "6 hours";
 const INSERT_BATCH_SIZE = 5000;
+const FIRST_EUR_DAY = "1999-01-01";
 
 class ExchangeRatesNotStored extends Data.TaggedError(
   "ExchangeRatesNotStored"
@@ -30,6 +31,19 @@ const isoDay = (date: Date): string => date.toISOString().slice(0, 10);
 
 const dayBefore = (date: Date): Date => new Date(date.getTime() - MS_PER_DAY);
 
+const laterDay = (first: string, second: string): string =>
+  first > second ? first : second;
+
+interface DayRange {
+  endDay?: string;
+  startDay: string;
+}
+
+interface RequestRange {
+  endDay: string;
+  startDay: string;
+}
+
 export interface StoredRange {
   earliest: Date | null;
   latest: Date | null;
@@ -39,14 +53,14 @@ export const missingRateRanges = (
   stored: StoredRange,
   earliestNeeded: Date,
   today: Date
-): { endDay?: string; startDay: string }[] => {
-  const wantedStart = isoDay(earliestNeeded);
+): DayRange[] => {
+  const wantedStart = laterDay(isoDay(earliestNeeded), FIRST_EUR_DAY);
 
   if (stored.earliest === null || stored.latest === null) {
     return [{ startDay: wantedStart }];
   }
 
-  const ranges: { endDay?: string; startDay: string }[] = [];
+  const ranges: DayRange[] = [];
 
   if (wantedStart < isoDay(stored.earliest)) {
     ranges.push({
@@ -64,12 +78,9 @@ export const missingRateRanges = (
   return ranges;
 };
 
-export const requestRanges = (
-  range: { endDay?: string; startDay: string },
-  today: Date
-): { endDay: string; startDay: string }[] => {
+export const requestRanges = (range: DayRange, today: Date): RequestRange[] => {
   const end = new Date(`${range.endDay ?? isoDay(today)}T00:00:00.000Z`);
-  const requests: { endDay: string; startDay: string }[] = [];
+  const requests: RequestRange[] = [];
 
   for (
     let start = new Date(`${range.startDay}T00:00:00.000Z`);
@@ -88,6 +99,17 @@ export const requestRanges = (
 
   return requests;
 };
+
+export const plannedRateRequests = (
+  stored: StoredRange,
+  earliestNeeded: Date,
+  today: Date
+): RequestRange[] =>
+  missingRateRanges(stored, earliestNeeded, today).flatMap((range) =>
+    range.endDay === undefined
+      ? requestRanges(range, today)
+      : requestRanges(range, today).toReversed()
+  );
 
 const earliestNeededDay = async (today: Date): Promise<Date> => {
   const transactions = await prisma.transaction.aggregate({
@@ -141,22 +163,20 @@ export const refreshExchangeRates = Effect.fn("fx.refreshExchangeRates")(
         ]),
     });
 
-    const ranges = missingRateRanges(
+    const requests = plannedRateRequests(
       { earliest: stored._min.date, latest: stored._max.date },
       earliestNeeded,
       today
     );
 
-    if (ranges.length === 0) {
+    if (requests.length === 0) {
       return 0;
     }
 
     const currencies = yield* fetchCurrencies(fetchResponse);
     let added = 0;
 
-    for (const range of ranges.flatMap((missing) =>
-      requestRanges(missing, today)
-    )) {
+    for (const range of requests) {
       const fetched = yield* fetchRates(
         fetchResponse,
         currencies,

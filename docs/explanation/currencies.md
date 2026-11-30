@@ -62,7 +62,7 @@ Freenary prefers the rate the bank applied. When a transaction's original curren
 - Current balances, net worth and holdings use the latest rate.
 - The net worth history uses the rate at the end of each month.
 
-A day without a rate, such as a weekend or a holiday, uses the last rate before it. Each amount is converted, then rounded once to the smallest unit of the reporting currency.
+A day a currency has no rate uses the last rate before it. Each amount is converted, then rounded once to the smallest unit of the reporting currency.
 
 An amount in a currency with no rate is not counted. The figure then shows a line such as **3 transactions in other currencies aren't included: no exchange rate yet.** The same line exists for balances, accounts, recurring payments and holdings.
 
