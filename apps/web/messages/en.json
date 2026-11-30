@@ -72,7 +72,11 @@
   ],
   "assistant_activity_writing": "Writing the answer…",
   "assistant_avatar_label": "Freenary's assistant",
+  "assistant_browser_cancel": "Cancel",
+  "assistant_browser_cancel_label": "Cancel loading {model}",
+  "assistant_browser_cancelled": "Loading {model} was cancelled. It loads when you ask a question.",
   "assistant_browser_catalog_loading": "Finding the models this device can run…",
+  "assistant_browser_load": "Load",
   "assistant_browser_load_failed": "The model could not be loaded: {reason}",
   "assistant_browser_loading": "Loading {model}",
   "assistant_browser_no_webgpu": "This browser has no WebGPU, which the assistant needs to run a model on this device. Use a current Chrome, Edge or Safari, or ask the operator to turn the assistant on in Settings › Services.",
@@ -368,12 +372,55 @@
       }
     }
   ],
+  "bank_account_delete": "Delete account",
+  "bank_account_delete_aria_label": "Delete {account}",
+  "bank_account_delete_cancel": "Cancel",
+  "bank_account_delete_confirm_description": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "This deletes the account and its {count} transaction from freenary. This can’t be undone.",
+        "countPlural=other": "This deletes the account and its {count} transactions from freenary. This can’t be undone."
+      }
+    }
+  ],
+  "bank_account_delete_confirm_title": "Delete {account}?",
+  "bank_account_delete_error": "Couldn’t delete the account. Try again.",
+  "bank_account_delete_success": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} account deleted",
+        "countPlural=other": "{count} accounts deleted"
+      }
+    }
+  ],
   "bank_account_loading": "Loading this bank account",
   "bank_account_missing_description": "Its bank connection was removed, or the bank stopped reporting it.",
   "bank_account_missing_home": "Back to Home",
   "bank_account_missing_title": "This bank account is not connected",
+  "bank_account_not_shared": "Not shared",
+  "bank_account_not_shared_detail": "No longer shared with freenary",
+  "bank_account_transaction_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} transaction",
+        "countPlural=other": "{count} transactions"
+      }
+    }
+  ],
+  "bank_account_rename_confirm": "Save",
+  "bank_account_rename_description": "Leave empty to use the bank's name.",
+  "bank_account_rename_error": "Could not rename this account.",
+  "bank_account_rename_label": "Name",
   "bank_account_transactions_empty_incoming": "No incoming transactions found on this account.",
   "bank_account_transactions_empty_outgoing": "No outgoing transactions found on this account.",
+  "bank_actions_label": "Actions for {institution}",
+  "bank_actions_sync": "Sync now",
   "bank_callback_declined": "Bank connection cancelled. Nothing was linked.",
   "bank_callback_failed": "Bank connection failed. You can try again.",
   "bank_callback_incomplete": "The bank sent back an incomplete response.",
@@ -425,7 +472,44 @@
       }
     }
   ],
+  "bank_edit_access": "Edit access",
+  "bank_edit_access_cancel": "Cancel",
+  "bank_edit_access_confirm": "Continue to {institution}",
+  "bank_edit_access_confirm_description": "You’ll go to {institution} to choose which accounts freenary can read. If you leave an account out, you’ll choose next whether to keep its history.",
+  "bank_edit_access_confirm_title": "Edit access to {institution}?",
   "bank_error_retry_description": "Reload the page to try again.",
+  "bank_left_out_delete": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Delete {count} account",
+        "countPlural=other": "Delete {count} accounts"
+      }
+    }
+  ],
+  "bank_left_out_delete_none": "Delete accounts",
+  "bank_left_out_description": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "freenary can’t sync this account anymore. Choose what to do with its history.",
+        "countPlural=other": "freenary can’t sync these accounts anymore. Choose what to do with their history."
+      }
+    }
+  ],
+  "bank_left_out_keep": "Keep history",
+  "bank_left_out_title": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} account is no longer shared",
+        "countPlural=other": "{count} accounts are no longer shared"
+      }
+    }
+  ],
   "bank_linking_check_error_description": "Reload the page to try again.",
   "bank_linking_check_error_title": "Could not check bank linking",
   "bank_linking_unavailable_description": "This instance has no banking provider configured, so there is nothing to link against yet.",
@@ -436,7 +520,31 @@
   "bank_list_loading": "Loading banks",
   "bank_reconnect": "Reconnect",
   "bank_reconnect_aria_label": "Reconnect {institution}",
+  "bank_row_accounts_not_shared": [
+    {
+      "declarations": [
+        "input count",
+        "input accounts",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{accounts} · {count} not shared",
+        "countPlural=other": "{accounts} · {count} not shared"
+      }
+    }
+  ],
   "bank_row_never_synced": "{accounts} · Not synced yet",
+  "bank_row_no_account_shared": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "No account shared · {count} not shared",
+        "countPlural=other": "No account shared · {count} not shared"
+      }
+    }
+  ],
   "bank_row_reconnect": "{accounts} · Reconnect to resume importing",
   "bank_row_sync": "Re-sync {institution}",
   "bank_row_synced": "{accounts} · Synced {date}",
@@ -1743,6 +1851,10 @@
   "ui_filter_results": "Filter results",
   "ui_loading": "Loading",
   "ui_loading_preview": "Loading preview",
+  "ui_attachment": "Attachment",
+  "ui_increase": "Increase",
+  "ui_decrease": "Decrease",
+  "ui_show_hidden_steps": "Show hidden steps",
   "ui_more": "More",
   "ui_next_month": "Next month",
   "ui_open": "Open",
@@ -1957,5 +2069,38 @@
   "widget_stat_unavailable": "Your banks have not reported this yet.",
   "widget_top_categories_hint": "Pick one to ask why",
   "widget_transactions_empty": "No matching transactions in this period.",
-  "wizard_step_done": "{step} (done)"
+  "wizard_step_done": "{step} (done)",
+  "bank_account_exclude_label": "Exclude from analytics",
+  "bank_account_exclude_description": "Its transactions stay in your lists but leave every chart, total, balance and your net worth.",
+  "bank_account_excluded_description": "Left out of every chart, total, balance and your net worth. Its transactions stay in your lists.",
+  "bank_account_exclusion_update_error": "Failed to update the account exclusion",
+  "bank_account_meta_excluded": "{institution} · {type} · Excluded from analytics",
+  "home_account_excluded": "{institution} · Excluded",
+  "budget_detail_excluded_account": "Excluded with every transaction from this account.",
+  "budget_filter_exclusion_account": "Account",
+  "budget_filter_exclusion_accounts": "Excluded accounts",
+  "budget_transaction_excluded_reason": "Excluded: {reason}",
+  "budget_transaction_excluded_reason_label": "{label}. Left out of your totals: {reason}.",
+  "budget_transaction_meta_excluded_reason": "{day} · {category} · Excluded: {reason}",
+  "exclusion_reason_label": "Reason (optional)",
+  "exclusion_reason_placeholder": "Why is it excluded?",
+  "exclusion_reason_save": "Save",
+  "exclusion_reason_value": "Reason: {reason}",
+  "bank_account_excluded_status": "Excluded from analytics",
+  "bank_account_excluded_reason_label": "Reason:",
+  "bank_account_total_label": "Total balance",
+  "bank_account_balance_label": "Balance",
+  "bank_account_settings_link": "Account settings",
+  "settings_bank_account_details_title": "Details",
+  "settings_bank_account_details_description": "Reported by your bank at each sync.",
+  "settings_bank_account_detail_name": "Name",
+  "settings_bank_account_detail_institution": "Institution",
+  "settings_bank_account_detail_type": "Type",
+  "settings_bank_account_detail_currency": "Currency",
+  "settings_bank_account_detail_iban": "IBAN",
+  "settings_bank_account_detail_last_synced": "Last synced",
+  "settings_bank_account_display_title": "Display",
+  "settings_bank_account_display_description": "Choose how this account shows up across the app.",
+  "settings_bank_account_excluded_badge": "Excluded",
+  "settings_bank_account_row_meta": "{type} · {currency}"
 }

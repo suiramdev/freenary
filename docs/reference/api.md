@@ -52,7 +52,7 @@ The Access column comes from the middleware of each procedure in `packages/api/s
 | `assistant.getConversation` | `POST /api-reference/assistant/getConversation` | Signed in | `conversationId` string, required |
 | `assistant.getStatus` | `POST /api-reference/assistant/getStatus` | Signed in | none |
 | `assistant.listConversations` | `POST /api-reference/assistant/listConversations` | Signed in | none |
-| `assistant.saveTurn` | `POST /api-reference/assistant/saveTurn` | Signed in | `answer` object, required; `conversationId` string, required; `question` array of object, required; `regeneratedMessageId` string |
+| `assistant.saveTurn` | `POST /api-reference/assistant/saveTurn` | Signed in | `answer` object, required; `conversationId` string, required; `failed` boolean; `question` array of object, required; `regeneration` object or null |
 
 ## auth
 
@@ -65,13 +65,14 @@ The Access column comes from the middleware of each procedure in `packages/api/s
 
 | Procedure | HTTP route | Access | Input fields |
 | --- | --- | --- | --- |
+| `bankConnection.deleteAccounts` | `POST /api-reference/bankConnection/deleteAccounts` | Signed in | `accountIds` array of string, required |
 | `bankConnection.disconnect` | `POST /api-reference/bankConnection/disconnect` | Signed in | `connectionId` string, required |
 | `bankConnection.exchangeCode` | `POST /api-reference/bankConnection/exchangeCode` | Signed in | `params` object, required; `providerId` string, required |
 | `bankConnection.getProviderAvailability` | `POST /api-reference/bankConnection/getProviderAvailability` | Signed in | none |
 | `bankConnection.listConnections` | `POST /api-reference/bankConnection/listConnections` | Signed in | none |
 | `bankConnection.listInstitutions` | `POST /api-reference/bankConnection/listInstitutions` | Signed in | none |
-| `bankConnection.reconnect` | `POST /api-reference/bankConnection/reconnect` | Signed in | `connectionId` string, required; `returnTo` `"onboarding"` or `"settings"`, required |
-| `bankConnection.startConnection` | `POST /api-reference/bankConnection/startConnection` | Signed in | `bankCountry` string, required; `institutionId` string, required; `returnTo` `"onboarding"` or `"settings"`, required; `state` string |
+| `bankConnection.reconnect` | `POST /api-reference/bankConnection/reconnect` | Signed in | `connectionId` string, required; `locale` string; `returnTo` `"onboarding"` or `"settings"`, required |
+| `bankConnection.startConnection` | `POST /api-reference/bankConnection/startConnection` | Signed in | `bankCountry` string, required; `institutionId` string, required; `locale` string; `returnTo` `"onboarding"` or `"settings"`, required; `state` string |
 
 ## budget
 
@@ -82,8 +83,9 @@ The Access column comes from the middleware of each procedure in `packages/api/s
 | `budget.deleteSavedFilter` | `POST /api-reference/budget/deleteSavedFilter` | Signed in | `id` string, required |
 | `budget.listSavedFilters` | `POST /api-reference/budget/listSavedFilters` | Signed in | none |
 | `budget.saveFilter` | `POST /api-reference/budget/saveFilter` | Signed in | `filters` array of object, required; `name` string, required; `search` string |
-| `budget.excludeMerchant` | `POST /api-reference/budget/excludeMerchant` | Signed in | `excluded` boolean, required; `transactionId` string, required |
-| `budget.excludeTransaction` | `POST /api-reference/budget/excludeTransaction` | Signed in | `excluded` boolean, required; `transactionId` string, required |
+| `budget.excludeAccount` | `POST /api-reference/budget/excludeAccount` | Signed in | `accountId` string, required; `excluded` boolean, required; `reason` string or null |
+| `budget.excludeMerchant` | `POST /api-reference/budget/excludeMerchant` | Signed in | `excluded` boolean, required; `reason` string or null; `transactionId` string, required |
+| `budget.excludeTransaction` | `POST /api-reference/budget/excludeTransaction` | Signed in | `excluded` boolean, required; `reason` string or null; `transactionId` string, required |
 | `budget.getAccounts` | `POST /api-reference/budget/getAccounts` | Signed in | none |
 | `budget.getBudgetVsActual` | `POST /api-reference/budget/getBudgetVsActual` | Signed in | `aggregation` `"total"` or `"average"` or `"median"`; `from` string (date), required; `to` string (date), required |
 | `budget.getCashFlow` | `POST /api-reference/budget/getCashFlow` | Signed in | `from` string (date), required; `grain` `"day"` or `"week"` or `"month"`; `to` string (date), required |
@@ -157,6 +159,7 @@ The Access column comes from the middleware of each procedure in `packages/api/s
 | --- | --- | --- | --- |
 | `portfolio.getBalanceHistory` | `POST /api-reference/portfolio/getBalanceHistory` | Signed in | `months` integer, required; `today` string (date), required |
 | `portfolio.getOverview` | `POST /api-reference/portfolio/getOverview` | Signed in | none |
+| `portfolio.renameAccount` | `POST /api-reference/portfolio/renameAccount` | Signed in | `accountId` string, required; `name` string or null, required |
 
 ## settings
 

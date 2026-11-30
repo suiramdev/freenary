@@ -103,6 +103,10 @@ const startConnection = (request: StartConnectionRequest) => {
   consent.searchParams.set("redirect_uri", request.redirectUrl);
   consent.searchParams.set("state", request.state);
 
+  if (request.locale) {
+    consent.searchParams.set("locale", request.locale);
+  }
+
   return Promise.resolve({ url: consent.toString() });
 };
 
@@ -160,7 +164,7 @@ export const mockProvider: BankingProvider = {
           new Date()
         );
       }
-    );
+    ).then((transactions) => ({ deletedTransactionIds: [], transactions }));
   },
   id: "mock",
   isConfigured: () => true,

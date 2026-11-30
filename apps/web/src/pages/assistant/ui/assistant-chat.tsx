@@ -1,3 +1,4 @@
+import { isFailedAnswer } from "@freenary/api/assistant/turn";
 import { Button } from "@freenary/ui/components/button";
 import type { BrandAvatarState } from "@freenary/ui/lib/brand-avatar/states";
 import { RiRefreshLine } from "@remixicon/react";
@@ -38,6 +39,8 @@ interface TranscriptTailProps {
 }
 
 const ACKNOWLEDGE_MS = 1600;
+
+const STORED_FAILURE = new Error("answer_failed");
 
 const TranscriptTail = ({
   avatarState,
@@ -113,9 +116,35 @@ export const AssistantChat = ({
   });
 
   const { error, messages, regenerate, sendMessage, status, stop } = chat;
-  const { commit } = model;
+  const { cancelled, commit } = model;
+  const wasCancelled = useRef(cancelled);
 
   useEffect(() => () => window.clearTimeout(acknowledgeTimer.current), []);
+
+  useEffect(() => {
+    const justCancelled = cancelled && !wasCancelled.current;
+    wasCancelled.current = cancelled;
+
+    if (!justCancelled) {
+      return;
+    }
+
+    const waiting =
+      (queuedSent.current ? undefined : queuedQuestion) ??
+      (pendingSent.current ? undefined : pendingQuestion);
+
+    if (waiting === undefined) {
+      return;
+    }
+
+    setDraft((current) => current || waiting);
+    setQueuedQuestion(undefined);
+
+    if (pendingQuestion !== undefined && !pendingSent.current) {
+      pendingSent.current = true;
+      onPendingQuestionSent();
+    }
+  }, [cancelled, onPendingQuestionSent, pendingQuestion, queuedQuestion]);
 
   const ask = useCallback(
     (text: string) => {
@@ -173,6 +202,15 @@ export const AssistantChat = ({
   const redoLastTurn = useCallback(() => redo(null), [redo]);
 
   const lastMessage = messages.at(-1);
+  const storedFailure =
+    error === undefined &&
+    status === "ready" &&
+    lastMessage !== undefined &&
+    isFailedAnswer(lastMessage)
+      ? STORED_FAILURE
+      : undefined;
+
+  const shownError = error ?? storedFailure;
   const toolRunning =
     lastMessage?.parts.some(
       (part) =>
@@ -195,7 +233,9 @@ export const AssistantChat = ({
   });
 
   const streaming = status === "streaming" || status === "submitted";
-  const settled = status === "ready" && model.ready;
+  const settled =
+    status === "ready" && model.ready && storedFailure === undefined;
+
   const makeDashboard = useCallback(
     () => ask(m.ask_make_dashboard_prompt()),
     [ask]
@@ -229,7 +269,7 @@ export const AssistantChat = ({
         <TranscriptTail
           avatarState={avatarState}
           awaitingFirstChunk={awaitingFirstChunk}
-          error={error}
+          error={shownError}
           onRetry={redoLastTurn}
           retrying={turn?.retrying ?? false}
         />

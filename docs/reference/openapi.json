@@ -173,7 +173,6 @@
                       },
                       "parts": {
                         "type": "array",
-                        "minItems": 1,
                         "items": {
                           "anyOf": [
                             {
@@ -247,6 +246,10 @@
                   "conversationId": {
                     "type": "string"
                   },
+                  "failed": {
+                    "type": "boolean",
+                    "default": false
+                  },
                   "question": {
                     "type": "array",
                     "minItems": 1,
@@ -263,8 +266,21 @@
                       "required": ["text", "type"]
                     }
                   },
-                  "regeneratedMessageId": {
-                    "type": "string"
+                  "regeneration": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "messageId": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null
                   }
                 },
                 "required": ["answer", "conversationId", "question"]
@@ -316,6 +332,50 @@
     "/auth/viewer": {
       "post": {
         "operationId": "auth.viewer",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {},
+                    {
+                      "not": {}
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/bankConnection/deleteAccounts": {
+      "post": {
+        "operationId": "bankConnection.deleteAccounts",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "accountIds": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 64
+                    }
+                  }
+                },
+                "required": ["accountIds"]
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -501,6 +561,10 @@
                   "connectionId": {
                     "type": "string"
                   },
+                  "locale": {
+                    "type": "string",
+                    "pattern": "^[a-z]{2}(?:-[A-Z]{2})?$"
+                  },
                   "returnTo": {
                     "enum": ["onboarding", "settings"],
                     "type": "string"
@@ -546,6 +610,10 @@
                   },
                   "institutionId": {
                     "type": "string"
+                  },
+                  "locale": {
+                    "type": "string",
+                    "pattern": "^[a-z]{2}(?:-[A-Z]{2})?$"
                   },
                   "returnTo": {
                     "enum": ["onboarding", "settings"],
@@ -840,7 +908,7 @@
                               "minItems": 1,
                               "maxItems": 50,
                               "items": {
-                                "enum": ["merchant", "transaction"],
+                                "enum": ["account", "merchant", "transaction"],
                                 "type": "string"
                               }
                             }
@@ -903,6 +971,58 @@
         }
       }
     },
+    "/budget/excludeAccount": {
+      "post": {
+        "operationId": "budget.excludeAccount",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "accountId": {
+                    "type": "string"
+                  },
+                  "excluded": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": ["accountId", "excluded"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {},
+                    {
+                      "not": {}
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/budget/excludeMerchant": {
       "post": {
         "operationId": "budget.excludeMerchant",
@@ -915,6 +1035,17 @@
                 "properties": {
                   "excluded": {
                     "type": "boolean"
+                  },
+                  "reason": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "transactionId": {
                     "type": "string"
@@ -956,6 +1087,17 @@
                 "properties": {
                   "excluded": {
                     "type": "boolean"
+                  },
+                  "reason": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "transactionId": {
                     "type": "string"
@@ -1662,7 +1804,7 @@
                               "minItems": 1,
                               "maxItems": 50,
                               "items": {
-                                "enum": ["merchant", "transaction"],
+                                "enum": ["account", "merchant", "transaction"],
                                 "type": "string"
                               }
                             }
@@ -3267,6 +3409,56 @@
     "/portfolio/getOverview": {
       "post": {
         "operationId": "portfolio.getOverview",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {},
+                    {
+                      "not": {}
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/portfolio/renameAccount": {
+      "post": {
+        "operationId": "portfolio.renameAccount",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "accountId": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 60
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": ["accountId", "name"]
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK",

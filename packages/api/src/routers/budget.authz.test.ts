@@ -64,7 +64,9 @@ const createHousehold = async () => {
       userId: ownerId,
     },
     select: {
-      accounts: { select: { transactions: { select: { id: true } } } },
+      accounts: {
+        select: { id: true, transactions: { select: { id: true } } },
+      },
       id: true,
     },
   });
@@ -99,6 +101,7 @@ const createHousehold = async () => {
   });
 
   return {
+    accountId: connection.accounts[0]?.id ?? "",
     categoryId: category.id,
     connectionId: connection.id,
     conversationId: conversation.id,
@@ -158,9 +161,42 @@ const syncToTheEnd = async (client: Client, connectionId: string) => {
   );
 };
 
+const runFinished = (userId: string) =>
+  Effect.runPromise(
+    Effect.promise(() => prisma.syncRun.findUnique({ where: { userId } })).pipe(
+      Effect.repeat({
+        schedule: Schedule.spaced(SYNC_POLL_INTERVAL),
+        until: (run) => run === null || run.finishedAt !== null,
+      })
+    )
+  );
+
 type Attempt = (client: Client, household: Household) => Promise<object>;
 
 const REFUSED: [string, Attempt][] = [
+  [
+    "budget.excludeAccount",
+    async ({ budget }, { accountId, ownerId }) => {
+      const outcome = await budget.excludeAccount({
+        accountId,
+        excluded: true,
+        reason: "Joint",
+      });
+
+      await runFinished(ownerId);
+
+      return outcome;
+    },
+  ],
+  [
+    "budget.excludeTransaction",
+    ({ budget }, { transactionId }) =>
+      budget.excludeTransaction({
+        excluded: true,
+        reason: "Taken over",
+        transactionId,
+      }),
+  ],
   [
     "budget.updateTransactionCategory",
     ({ budget }, { transactionId }) =>
@@ -239,6 +275,11 @@ const REFUSED: [string, Attempt][] = [
     "notifications.clearTransactionsToCheck",
     ({ notifications }, { notificationId }) =>
       notifications.clearTransactionsToCheck({ id: notificationId }),
+  ],
+  [
+    "portfolio.renameAccount",
+    ({ portfolio }, { accountId }) =>
+      portfolio.renameAccount({ accountId, name: "Taken over" }),
   ],
   [
     "dashboards.update",
@@ -351,6 +392,57 @@ describe("budget.syncAccounts", () => {
     ).toEqual({ categorised: 0, failures: [], success: true });
 
     expect(await rowsOf(household)).toEqual(before);
+  });
+
+  it("keeps the name the owner gave an account", async () => {
+    const owner = clientOf(household.ownerId);
+    const accountsOf = async () => {
+      const { accounts } = await owner.portfolio.getOverview();
+
+      return accounts;
+    };
+
+    const accountOf = async (accountId: string) => {
+      const accounts = await accountsOf();
+
+      return accounts.find(({ id }) => id === accountId);
+    };
+
+    await syncToTheEnd(owner, household.connectionId);
+
+    const imported = await accountsOf();
+    const synced = imported.find(
+      ({ bankName, id }) => bankName !== null && id !== household.accountId
+    );
+
+    if (!synced) {
+      throw new TypeError("The sync imported no named account");
+    }
+
+    await prisma.bankAccount.update({
+      data: { name: "Stale" },
+      where: { id: synced.id },
+    });
+
+    await owner.portfolio.renameAccount({
+      accountId: synced.id,
+      name: "  Joint account  ",
+    });
+
+    await syncToTheEnd(owner, household.connectionId);
+
+    expect(await accountOf(synced.id)).toMatchObject({
+      bankName: synced.bankName,
+      customName: "Joint account",
+      name: "Joint account",
+    });
+
+    await owner.portfolio.renameAccount({ accountId: synced.id, name: "" });
+
+    expect(await accountOf(synced.id)).toMatchObject({
+      customName: null,
+      name: synced.bankName,
+    });
   });
 
   it("imports into the owner's connection", async () => {
