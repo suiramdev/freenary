@@ -1,5 +1,5 @@
 import prisma from "@freenary/db";
-import { Cause, Clock, Data, Effect, Schedule } from "effect";
+import { Cause, Clock, Data, Duration, Effect, Schedule } from "effect";
 
 import { fetchCurrencies, fetchRates } from "./frankfurter";
 import type {
@@ -362,9 +362,37 @@ const storeGroup = Effect.fn("fx.storeRateGroup")(function* storeGroup(
   return added;
 });
 
+type CurrencyList = (
+  maxAgeMs: number
+) => Effect.Effect<ListedCurrency[], ExchangeRatesUnavailable>;
+
+export const cachedCurrencyList = (
+  fetchResponse: FetchResponse
+): CurrencyList => {
+  let cached: { currencies: ListedCurrency[]; fetchedAt: number } | undefined;
+
+  return (maxAgeMs) =>
+    Effect.gen(function* listCurrencies() {
+      const now = yield* Clock.currentTimeMillis;
+
+      if (cached && now - cached.fetchedAt < maxAgeMs) {
+        return cached.currencies;
+      }
+
+      const currencies = yield* fetchCurrencies(fetchResponse);
+
+      cached = { currencies, fetchedAt: yield* Clock.currentTimeMillis };
+
+      return currencies;
+    });
+};
+
+const listFrankfurterCurrencies = cachedCurrencyList(fetch);
+
 export const refreshExchangeRates = Effect.fn("fx.refreshExchangeRates")(
   function* refreshExchangeRates(
     fetchResponse: FetchResponse,
+    listCurrencies: CurrencyList,
     today: Date = new Date()
   ) {
     const inUse = yield* Effect.tryPromise({
@@ -393,7 +421,7 @@ export const refreshExchangeRates = Effect.fn("fx.refreshExchangeRates")(
     }
 
     const published = new Map(
-      (yield* fetchCurrencies(fetchResponse)).map(
+      (yield* listCurrencies(Duration.toMillis(REFRESH_INTERVAL))).map(
         (listed) => [listed.code, listed] as const
       )
     );
@@ -421,8 +449,11 @@ const refreshFailed = (detail: string) =>
     `${detail}. The stored rates stay in use and the refresh runs again in ${REFRESH_INTERVAL}.`
   );
 
-const refreshQuietly = (fetchResponse: FetchResponse) =>
-  refreshExchangeRates(fetchResponse).pipe(
+const refreshQuietly = (
+  fetchResponse: FetchResponse,
+  listCurrencies: CurrencyList
+) =>
+  refreshExchangeRates(fetchResponse, listCurrencies).pipe(
     Effect.asVoid,
     Effect.catchTags({
       ExchangeRatesNotStored: (failure) => refreshFailed(failure.message),
@@ -432,13 +463,15 @@ const refreshQuietly = (fetchResponse: FetchResponse) =>
   );
 
 export const refreshExchangeRatesNow = (
-  fetchResponse: FetchResponse = fetch
-): Promise<void> => Effect.runPromise(refreshQuietly(fetchResponse));
+  fetchResponse: FetchResponse = fetch,
+  listCurrencies: CurrencyList = listFrankfurterCurrencies
+): Promise<void> =>
+  Effect.runPromise(refreshQuietly(fetchResponse, listCurrencies));
 
 export const exchangeRateRefresh = {
   start: () => {
     Effect.runFork(
-      refreshQuietly(fetch).pipe(
+      refreshQuietly(fetch, listFrankfurterCurrencies).pipe(
         Effect.repeat(Schedule.spaced(REFRESH_INTERVAL))
       )
     );
@@ -494,36 +527,11 @@ const storedRateCurrencies = async (): Promise<string[]> => {
   return rows.map((row) => row.currency);
 };
 
-type CurrencyList = Effect.Effect<ListedCurrency[], ExchangeRatesUnavailable>;
-
-export const cachedCurrencyList = (
-  fetchResponse: FetchResponse
-): CurrencyList => {
-  let cached: { currencies: ListedCurrency[]; expiresAt: number } | undefined;
-
-  return Effect.gen(function* listCurrencies() {
-    const now = yield* Clock.currentTimeMillis;
-
-    if (cached && cached.expiresAt > now) {
-      return cached.currencies;
-    }
-
-    const currencies = yield* fetchCurrencies(fetchResponse);
-
-    cached = {
-      currencies,
-      expiresAt: (yield* Clock.currentTimeMillis) + CURRENCY_LIST_TTL_MS,
-    };
-
-    return currencies;
-  });
-};
-
 export const reportingCurrencyChoices = Effect.fn(
   "fx.reportingCurrencyChoices"
 )(function* reportingCurrencyChoices(listCurrencies: CurrencyList) {
   const stored = Effect.promise(storedRateCurrencies);
-  const currencies = yield* listCurrencies.pipe(
+  const currencies = yield* listCurrencies(CURRENCY_LIST_TTL_MS).pipe(
     Effect.map((listed) => listed.map((currency) => currency.code)),
     Effect.timeoutOrElse({
       duration: CURRENCY_LIST_TIMEOUT,
@@ -534,8 +542,6 @@ export const reportingCurrencyChoices = Effect.fn(
 
   return [REFERENCE_CURRENCY, ...currencies].toSorted();
 });
-
-const listFrankfurterCurrencies = cachedCurrencyList(fetch);
 
 export const rateCurrencyOptions = (): Promise<string[]> =>
   Effect.runPromise(reportingCurrencyChoices(listFrankfurterCurrencies));

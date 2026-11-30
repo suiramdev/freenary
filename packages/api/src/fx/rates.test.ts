@@ -19,6 +19,22 @@ import {
 
 const TODAY = new Date("2026-05-10T12:00:00Z");
 
+const withTestClock = <A, E>(effect: Effect.Effect<A, E>) =>
+  Effect.runPromise(effect.pipe(Effect.provide(TestClock.layer())));
+
+const brokenResponse = () =>
+  Promise.resolve(
+    new Proxy(new Response(), {
+      get: (_target, key) => {
+        if (key === "then") {
+          return;
+        }
+
+        throw new Error("broken response");
+      },
+    })
+  );
+
 describe("missingRateRanges", () => {
   it("fetches everything from the earliest day needed when nothing is stored", () => {
     expect(
@@ -497,8 +513,11 @@ const storedRateDays = async (currency: string): Promise<string[]> => {
   return rows.map((row) => row.date.toISOString().slice(0, 10));
 };
 
-const refresh = (fetchResponse: FetchResponse) =>
-  Effect.runPromise(refreshExchangeRates(fetchResponse, TODAY));
+const refresh = (
+  fetchResponse: FetchResponse,
+  listCurrencies = cachedCurrencyList(fetchResponse)
+) =>
+  Effect.runPromise(refreshExchangeRates(fetchResponse, listCurrencies, TODAY));
 
 describe("refreshExchangeRates", () => {
   beforeAll(startTestDatabase);
@@ -618,6 +637,53 @@ describe("refreshExchangeRates", () => {
     expect(second.rateRequests()).toEqual([]);
   });
 
+  it("makes no request for an unlisted or discontinued currency once the list is cached", async () => {
+    await createUser("unlisted", "XXX");
+    await createUser("discontinued", "LTL");
+
+    const frankfurter = fakeFrankfurter({
+      listed: [
+        ...LISTED,
+        {
+          end_date: "2014-12-31",
+          iso_code: "LTL",
+          start_date: "1999-01-04",
+          type: "currency",
+        },
+      ],
+    });
+
+    const list = cachedCurrencyList(frankfurter.fetchResponse);
+
+    await refresh(frankfurter.fetchResponse, list);
+
+    const requestCount = frankfurter.requested.length;
+
+    expect(await refresh(frankfurter.fetchResponse, list)).toBe(0);
+    expect(frankfurter.requested.length).toBe(requestCount);
+  });
+
+  it("reads the currency list again once it is older than the refresh interval", async () => {
+    await createUser("discontinued", "LTL");
+
+    const frankfurter = fakeFrankfurter();
+    const list = cachedCurrencyList(frankfurter.fetchResponse);
+
+    const listRequests = await withTestClock(
+      Effect.gen(function* refreshTwice() {
+        yield* refreshExchangeRates(frankfurter.fetchResponse, list, TODAY);
+        yield* TestClock.adjust("6 hours");
+        yield* refreshExchangeRates(frankfurter.fetchResponse, list, TODAY);
+
+        return frankfurter.requested.filter((url) =>
+          url.pathname.endsWith("/currencies")
+        ).length;
+      })
+    );
+
+    expect(listRequests).toBe(2);
+  });
+
   it("keeps going after a failed request and leaves no gap", async () => {
     await createUser("stored", "USD");
     await createUser("new", "VND");
@@ -668,18 +734,9 @@ describe("refreshExchangeRates", () => {
     await createUser("defect", "USD");
 
     await expect(
-      refreshExchangeRatesNow(() =>
-        Promise.resolve(
-          new Proxy(new Response(), {
-            get: (_target, key) => {
-              if (key === "then") {
-                return;
-              }
-
-              throw new Error("broken response");
-            },
-          })
-        )
+      refreshExchangeRatesNow(
+        brokenResponse,
+        cachedCurrencyList(brokenResponse)
       )
     ).resolves.toBeUndefined();
   });
@@ -693,9 +750,6 @@ const currencyListAnswer = () =>
       { iso_code: "USD", type: "currency" },
     ])
   );
-
-const withTestClock = <A, E>(effect: Effect.Effect<A, E>) =>
-  Effect.runPromise(effect.pipe(Effect.provide(TestClock.layer())));
 
 describe("reportingCurrencyChoices", () => {
   beforeAll(async () => {

@@ -486,7 +486,8 @@ export const settingsRouter = {
     )
     .handler(async ({ context, input }) => {
       const userId = context.session.user.id;
-      const currencyOptions = await rateCurrencyOptions();
+      const currencyOptions =
+        input.currency === null ? null : await rateCurrencyOptions();
 
       if (input.currency !== null) {
         const { options } = await reportingCurrencyOf(userId, currencyOptions);
