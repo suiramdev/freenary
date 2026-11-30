@@ -39,11 +39,20 @@ Budget lines are amounts in the reporting currency. Changing the reporting curre
 
 ## Where the rates come from
 
-The server downloads the euro foreign exchange reference rates of the European Central Bank from `https://data-api.ecb.europa.eu`. The bank publishes them on every working day, around 16:00 Central European Time, for about 30 currencies. Freenary stores them in the `exchange_rate` table, one row per currency and day, as units of the currency for one euro. A rate between two other currencies goes through the euro.
+The server downloads euro exchange rates from [Frankfurter](https://frankfurter.dev), at `https://api.frankfurter.dev/v2`. Frankfurter is free, needs no account or API key, and gathers the reference rates of over 100 sources, most of them central banks. Freenary asks it for every currency it lists, such as the US dollar or the Vietnamese dong, and leaves out crypto-assets and precious metals. Freenary stores the rates in the `exchange_rate` table, one row per currency and day, as units of the currency for one euro. A rate between two other currencies goes through the euro.
 
-The server asks for missing days when it starts, every 6 hours, and before it pairs internal transfers after a sync. The first download reaches back two years, or to the oldest transaction when that is older. Later downloads only add the days that are missing. Pages never call the European Central Bank: every conversion reads the stored rates.
+When several sources publish the same currency, Frankfurter returns one blended rate, not the rate of one source. As its [methodology](https://frankfurter.dev/methodology/) describes, for each day it:
 
-When the download fails, the server logs `[exchange-rates] The European Central Bank rates could not be read:` with the reason, keeps the stored rates and tries again 6 hours later. **Settings** shows the date of the last rate under **Reporting currency**.
+1. takes each source's latest rate from the 14 days up to that day, after dropping one-day typos;
+2. leaves out, for a currency quoted by at least 4 sources, every rate further from the median than both 10 median absolute deviations and 5% of the median;
+3. averages the rates left, with full weight for rates up to 3 days old and less weight for older ones;
+4. replaces the average with the official rate for a currency pegged to another, such as the UAE dirham.
+
+A blended rate is Frankfurter's own figure, not an official rate from one institution. Frankfurter can still adjust a recent one as late sources publish; Freenary keeps the rate it downloaded first.
+
+The server asks for missing days when it starts, every 6 hours, and before it pairs internal transfers after a sync. The first download reaches back two years, or to the oldest transaction when that is older. Later downloads only add the days that are missing. Pages never call Frankfurter: every conversion reads the stored rates.
+
+When the download fails, the server logs `[exchange-rates] The Frankfurter exchange rates could not be read:` with the reason, keeps the stored rates and tries again 6 hours later. **Settings** shows the date of the last rate under **Reporting currency**.
 
 ## Which rate converts what
 

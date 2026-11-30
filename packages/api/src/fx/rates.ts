@@ -1,14 +1,15 @@
 import prisma from "@freenary/db";
 import { Data, Effect, Schedule } from "effect";
 
-import { fetchEcbRates } from "./ecb";
+import { fetchCurrencies, fetchRates } from "./frankfurter";
+import type { FetchResponse } from "./frankfurter";
 import { REFERENCE_CURRENCY, rateBookOf } from "./rate-book";
 import type { RateBook, RateRow } from "./rate-book";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-const FIRST_ECB_DAY = "1999-01-04";
 const DEFAULT_HISTORY_DAYS = 2 * 365;
 const LOOKBACK_DAYS = 14;
+const DAYS_PER_REQUEST = 366;
 const REFRESH_INTERVAL = "6 hours";
 const INSERT_BATCH_SIZE = 5000;
 
@@ -29,8 +30,6 @@ const isoDay = (date: Date): string => date.toISOString().slice(0, 10);
 
 const dayBefore = (date: Date): Date => new Date(date.getTime() - MS_PER_DAY);
 
-const laterDay = (a: string, b: string): string => (a > b ? a : b);
-
 export interface StoredRange {
   earliest: Date | null;
   latest: Date | null;
@@ -41,7 +40,7 @@ export const missingRateRanges = (
   earliestNeeded: Date,
   today: Date
 ): { endDay?: string; startDay: string }[] => {
-  const wantedStart = laterDay(isoDay(earliestNeeded), FIRST_ECB_DAY);
+  const wantedStart = isoDay(earliestNeeded);
 
   if (stored.earliest === null || stored.latest === null) {
     return [{ startDay: wantedStart }];
@@ -63,6 +62,31 @@ export const missingRateRanges = (
   }
 
   return ranges;
+};
+
+export const requestRanges = (
+  range: { endDay?: string; startDay: string },
+  today: Date
+): { endDay: string; startDay: string }[] => {
+  const end = new Date(`${range.endDay ?? isoDay(today)}T00:00:00.000Z`);
+  const requests: { endDay: string; startDay: string }[] = [];
+
+  for (
+    let start = new Date(`${range.startDay}T00:00:00.000Z`);
+    start <= end;
+    start = new Date(start.getTime() + DAYS_PER_REQUEST * MS_PER_DAY)
+  ) {
+    const last = new Date(
+      start.getTime() + (DAYS_PER_REQUEST - 1) * MS_PER_DAY
+    );
+
+    requests.push({
+      endDay: isoDay(last < end ? last : end),
+      startDay: isoDay(start),
+    });
+  }
+
+  return requests;
 };
 
 const earliestNeededDay = async (today: Date): Promise<Date> => {
@@ -102,7 +126,7 @@ const storeRates = async (rates: readonly RateRow[]): Promise<number> => {
 
 export const refreshExchangeRates = Effect.fn("fx.refreshExchangeRates")(
   function* refreshExchangeRates(
-    fetchText: (url: string, init: RequestInit) => Promise<Response>,
+    fetchResponse: FetchResponse,
     today: Date = new Date()
   ) {
     const [stored, earliestNeeded] = yield* Effect.tryPromise({
@@ -123,11 +147,19 @@ export const refreshExchangeRates = Effect.fn("fx.refreshExchangeRates")(
       today
     );
 
+    if (ranges.length === 0) {
+      return 0;
+    }
+
+    const currencies = yield* fetchCurrencies(fetchResponse);
     let added = 0;
 
-    for (const range of ranges) {
-      const fetched = yield* fetchEcbRates(
-        fetchText,
+    for (const range of ranges.flatMap((missing) =>
+      requestRanges(missing, today)
+    )) {
+      const fetched = yield* fetchRates(
+        fetchResponse,
+        currencies,
         range.startDay,
         range.endDay
       );
@@ -156,14 +188,12 @@ const warnRefreshFailed = (failure: { readonly message: string }) =>
     );
   });
 
-const refreshQuietly = (
-  fetchText: (url: string, init: RequestInit) => Promise<Response>
-) =>
-  refreshExchangeRates(fetchText).pipe(
+const refreshQuietly = (fetchResponse: FetchResponse) =>
+  refreshExchangeRates(fetchResponse).pipe(
     Effect.asVoid,
     Effect.catchTags({
-      EcbRatesUnavailable: warnRefreshFailed,
       ExchangeRatesNotStored: warnRefreshFailed,
+      ExchangeRatesUnavailable: warnRefreshFailed,
     })
   );
 

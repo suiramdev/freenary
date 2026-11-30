@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { missingRateRanges } from "./rates";
+import { missingRateRanges, requestRanges } from "./rates";
 
 const TODAY = new Date("2026-05-10T12:00:00Z");
 
@@ -15,14 +15,14 @@ describe("missingRateRanges", () => {
     ).toEqual([{ startDay: "2024-03-01" }]);
   });
 
-  it("never asks for a day before the first ECB rate", () => {
+  it("asks for days before 1999 when a transaction is that old", () => {
     expect(
       missingRateRanges(
         { earliest: null, latest: null },
         new Date("1990-06-01T00:00:00Z"),
         TODAY
       )
-    ).toEqual([{ startDay: "1999-01-04" }]);
+    ).toEqual([{ startDay: "1990-06-01" }]);
   });
 
   it("backfills up to the day before the earliest stored rate", () => {
@@ -79,17 +79,26 @@ describe("missingRateRanges", () => {
       )
     ).toEqual([]);
   });
+});
 
-  it("does not backfill before 1999-01-04 when the earliest rate is that day", () => {
+describe("requestRanges", () => {
+  it("asks for one request when the range fits in a year", () => {
     expect(
-      missingRateRanges(
-        {
-          earliest: new Date("1999-01-04T00:00:00Z"),
-          latest: new Date("2026-05-10T00:00:00Z"),
-        },
-        new Date("1990-01-01T00:00:00Z"),
-        TODAY
-      )
-    ).toEqual([]);
+      requestRanges({ endDay: "2026-05-01", startDay: "2026-04-01" }, TODAY)
+    ).toEqual([{ endDay: "2026-05-01", startDay: "2026-04-01" }]);
+  });
+
+  it("ends an open range today", () => {
+    expect(requestRanges({ startDay: "2026-05-08" }, TODAY)).toEqual([
+      { endDay: "2026-05-10", startDay: "2026-05-08" },
+    ]);
+  });
+
+  it("splits a long range into requests of at most 366 days", () => {
+    expect(requestRanges({ startDay: "2024-03-01" }, TODAY)).toEqual([
+      { endDay: "2025-03-01", startDay: "2024-03-01" },
+      { endDay: "2026-03-02", startDay: "2025-03-02" },
+      { endDay: "2026-05-10", startDay: "2026-03-03" },
+    ]);
   });
 });
