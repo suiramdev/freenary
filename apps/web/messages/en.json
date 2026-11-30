@@ -397,6 +397,7 @@
       }
     }
   ],
+  "bank_account_listed_not_shared_detail": "Your bank or its aggregator lists this account but doesn’t share it. To import it, enable it from Edit access or in your bank connection settings",
   "bank_account_loading": "Loading this bank account",
   "bank_account_missing_description": "Its bank connection was removed, or the bank stopped reporting it.",
   "bank_account_missing_home": "Back to Home",
@@ -572,6 +573,11 @@
   "budget_category_picker_title": "Choose a category",
   "budget_category_picker_trigger": "Category: {category}",
   "budget_category_update_error": "Failed to update category",
+  "budget_category_scope_title": "Change every {merchant} transaction?",
+  "budget_category_scope_description": "This change can apply to all transactions from {merchant}, including future ones, or only to this one.",
+  "budget_category_scope_all": "All, including future ones",
+  "budget_category_scope_only_this": "Only this one",
+  "budget_category_scope_cancel": "Cancel",
   "budget_exclusion_search_empty": "No exclusion matches.",
   "budget_exclusion_update_error": "Failed to update the exclusion",
   "budget_chart_unavailable": "Could not load this chart.",
@@ -580,7 +586,7 @@
   "budget_detail_close": "Close",
   "budget_detail_date_label": "Date",
   "budget_detail_description_label": "Description",
-  "budget_detail_exchange_cost_hint": "What the conversion cost against the European Central Bank rate",
+  "budget_detail_exchange_cost_hint": "What the conversion cost against the reference rate",
   "budget_detail_exchange_cost_label": "Exchange cost",
   "budget_detail_exchange_rate_label": "Exchange rate",
   "budget_detail_exchange_rate_value": "1 {from} = {rate} {to}",
@@ -1167,7 +1173,7 @@
   "notifications_loading": "Loading notifications",
   "notifications_retry": "Retry",
   "notifications_title": "Notifications",
-  "notifications_to_check_body": "Categorised automatically with low confidence.",
+  "notifications_to_check_body": "Freenary isn’t sure how to categorise them.",
   "notifications_to_check_bundle": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -1588,8 +1594,8 @@
   "settings_reporting_currency_automatic": "Automatic ({currency})",
   "settings_reporting_currency_description": "Totals, charts, budgets and net worth are converted into this currency. Each transaction keeps the currency it was made in.",
   "settings_reporting_currency_no_rate_error": "No exchange rate is known for this currency yet",
-  "settings_reporting_currency_no_rates": "No exchange rates downloaded yet.",
-  "settings_reporting_currency_rates": "Exchange rates from the European Central Bank, last updated {date}.",
+  "settings_reporting_currency_no_rates": "No exchange rates stored yet. They are downloaded once something uses a currency other than the euro.",
+  "settings_reporting_currency_rates": "Exchange rates from Frankfurter, last updated {date}.",
   "settings_reporting_currency_save_error": "Could not save your reporting currency",
   "settings_reporting_currency_saved": "Reporting currency saved",
   "settings_reporting_currency_title": "Reporting currency",
@@ -1826,8 +1832,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{count} transaction was categorised automatically with low confidence.",
-        "countPlural=other": "{count} transactions were categorised automatically with low confidence."
+        "countPlural=one": "Freenary isn’t sure about the category of {count} transaction.",
+        "countPlural=other": "Freenary isn’t sure about the category of {count} transactions."
       }
     }
   ],
@@ -1838,6 +1844,7 @@
   "to_check_looks_right_tooltip": "Looks right",
   "to_check_retry": "Retry",
   "to_check_row_meta": "{day} · {account}",
+  "to_check_row_meta_unknown_destination": "{day} · {account} · Destination account unknown",
   "to_check_title": "Transactions to check",
   "ui_booked": "booked",
   "ui_breadcrumb": "Breadcrumb",

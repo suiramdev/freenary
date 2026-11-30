@@ -12,7 +12,7 @@ import {
 import { ScrollArea } from "@freenary/ui/components/scroll-area";
 import { Skeleton } from "@freenary/ui/components/skeleton";
 import { RiCheckLine, RiCloseLine } from "@remixicon/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import type { RefObject } from "react";
 
 import { TransactionAmount, transactionTitle } from "@/entities/budget";
@@ -20,8 +20,10 @@ import { CategoryIcon, SpendingCategoryPicker } from "@/entities/category";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
+import { useCategoryScope } from "../model/use-category-scope";
 import { useTransactionsToCheck } from "../model/use-transactions-to-check";
 import type { TransactionToCheck } from "../model/use-transactions-to-check";
+import { CategoryScopeDialog } from "./category-scope-dialog";
 
 const SKELETON_ROWS = ["first", "second", "third", "fourth"] as const;
 
@@ -34,14 +36,18 @@ const DAY_FORMAT: Intl.DateTimeFormatOptions = {
 
 const CONFIRM_SELECTOR = "[data-to-check-confirm]";
 
+interface ToCheckChoice {
+  category: SpendingCategory;
+  transaction: TransactionToCheck;
+}
+
 const ToCheckRow = ({
   onConfirm,
+  onPick,
   transaction,
 }: {
-  onConfirm: (
-    transaction: TransactionToCheck,
-    category: SpendingCategory
-  ) => void;
+  onConfirm: (choice: ToCheckChoice) => void;
+  onPick: (choice: ToCheckChoice) => void;
   transaction: TransactionToCheck;
 }) => {
   const title = transactionTitle(transaction);
@@ -65,7 +71,12 @@ const ToCheckRow = ({
             {title}
           </span>
           <span className="text-muted-foreground text-xs break-words">
-            {m.to_check_row_meta({ account: transaction.accountName, day })}
+            {transaction.reason === "unknown-destination"
+              ? m.to_check_row_meta_unknown_destination({
+                  account: transaction.accountName,
+                  day,
+                })
+              : m.to_check_row_meta({ account: transaction.accountName, day })}
           </span>
         </div>
         <TransactionAmount
@@ -79,13 +90,15 @@ const ToCheckRow = ({
           className="w-[200px]"
           currency={transaction.currency}
           direction={transaction.amount > 0 ? "incoming" : "outgoing"}
-          onValueChange={(category) => onConfirm(transaction, category)}
+          onValueChange={(category) => onPick({ category, transaction })}
           value={transaction.category}
         />
         <Button
           aria-label={m.to_check_looks_right({ title })}
           data-to-check-confirm=""
-          onClick={() => onConfirm(transaction, transaction.category)}
+          onClick={() =>
+            onConfirm({ category: transaction.category, transaction })
+          }
           size="icon-compact"
           title={m.to_check_looks_right_tooltip()}
           variant="tertiary"
@@ -118,10 +131,13 @@ const ToCheckSkeleton = () => (
   </div>
 );
 
-const nextConfirmButton = (
+const confirmButtonIn = (row: HTMLElement | undefined): HTMLElement | null =>
+  row?.querySelector<HTMLElement>(CONFIRM_SELECTOR) ?? null;
+
+const confirmButtons = (
   list: HTMLElement | null,
   transactionId: string
-): HTMLElement | null => {
+): { next: HTMLElement | null; own: HTMLElement | null } => {
   const rows = [
     ...(list?.querySelectorAll<HTMLElement>("[data-to-check-id]") ?? []),
   ];
@@ -130,24 +146,28 @@ const nextConfirmButton = (
     (row) => row.dataset.toCheckId === transactionId
   );
 
-  const neighbour = rows[index + 1] ?? rows[index - 1];
-
-  return neighbour?.querySelector<HTMLElement>(CONFIRM_SELECTOR) ?? null;
+  return {
+    next: confirmButtonIn(rows[index + 1] ?? rows[index - 1]),
+    own: confirmButtonIn(rows[index]),
+  };
 };
 
 const ToCheckBody = ({
   closeRef,
-  notificationId,
   onEmptied,
 }: {
   closeRef: RefObject<HTMLButtonElement | null>;
-  notificationId: string;
   onEmptied: () => void;
 }) => {
-  const toCheck = useTransactionsToCheck(notificationId);
+  const toCheck = useTransactionsToCheck();
   const listRef = useRef<HTMLUListElement>(null);
+  const focusAfterChoice = useRef<HTMLElement | null>(null);
   const { query, transactions } = toCheck;
-  const isEmptied = query.isSuccess && transactions.length === 0;
+  const isEmptied =
+    query.isSuccess &&
+    query.isFetchedAfterMount &&
+    !query.isFetching &&
+    transactions.length === 0;
 
   useEffect(() => {
     if (isEmptied) {
@@ -156,13 +176,32 @@ const ToCheckBody = ({
   }, [isEmptied, onEmptied]);
 
   const handleConfirm = (
-    transaction: TransactionToCheck,
-    category: SpendingCategory
+    { category, transaction }: ToCheckChoice,
+    applyToMerchant: boolean
   ) => {
-    const target = nextConfirmButton(listRef.current, transaction.id);
+    const target =
+      confirmButtons(listRef.current, transaction.id).next ?? closeRef.current;
 
-    toCheck.confirm(transaction, category);
-    (target ?? closeRef.current)?.focus();
+    toCheck.confirm(transaction, category, applyToMerchant);
+    focusAfterChoice.current = target;
+    target?.focus();
+  };
+
+  const scope = useCategoryScope(handleConfirm);
+
+  const handlePick = (choice: ToCheckChoice) => {
+    if (choice.category === choice.transaction.category) {
+      handleConfirm(choice, true);
+
+      return;
+    }
+
+    focusAfterChoice.current = confirmButtons(
+      listRef.current,
+      choice.transaction.id
+    ).own;
+
+    scope.request(choice, choice.transaction.hasMerchant);
   };
 
   return (
@@ -194,7 +233,7 @@ const ToCheckBody = ({
       </DrawerHeader>
       <div className="border-border mx-5 border-t" />
       <ScrollArea className="min-h-0 flex-1" viewportClassName="px-5 pb-4">
-        {query.isPending ? <ToCheckSkeleton /> : null}
+        {query.isFetchedAfterMount ? null : <ToCheckSkeleton />}
         {query.isError ? (
           <div className="flex flex-col items-start gap-2 py-4">
             <p className="text-muted-foreground text-sm">
@@ -217,35 +256,35 @@ const ToCheckBody = ({
             {transactions.map((transaction) => (
               <ToCheckRow
                 key={transaction.id}
-                onConfirm={handleConfirm}
+                onConfirm={(choice) => handleConfirm(choice, true)}
+                onPick={handlePick}
                 transaction={transaction}
               />
             ))}
           </ul>
         ) : null}
       </ScrollArea>
+      <CategoryScopeDialog
+        finalFocus={() => focusAfterChoice.current ?? true}
+        merchant={scope.asked ? transactionTitle(scope.asked.transaction) : ""}
+        onChoose={scope.handleChoose}
+        onDismiss={scope.handleDismiss}
+        open={scope.open}
+      />
     </>
   );
 };
 
 export const TransactionsToCheckDrawer = ({
   finalFocus,
-  notificationId,
   onOpenChange,
   open,
 }: {
   finalFocus?: RefObject<HTMLElement | null>;
-  notificationId: string | null;
   onOpenChange: (open: boolean) => void;
   open: boolean;
 }) => {
   const closeRef = useRef<HTMLButtonElement>(null);
-  const [shownId, setShownId] = useState(notificationId);
-
-  if (notificationId !== null && notificationId !== shownId) {
-    setShownId(notificationId);
-  }
-
   const close = useCallback(() => onOpenChange(false), [onOpenChange]);
 
   return (
@@ -255,13 +294,7 @@ export const TransactionsToCheckDrawer = ({
         finalFocus={finalFocus}
         initialFocus={closeRef}
       >
-        {shownId === null ? null : (
-          <ToCheckBody
-            closeRef={closeRef}
-            notificationId={shownId}
-            onEmptied={close}
-          />
-        )}
+        <ToCheckBody closeRef={closeRef} onEmptied={close} />
       </DrawerContent>
     </Drawer>
   );

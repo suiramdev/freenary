@@ -406,6 +406,7 @@
       }
     }
   ],
+  "bank_account_listed_not_shared_detail": "Votre banque ou son agrégateur liste ce compte sans le partager. Pour l’importer, activez-le depuis Modifier l’accès ou dans les paramètres de connexion de votre banque",
   "bank_account_loading": "Chargement de ce compte bancaire",
   "bank_account_missing_description": "Sa connexion bancaire a été supprimée, ou la banque ne le transmet plus.",
   "bank_account_missing_home": "Revenir à l’accueil",
@@ -581,6 +582,11 @@
   "budget_category_picker_title": "Choisir une catégorie",
   "budget_category_picker_trigger": "Catégorie : {category}",
   "budget_category_update_error": "Échec de la mise à jour de la catégorie",
+  "budget_category_scope_title": "Modifier toutes les transactions {merchant} ?",
+  "budget_category_scope_description": "Ce changement peut s’appliquer à toutes les transactions de {merchant}, y compris les futures, ou seulement à celle-ci.",
+  "budget_category_scope_all": "Toutes, y compris les futures",
+  "budget_category_scope_only_this": "Seulement celle-ci",
+  "budget_category_scope_cancel": "Annuler",
   "budget_exclusion_search_empty": "Aucune exclusion ne correspond.",
   "budget_exclusion_update_error": "Échec de la mise à jour de l’exclusion",
   "budget_chart_unavailable": "Impossible de charger ce graphique.",
@@ -589,7 +595,7 @@
   "budget_detail_close": "Fermer",
   "budget_detail_date_label": "Date",
   "budget_detail_description_label": "Description",
-  "budget_detail_exchange_cost_hint": "Ce que la conversion a coûté par rapport au taux de la Banque centrale européenne",
+  "budget_detail_exchange_cost_hint": "Ce que la conversion a coûté par rapport au taux de référence",
   "budget_detail_exchange_cost_label": "Frais de change",
   "budget_detail_exchange_rate_label": "Taux de change",
   "budget_detail_exchange_rate_value": "1 {from} = {rate} {to}",
@@ -1176,7 +1182,7 @@
   "notifications_loading": "Chargement des notifications",
   "notifications_retry": "Réessayer",
   "notifications_title": "Notifications",
-  "notifications_to_check_body": "Catégorisées automatiquement avec une confiance faible.",
+  "notifications_to_check_body": "Freenary n’est pas sûr de leur catégorie.",
   "notifications_to_check_bundle": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -1597,8 +1603,8 @@
   "settings_reporting_currency_automatic": "Automatique ({currency})",
   "settings_reporting_currency_description": "Les totaux, les graphiques, les budgets et le patrimoine sont convertis dans cette devise. Chaque transaction garde la devise dans laquelle elle a été faite.",
   "settings_reporting_currency_no_rate_error": "Aucun taux de change n’est encore connu pour cette devise",
-  "settings_reporting_currency_no_rates": "Aucun taux de change téléchargé pour l’instant.",
-  "settings_reporting_currency_rates": "Taux de change de la Banque centrale européenne, mis à jour le {date}.",
+  "settings_reporting_currency_no_rates": "Aucun taux de change enregistré pour l’instant. Ils sont téléchargés dès qu’une autre devise que l’euro est utilisée.",
+  "settings_reporting_currency_rates": "Taux de change de Frankfurter, mis à jour le {date}.",
   "settings_reporting_currency_save_error": "Impossible d’enregistrer votre devise de référence",
   "settings_reporting_currency_saved": "Devise de référence enregistrée",
   "settings_reporting_currency_title": "Devise de référence",
@@ -1835,8 +1841,8 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": {
-        "countPlural=one": "{count} transaction a été catégorisée automatiquement avec une confiance faible.",
-        "countPlural=other": "{count} transactions ont été catégorisées automatiquement avec une confiance faible."
+        "countPlural=one": "Freenary n’est pas sûr de la catégorie de {count} transaction.",
+        "countPlural=other": "Freenary n’est pas sûr de la catégorie de {count} transactions."
       }
     }
   ],
@@ -1847,6 +1853,7 @@
   "to_check_looks_right_tooltip": "C’est correct",
   "to_check_retry": "Réessayer",
   "to_check_row_meta": "{day} · {account}",
+  "to_check_row_meta_unknown_destination": "{day} · {account} · Compte de destination inconnu",
   "to_check_title": "Transactions à vérifier",
   "ui_booked": "réservé",
   "ui_breadcrumb": "Fil d’Ariane",

@@ -10,12 +10,11 @@ import { Effect, Schedule } from "effect";
 import { customCategoryKey } from "../lib/categories";
 import { NOTIFICATION_TYPES } from "../notifications/types";
 import { mockSessionCode } from "../providers/mock/session";
-import { codeOf, contextOf } from "../testing";
+import { codeOf, contextOf, storeRatesUpToToday } from "../testing";
 import { appRouter } from "./index";
 
 type Client = RouterClient<typeof appRouter>;
 
-const FIRST_RATE_DAY = new Date("1999-01-04T00:00:00.000Z");
 const BOOKED_ON = new Date("2026-10-01T00:00:00.000Z");
 const SYNC_POLL_INTERVAL = "20 millis";
 
@@ -272,11 +271,6 @@ const REFUSED: [string, Attempt][] = [
       notifications.restore({ id: notificationId }),
   ],
   [
-    "notifications.clearTransactionsToCheck",
-    ({ notifications }, { notificationId }) =>
-      notifications.clearTransactionsToCheck({ id: notificationId }),
-  ],
-  [
     "portfolio.renameAccount",
     ({ portfolio }, { accountId }) =>
       portfolio.renameAccount({ accountId, name: "Taken over" }),
@@ -317,14 +311,7 @@ let household: Household;
 beforeAll(async () => {
   await startTestDatabase();
 
-  await prisma.exchangeRate.createMany({
-    data: [FIRST_RATE_DAY, new Date()].map((date) => ({
-      currency: "USD",
-      date,
-      ratePerEur: 1.1,
-    })),
-    skipDuplicates: true,
-  });
+  await storeRatesUpToToday();
 });
 
 beforeEach(async () => {
