@@ -1602,7 +1602,7 @@
   "settings_reporting_currency_automatic": "Automatique ({currency})",
   "settings_reporting_currency_description": "Les totaux, les graphiques, les budgets et le patrimoine sont convertis dans cette devise. Chaque transaction garde la devise dans laquelle elle a été faite.",
   "settings_reporting_currency_no_rate_error": "Aucun taux de change n’est encore connu pour cette devise",
-  "settings_reporting_currency_no_rates": "Aucun taux de change téléchargé pour l’instant.",
+  "settings_reporting_currency_no_rates": "Aucun taux de change enregistré pour l’instant. Ils sont téléchargés dès qu’une autre devise que l’euro est utilisée.",
   "settings_reporting_currency_rates": "Taux de change de Frankfurter, mis à jour le {date}.",
   "settings_reporting_currency_save_error": "Impossible d’enregistrer votre devise de référence",
   "settings_reporting_currency_saved": "Devise de référence enregistrée",

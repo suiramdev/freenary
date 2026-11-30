@@ -14,6 +14,12 @@ export interface ProviderRate {
   ratePerEur: number;
 }
 
+export interface ListedCurrency {
+  code: string;
+  firstDay: string | null;
+  lastDay: string | null;
+}
+
 export type FetchResponse = (
   url: string,
   init: RequestInit
@@ -30,7 +36,9 @@ export class ExchangeRatesUnavailable extends Data.TaggedError(
 const currencyCode = z.string().regex(CURRENCY_CODE);
 
 const currencyEntry = z.object({
+  end_date: z.iso.date().nullish(),
   iso_code: currencyCode,
+  start_date: z.iso.date().nullish(),
   type: z.literal("currency"),
 });
 
@@ -58,9 +66,19 @@ type CurrencyEntry = z.infer<typeof currencyEntry>;
 
 type RateEntry = z.infer<typeof rateEntry>;
 
-const currencyCodesOf = (entries: readonly CurrencyEntry[]): string[] =>
+const listedCurrenciesOf = (
+  entries: readonly CurrencyEntry[]
+): ListedCurrency[] =>
   entries.flatMap((entry) =>
-    entry.iso_code === REFERENCE_CURRENCY ? [] : [entry.iso_code]
+    entry.iso_code === REFERENCE_CURRENCY
+      ? []
+      : [
+          {
+            code: entry.iso_code,
+            firstDay: entry.start_date ?? null,
+            lastDay: entry.end_date ?? null,
+          },
+        ]
   );
 
 const providerRatesOf = (entries: readonly RateEntry[]): ProviderRate[] =>
@@ -118,7 +136,7 @@ const fetchJson = Effect.fn("fx.fetchFrankfurterJson")(function* fetchJson<T>(
 
 export const fetchCurrencies = Effect.fn("fx.fetchCurrencies")(
   function* fetchCurrencies(fetchResponse: FetchResponse) {
-    const currencies = currencyCodesOf(
+    const currencies = listedCurrenciesOf(
       yield* fetchJson(fetchResponse, currenciesUrl(), currencyList)
     );
 

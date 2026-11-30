@@ -1593,7 +1593,7 @@
   "settings_reporting_currency_automatic": "Automatic ({currency})",
   "settings_reporting_currency_description": "Totals, charts, budgets and net worth are converted into this currency. Each transaction keeps the currency it was made in.",
   "settings_reporting_currency_no_rate_error": "No exchange rate is known for this currency yet",
-  "settings_reporting_currency_no_rates": "No exchange rates downloaded yet.",
+  "settings_reporting_currency_no_rates": "No exchange rates stored yet. They are downloaded once something uses a currency other than the euro.",
   "settings_reporting_currency_rates": "Exchange rates from Frankfurter, last updated {date}.",
   "settings_reporting_currency_save_error": "Could not save your reporting currency",
   "settings_reporting_currency_saved": "Reporting currency saved",

@@ -173,10 +173,13 @@ const nextSortOrder = async (
 
 const CURRENCY_CODE = /^[A-Z]{3}$/u;
 
-const reportingCurrencyOf = async (userId: string) => {
+const reportingCurrencyOf = async (
+  userId: string,
+  currencyOptions: string[] | null
+) => {
   const [setting, rated, ratesAsOf] = await Promise.all([
     userCurrencySetting(userId),
-    rateCurrencyOptions(),
+    currencyOptions ?? rateCurrencyOptions(),
     latestRateDate(),
   ]);
 
@@ -316,7 +319,7 @@ export const settingsRouter = {
   }),
 
   getReportingCurrency: protectedProcedure.handler(({ context }) =>
-    reportingCurrencyOf(context.session.user.id)
+    reportingCurrencyOf(context.session.user.id, null)
   ),
 
   listCategories: protectedProcedure.handler(async ({ context }) => {
@@ -483,9 +486,10 @@ export const settingsRouter = {
     )
     .handler(async ({ context, input }) => {
       const userId = context.session.user.id;
+      const currencyOptions = await rateCurrencyOptions();
 
       if (input.currency !== null) {
-        const { options } = await reportingCurrencyOf(userId);
+        const { options } = await reportingCurrencyOf(userId, currencyOptions);
 
         if (!options.includes(input.currency)) {
           throw new ORPCError("BAD_REQUEST", {
@@ -503,7 +507,7 @@ export const settingsRouter = {
         void refreshExchangeRatesNow();
       }
 
-      return reportingCurrencyOf(userId);
+      return reportingCurrencyOf(userId, currencyOptions);
     }),
 
   updateCustomCategory: protectedProcedure

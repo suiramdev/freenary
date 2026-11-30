@@ -16,10 +16,15 @@ const RATES = [
   { base: "EUR", date: "2026-05-04", quote: "VND", rate: 30_712 },
 ];
 
-const CURRENCIES = [
+const CURRENCIES: Record<string, string>[] = [
   { iso_code: "BTC", type: "crypto" },
   { iso_code: "EUR", type: "currency" },
-  { iso_code: "USD", type: "currency" },
+  {
+    end_date: "2026-05-08",
+    iso_code: "USD",
+    start_date: "1999-01-04",
+    type: "currency",
+  },
   { iso_code: "VND", type: "currency" },
   { iso_code: "XAU", type: "metal" },
 ];
@@ -176,7 +181,10 @@ describe("fetchCurrencies", () => {
     );
 
     expect(requested).toEqual([currenciesUrl()]);
-    expect(currencies).toEqual(["USD", "VND"]);
+    expect(currencies).toEqual([
+      { code: "USD", firstDay: "1999-01-04", lastDay: "2026-05-08" },
+      { code: "VND", firstDay: null, lastDay: null },
+    ]);
   });
 
   it("fails as unavailable when no currency is listed", async () => {

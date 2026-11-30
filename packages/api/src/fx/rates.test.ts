@@ -1,12 +1,18 @@
-import { beforeAll, describe, expect, it } from "bun:test";
+import { beforeAll, beforeEach, describe, expect, it } from "bun:test";
 
 import prisma from "@freenary/db";
 import { startTestDatabase } from "@freenary/db/testing";
-import { Effect } from "effect";
+import { Effect, Fiber } from "effect";
+import { TestClock } from "effect/testing";
 
+import type { FetchResponse } from "./frankfurter";
 import {
+  cachedCurrencyList,
+  currenciesInUse,
   missingRateRanges,
   plannedRateRequests,
+  refreshExchangeRates,
+  refreshExchangeRatesNow,
   reportingCurrencyChoices,
   requestRanges,
 } from "./rates";
@@ -17,13 +23,17 @@ describe("missingRateRanges", () => {
   it("fetches everything from the earliest day needed when nothing is stored", () => {
     expect(
       missingRateRanges(undefined, new Date("2024-03-01T00:00:00Z"), TODAY)
-    ).toEqual([{ startDay: "2024-03-01" }]);
+    ).toEqual([
+      { backfill: true, endDay: "2026-05-10", startDay: "2024-03-01" },
+    ]);
   });
 
   it("starts at 1999-01-01 when a transaction is older", () => {
     expect(
       missingRateRanges(undefined, new Date("1990-06-01T00:00:00Z"), TODAY)
-    ).toEqual([{ startDay: "1999-01-01" }]);
+    ).toEqual([
+      { backfill: true, endDay: "2026-05-10", startDay: "1999-01-01" },
+    ]);
   });
 
   it("does not backfill when the earliest stored rate is 1999-01-01", () => {
@@ -49,7 +59,9 @@ describe("missingRateRanges", () => {
         new Date("2024-03-01T00:00:00Z"),
         TODAY
       )
-    ).toEqual([{ endDay: "2025-01-01", startDay: "2024-03-01" }]);
+    ).toEqual([
+      { backfill: true, endDay: "2025-01-01", startDay: "2024-03-01" },
+    ]);
   });
 
   it("fetches forward from the day after the latest stored rate", () => {
@@ -62,10 +74,12 @@ describe("missingRateRanges", () => {
         new Date("2024-03-01T00:00:00Z"),
         TODAY
       )
-    ).toEqual([{ startDay: "2026-05-08" }]);
+    ).toEqual([
+      { backfill: false, endDay: "2026-05-10", startDay: "2026-05-08" },
+    ]);
   });
 
-  it("does both when the stored rates sit inside the needed span", () => {
+  it("fetches forward before it backfills when the stored rates sit inside the needed span", () => {
     expect(
       missingRateRanges(
         {
@@ -76,8 +90,8 @@ describe("missingRateRanges", () => {
         TODAY
       )
     ).toEqual([
-      { endDay: "2025-01-01", startDay: "2024-03-01" },
-      { startDay: "2026-05-08" },
+      { backfill: false, endDay: "2026-05-10", startDay: "2026-05-08" },
+      { backfill: true, endDay: "2025-01-01", startDay: "2024-03-01" },
     ]);
   });
 
@@ -93,23 +107,100 @@ describe("missingRateRanges", () => {
       )
     ).toEqual([]);
   });
+
+  it("ignores a backfill gap of 7 days or less", () => {
+    expect(
+      missingRateRanges(
+        {
+          earliest: new Date("2024-03-04T00:00:00Z"),
+          latest: new Date("2026-05-10T00:00:00Z"),
+        },
+        new Date("2024-02-26T00:00:00Z"),
+        TODAY
+      )
+    ).toEqual([]);
+  });
+
+  it("backfills a gap of 8 days", () => {
+    expect(
+      missingRateRanges(
+        {
+          earliest: new Date("2024-03-05T00:00:00Z"),
+          latest: new Date("2026-05-10T00:00:00Z"),
+        },
+        new Date("2024-02-26T00:00:00Z"),
+        TODAY
+      )
+    ).toEqual([
+      { backfill: true, endDay: "2024-03-04", startDay: "2024-02-26" },
+    ]);
+  });
+
+  it("starts no earlier than the first day Frankfurter publishes the currency", () => {
+    expect(
+      missingRateRanges(
+        {
+          earliest: new Date("2025-06-02T00:00:00Z"),
+          latest: new Date("2026-05-10T00:00:00Z"),
+        },
+        new Date("2024-03-01T00:00:00Z"),
+        TODAY,
+        { firstDay: "2025-06-02", lastDay: "2026-05-10" }
+      )
+    ).toEqual([]);
+  });
+
+  it("asks for nothing after the last day Frankfurter publishes the currency", () => {
+    expect(
+      missingRateRanges(
+        {
+          earliest: new Date("2024-03-01T00:00:00Z"),
+          latest: new Date("2026-05-08T00:00:00Z"),
+        },
+        new Date("2024-03-01T00:00:00Z"),
+        TODAY,
+        { firstDay: "1999-01-04", lastDay: "2026-05-08" }
+      )
+    ).toEqual([]);
+  });
+
+  it("ends a forward range on the last day Frankfurter publishes", () => {
+    expect(
+      missingRateRanges(
+        {
+          earliest: new Date("2024-03-01T00:00:00Z"),
+          latest: new Date("2026-05-01T00:00:00Z"),
+        },
+        new Date("2024-03-01T00:00:00Z"),
+        TODAY,
+        { firstDay: "1999-01-04", lastDay: "2026-05-08" }
+      )
+    ).toEqual([
+      { backfill: false, endDay: "2026-05-08", startDay: "2026-05-02" },
+    ]);
+  });
+
+  it("asks for nothing for a currency Frankfurter stopped publishing before the needed span", () => {
+    expect(
+      missingRateRanges(undefined, new Date("2024-03-01T00:00:00Z"), TODAY, {
+        firstDay: "1999-01-04",
+        lastDay: "2022-12-30",
+      })
+    ).toEqual([]);
+  });
 });
 
 describe("requestRanges", () => {
   it("asks for one request when the range fits in a year", () => {
     expect(
-      requestRanges({ endDay: "2026-05-01", startDay: "2026-04-01" }, TODAY)
+      requestRanges({ endDay: "2026-05-01", startDay: "2026-04-01" })
     ).toEqual([{ endDay: "2026-05-01", startDay: "2026-04-01" }]);
   });
 
-  it("ends an open range today", () => {
-    expect(requestRanges({ startDay: "2026-05-08" }, TODAY)).toEqual([
-      { endDay: "2026-05-10", startDay: "2026-05-08" },
-    ]);
-  });
-
   it("splits a long range into requests of at most 366 days", () => {
-    expect(requestRanges({ startDay: "2024-03-01" }, TODAY)).toEqual([
+    expect(
+      requestRanges({ endDay: "2026-05-10", startDay: "2024-03-01" })
+    ).toEqual([
       { endDay: "2025-03-01", startDay: "2024-03-01" },
       { endDay: "2026-03-02", startDay: "2025-03-02" },
       { endDay: "2026-05-10", startDay: "2026-03-03" },
@@ -153,7 +244,7 @@ describe("plannedRateRequests", () => {
     ).toEqual([]);
   });
 
-  it("gives a new currency its whole history and a stored one only the missing days", () => {
+  it("gives a new currency its whole history newest first and a stored one only the missing days", () => {
     expect(
       plannedRateRequests(
         ["USD", "VND"],
@@ -162,10 +253,18 @@ describe("plannedRateRequests", () => {
         TODAY
       )
     ).toEqual([
-      { currencies: ["USD"], endDay: "2026-05-10", startDay: "2026-05-08" },
-      { currencies: ["VND"], endDay: "2025-03-01", startDay: "2024-03-01" },
-      { currencies: ["VND"], endDay: "2026-03-02", startDay: "2025-03-02" },
-      { currencies: ["VND"], endDay: "2026-05-10", startDay: "2026-03-03" },
+      {
+        currencies: ["USD"],
+        ranges: [{ endDay: "2026-05-10", startDay: "2026-05-08" }],
+      },
+      {
+        currencies: ["VND"],
+        ranges: [
+          { endDay: "2026-05-10", startDay: "2026-03-03" },
+          { endDay: "2026-03-02", startDay: "2025-03-02" },
+          { endDay: "2025-03-01", startDay: "2024-03-01" },
+        ],
+      },
     ]);
   });
 
@@ -183,18 +282,16 @@ describe("plannedRateRequests", () => {
     ).toEqual([
       {
         currencies: ["GBP", "USD"],
-        endDay: "2026-05-10",
-        startDay: "2026-05-08",
+        ranges: [{ endDay: "2026-05-10", startDay: "2026-05-08" }],
       },
       {
         currencies: ["JPY", "VND"],
-        endDay: "2026-05-10",
-        startDay: "2026-04-01",
+        ranges: [{ endDay: "2026-05-10", startDay: "2026-04-01" }],
       },
     ]);
   });
 
-  it("backfills newest first, then fetches forward oldest first", () => {
+  it("fetches forward oldest first before it backfills newest first", () => {
     expect(
       plannedRateRequests(
         ["USD"],
@@ -211,12 +308,394 @@ describe("plannedRateRequests", () => {
         TODAY
       )
     ).toEqual([
-      { currencies: ["USD"], endDay: "2025-05-31", startDay: "2024-06-01" },
-      { currencies: ["USD"], endDay: "2024-05-31", startDay: "2023-06-01" },
-      { currencies: ["USD"], endDay: "2026-05-10", startDay: "2026-01-01" },
+      {
+        currencies: ["USD"],
+        ranges: [{ endDay: "2026-05-10", startDay: "2026-01-01" }],
+      },
+      {
+        currencies: ["USD"],
+        ranges: [
+          { endDay: "2025-05-31", startDay: "2024-06-01" },
+          { endDay: "2024-05-31", startDay: "2023-06-01" },
+        ],
+      },
+    ]);
+  });
+
+  it("clamps each currency to the days Frankfurter publishes it", () => {
+    expect(
+      plannedRateRequests(
+        ["HRK", "VND"],
+        new Map(),
+        new Date("2022-01-01T00:00:00Z"),
+        TODAY,
+        new Map([
+          ["HRK", { firstDay: "1999-01-04", lastDay: "2022-12-30" }],
+          ["VND", { firstDay: "2026-01-05", lastDay: "2026-05-08" }],
+        ])
+      )
+    ).toEqual([
+      {
+        currencies: ["HRK"],
+        ranges: [{ endDay: "2022-12-30", startDay: "2022-01-01" }],
+      },
+      {
+        currencies: ["VND"],
+        ranges: [{ endDay: "2026-05-08", startDay: "2026-01-05" }],
+      },
     ]);
   });
 });
+
+interface FakeFrankfurter {
+  failWhen?: (url: URL) => boolean;
+  listed?: Record<string, number | string>[];
+}
+
+const LISTED = [
+  {
+    end_date: "2026-05-08",
+    iso_code: "CHF",
+    start_date: "1999-01-04",
+    type: "currency",
+  },
+  {
+    end_date: "2026-05-08",
+    iso_code: "GBP",
+    start_date: "1999-01-04",
+    type: "currency",
+  },
+  {
+    end_date: "2026-05-08",
+    iso_code: "JPY",
+    start_date: "1999-01-04",
+    type: "currency",
+  },
+  {
+    end_date: "2026-05-08",
+    iso_code: "SEK",
+    start_date: "1999-01-04",
+    type: "currency",
+  },
+  {
+    end_date: "2026-05-08",
+    iso_code: "USD",
+    start_date: "1999-01-04",
+    type: "currency",
+  },
+  {
+    end_date: "2026-05-08",
+    iso_code: "VND",
+    start_date: "1999-01-04",
+    type: "currency",
+  },
+  {
+    end_date: "2026-05-08",
+    iso_code: "BTC",
+    start_date: "2010-07-17",
+    type: "crypto",
+  },
+];
+
+const fakeFrankfurter = ({
+  failWhen,
+  listed = LISTED,
+}: FakeFrankfurter = {}) => {
+  const requested: URL[] = [];
+
+  const fetchResponse = (address: string): Promise<Response> => {
+    const url = new URL(address);
+
+    requested.push(url);
+
+    if (failWhen?.(url)) {
+      return Promise.resolve(new Response("down", { status: 503 }));
+    }
+
+    if (url.pathname.endsWith("/currencies")) {
+      return Promise.resolve(Response.json(listed));
+    }
+
+    const days = [
+      ...new Set([url.searchParams.get("from"), url.searchParams.get("to")]),
+    ];
+
+    return Promise.resolve(
+      Response.json(
+        (url.searchParams.get("quotes") ?? "")
+          .split(",")
+          .flatMap((quote) =>
+            days.map((date) => ({ base: "EUR", date, quote, rate: 2 }))
+          )
+      )
+    );
+  };
+
+  return {
+    fetchResponse,
+    rateRequests: () =>
+      requested.filter((url) => url.pathname.endsWith("/rates")),
+    requested,
+  };
+};
+
+const createAccountFor = async (
+  userId: string,
+  currency: string,
+  balanceCurrency = currency
+): Promise<string> => {
+  const connection = await prisma.bankConnection.create({
+    data: {
+      institutionCountry: "FR",
+      institutionId: "mock-bank",
+      institutionName: "Mock Bank",
+      provider: "mock",
+      providerSessionId: `session-${userId}`,
+      userId,
+    },
+    select: { id: true },
+  });
+
+  const { id } = await prisma.bankAccount.create({
+    data: {
+      balances: { create: { balanceMinor: 100, currency: balanceCurrency } },
+      connectionId: connection.id,
+      currency,
+      name: "Checking",
+      providerAccountId: `account-${userId}`,
+      type: "CHECKING",
+    },
+    select: { id: true },
+  });
+
+  return id;
+};
+
+const createUser = async (
+  id: string,
+  reportingCurrency: string | null = null
+): Promise<string> => {
+  await prisma.user.create({
+    data: {
+      email: `${id}@example.test`,
+      firstName: id,
+      id,
+      reportingCurrency,
+    },
+  });
+
+  return id;
+};
+
+const storedRateDays = async (currency: string): Promise<string[]> => {
+  const rows = await prisma.exchangeRate.findMany({
+    orderBy: { date: "asc" },
+    select: { date: true },
+    where: { currency },
+  });
+
+  return rows.map((row) => row.date.toISOString().slice(0, 10));
+};
+
+const refresh = (fetchResponse: FetchResponse) =>
+  Effect.runPromise(refreshExchangeRates(fetchResponse, TODAY));
+
+describe("refreshExchangeRates", () => {
+  beforeAll(startTestDatabase);
+
+  beforeEach(async () => {
+    await prisma.user.deleteMany();
+    await prisma.exchangeRate.deleteMany();
+  });
+
+  it("makes no request when everything is in euros", async () => {
+    const userId = await createUser("euro-only");
+    const accountId = await createAccountFor(userId, "EUR");
+
+    await prisma.transaction.create({
+      data: {
+        accountId,
+        amount: -500,
+        currency: "EUR",
+        date: TODAY,
+        description: "BAKERY",
+      },
+    });
+
+    const frankfurter = fakeFrankfurter();
+
+    expect(await refresh(frankfurter.fetchResponse)).toBe(0);
+    expect(frankfurter.requested).toEqual([]);
+  });
+
+  it("downloads every currency in use that Frankfurter lists", async () => {
+    const userId = await createUser("traveller", "VND");
+    const accountId = await createAccountFor(userId, "CHF", "GBP");
+
+    await prisma.transaction.create({
+      data: {
+        accountId,
+        amount: -500,
+        currency: "JPY",
+        date: TODAY,
+        description: "RAMEN",
+        originalAmount: -50,
+        originalCurrency: "SEK",
+      },
+    });
+
+    await prisma.transaction.create({
+      data: {
+        accountId,
+        amount: -500,
+        currency: "XXX",
+        date: TODAY,
+        description: "UNKNOWN",
+      },
+    });
+
+    await prisma.holding.create({
+      data: {
+        accountId,
+        currency: "USD",
+        label: "World ETF",
+        providerHoldingId: "etf",
+        quantity: 1,
+        valuationMinor: 100,
+      },
+    });
+
+    expect(await currenciesInUse()).toEqual([
+      "CHF",
+      "GBP",
+      "JPY",
+      "SEK",
+      "USD",
+      "VND",
+      "XXX",
+    ]);
+
+    const frankfurter = fakeFrankfurter();
+
+    expect(await refresh(frankfurter.fetchResponse)).toBeGreaterThan(0);
+
+    const quoted = new Set(
+      frankfurter
+        .rateRequests()
+        .flatMap((url) => url.searchParams.get("quotes")?.split(",") ?? [])
+    );
+
+    expect([...quoted].toSorted()).toEqual([
+      "CHF",
+      "GBP",
+      "JPY",
+      "SEK",
+      "USD",
+      "VND",
+    ]);
+
+    expect(
+      frankfurter.rateRequests().map((url) => url.searchParams.get("to"))
+    ).toContain("2026-05-08");
+
+    expect(await storedRateDays("XXX")).toEqual([]);
+
+    const vndDays = await storedRateDays("VND");
+
+    expect(vndDays.at(-1)).toBe("2026-05-08");
+  });
+
+  it("asks for nothing again once the published days are stored", async () => {
+    await createUser("weekend", "USD");
+
+    const first = fakeFrankfurter();
+
+    await refresh(first.fetchResponse);
+
+    const second = fakeFrankfurter();
+
+    expect(await refresh(second.fetchResponse)).toBe(0);
+    expect(second.rateRequests()).toEqual([]);
+  });
+
+  it("keeps going after a failed request and leaves no gap", async () => {
+    await createUser("stored", "USD");
+    await createUser("new", "VND");
+
+    await prisma.exchangeRate.createMany({
+      data: [
+        {
+          currency: "USD",
+          date: new Date("2023-01-02T00:00:00Z"),
+          ratePerEur: 1.1,
+        },
+        {
+          currency: "USD",
+          date: new Date("2026-05-01T00:00:00Z"),
+          ratePerEur: 1.1,
+        },
+      ],
+    });
+
+    const frankfurter = fakeFrankfurter({
+      failWhen: (url) =>
+        url.pathname.endsWith("/rates") &&
+        (url.searchParams.get("quotes") === "USD" ||
+          url.searchParams.get("to") === "2026-04-27"),
+    });
+
+    expect(await refresh(frankfurter.fetchResponse)).toBe(2);
+
+    expect(
+      frankfurter
+        .rateRequests()
+        .map((url) => [
+          url.searchParams.get("quotes"),
+          url.searchParams.get("from"),
+          url.searchParams.get("to"),
+        ])
+    ).toEqual([
+      ["USD", "2026-05-02", "2026-05-08"],
+      ["VND", "2026-04-28", "2026-05-08"],
+      ["VND", "2025-04-27", "2026-04-27"],
+    ]);
+
+    expect(await storedRateDays("VND")).toEqual(["2026-04-28", "2026-05-08"]);
+    expect(await storedRateDays("USD")).toEqual(["2023-01-02", "2026-05-01"]);
+  });
+
+  it("never rejects when the refresh hits a defect", async () => {
+    await createUser("defect", "USD");
+
+    await expect(
+      refreshExchangeRatesNow(() =>
+        Promise.resolve(
+          new Proxy(new Response(), {
+            get: (_target, key) => {
+              if (key === "then") {
+                return;
+              }
+
+              throw new Error("broken response");
+            },
+          })
+        )
+      )
+    ).resolves.toBeUndefined();
+  });
+});
+
+const currencyListAnswer = () =>
+  Promise.resolve(
+    Response.json([
+      { iso_code: "VND", type: "currency" },
+      { iso_code: "BTC", type: "crypto" },
+      { iso_code: "USD", type: "currency" },
+    ])
+  );
+
+const withTestClock = <A, E>(effect: Effect.Effect<A, E>) =>
+  Effect.runPromise(effect.pipe(Effect.provide(TestClock.layer())));
 
 describe("reportingCurrencyChoices", () => {
   beforeAll(async () => {
@@ -230,28 +709,77 @@ describe("reportingCurrencyChoices", () => {
   it("offers the euro and every currency Frankfurter lists", async () => {
     expect(
       await Effect.runPromise(
-        reportingCurrencyChoices(() =>
-          Promise.resolve(
-            Response.json([
-              { iso_code: "VND", type: "currency" },
-              { iso_code: "BTC", type: "crypto" },
-              { iso_code: "USD", type: "currency" },
-            ])
-          )
-        )
+        reportingCurrencyChoices(cachedCurrencyList(currencyListAnswer))
       )
     ).toEqual(["EUR", "USD", "VND"]);
   });
 
   it("falls back to the euro and the stored currencies when Frankfurter is down", async () => {
     const choices = await Effect.runPromise(
-      reportingCurrencyChoices(() =>
-        Promise.resolve(new Response("down", { status: 503 }))
+      reportingCurrencyChoices(
+        cachedCurrencyList(() =>
+          Promise.resolve(new Response("down", { status: 503 }))
+        )
       )
     );
 
     expect(choices).toContain("EUR");
     expect(choices).toContain("SEK");
     expect(choices).toEqual(choices.toSorted());
+  });
+
+  it("falls back to the stored currencies when Frankfurter does not answer within 5 seconds", async () => {
+    const choices = await withTestClock(
+      Effect.gen(function* waitForTimeout() {
+        const fiber = yield* Effect.forkChild(
+          reportingCurrencyChoices(
+            cachedCurrencyList(() => Promise.withResolvers<Response>().promise)
+          )
+        );
+
+        yield* TestClock.adjust("5 seconds");
+
+        return yield* Fiber.join(fiber);
+      })
+    );
+
+    expect(choices).toContain("EUR");
+    expect(choices).toContain("SEK");
+  });
+
+  it("asks Frankfurter once a day and never keeps a failed answer", async () => {
+    let calls = 0;
+    const answers = [
+      () => Promise.resolve(new Response("down", { status: 503 })),
+      currencyListAnswer,
+      currencyListAnswer,
+    ];
+
+    const list = cachedCurrencyList(() => {
+      const answer = answers[calls] ?? currencyListAnswer;
+
+      calls += 1;
+
+      return answer();
+    });
+
+    const callsAfter = await withTestClock(
+      Effect.gen(function* listTwiceADay() {
+        yield* reportingCurrencyChoices(list);
+        const afterFailure = calls;
+
+        yield* reportingCurrencyChoices(list);
+        yield* TestClock.adjust("23 hours");
+        yield* reportingCurrencyChoices(list);
+        const withinADay = calls;
+
+        yield* TestClock.adjust("1 hour");
+        yield* reportingCurrencyChoices(list);
+
+        return [afterFailure, withinADay, calls];
+      })
+    );
+
+    expect(callsAfter).toEqual([1, 2, 3]);
   });
 });
