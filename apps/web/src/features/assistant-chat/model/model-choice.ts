@@ -1,10 +1,13 @@
 import { useSyncExternalStore } from "react";
 
+import { safeLocalStorage } from "@/shared/lib/safe-storage";
+
 export const SERVER_MODEL = "server";
 
 const STORAGE_KEY = "freenary.assistant.model";
 
 const listeners = new Set<() => void>();
+let sessionModel: string | null = null;
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -14,7 +17,8 @@ const subscribe = (listener: () => void) => {
   };
 };
 
-const read = (): string | null => localStorage.getItem(STORAGE_KEY);
+const read = (): string | null =>
+  safeLocalStorage.getItem(STORAGE_KEY) ?? sessionModel;
 
 const unknownUntilHydrated = () => null;
 
@@ -22,7 +26,8 @@ export const useRememberedModel = (): string | null =>
   useSyncExternalStore(subscribe, read, unknownUntilHydrated);
 
 export const rememberModel = (modelId: string) => {
-  localStorage.setItem(STORAGE_KEY, modelId);
+  sessionModel = modelId;
+  safeLocalStorage.setItem(STORAGE_KEY, modelId);
 
   for (const listener of listeners) {
     listener();
