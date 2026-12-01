@@ -24,4 +24,31 @@ describe("resolveModelChoice", () => {
   it("has no choice without a server model or a device default", () => {
     expect(resolveModelChoice(null, null, null)).toBeNull();
   });
+
+  it("keeps a remembered subscription model while that subscription is connected", () => {
+    expect(resolveModelChoice("openai:gpt-5", "gpt", DEVICE, ["openai"])).toBe(
+      "openai:gpt-5"
+    );
+  });
+
+  it("waits for the connected subscriptions before using a remembered one", () => {
+    expect(resolveModelChoice("openai:gpt-5", "gpt", DEVICE, null)).toBeNull();
+    expect(resolveModelChoice(SERVER_MODEL, "gpt", DEVICE, null)).toBe(
+      SERVER_MODEL
+    );
+  });
+
+  it("falls back once the remembered subscription is gone", () => {
+    expect(
+      resolveModelChoice("openai:gpt-5", "gpt", DEVICE, ["anthropic"])
+    ).toBe(SERVER_MODEL);
+
+    expect(resolveModelChoice("anthropic:claude", "gpt", DEVICE, [])).toBe(
+      SERVER_MODEL
+    );
+
+    expect(resolveModelChoice("anthropic:claude", null, DEVICE, [])).toBe(
+      DEVICE
+    );
+  });
 });

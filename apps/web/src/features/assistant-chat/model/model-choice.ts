@@ -1,5 +1,8 @@
 import { useSyncExternalStore } from "react";
 
+import { subscriptionChoiceOf } from "@/entities/assistant-subscription";
+import type { SubscriptionProviderId } from "@/entities/assistant-subscription";
+
 export const SERVER_MODEL = "server";
 
 const STORAGE_KEY = "freenary.assistant.model";
@@ -29,12 +32,28 @@ export const rememberModel = (modelId: string) => {
   }
 };
 
+export const isBrowserChoice = (choice: string | null): choice is string =>
+  choice !== null &&
+  choice !== SERVER_MODEL &&
+  subscriptionChoiceOf(choice) === null;
+
 export const resolveModelChoice = (
   remembered: string | null,
   serverModel: string | null,
-  deviceDefault: string | null
+  deviceDefault: string | null,
+  connected: readonly SubscriptionProviderId[] | null = []
 ): string | null => {
-  if (remembered !== null && remembered !== SERVER_MODEL) {
+  const subscription = subscriptionChoiceOf(remembered);
+
+  if (subscription !== null && connected === null) {
+    return null;
+  }
+
+  if (subscription !== null && connected?.includes(subscription.provider)) {
+    return remembered;
+  }
+
+  if (isBrowserChoice(remembered)) {
     return remembered;
   }
 

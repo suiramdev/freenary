@@ -6,6 +6,10 @@ import { DefaultChatTransport } from "ai";
 import { useCallback, useEffect, useMemo } from "react";
 
 import {
+  assistantStatusQueryOptions,
+  usableSubscriptionsOf,
+} from "@/entities/assistant-subscription";
+import {
   publishDashboardUpdate,
   savedDashboardsOf,
 } from "@/entities/dashboard";
@@ -24,6 +28,7 @@ import {
 import { defaultBrowserModel } from "./browser/models";
 import { createBrowserChatTransport } from "./browser/transport";
 import {
+  isBrowserChoice,
   rememberModel,
   resolveModelChoice,
   SERVER_MODEL,
@@ -63,10 +68,19 @@ export const useAssistantModel = (
   const webGpu = useWebGpuSupport();
   const browserModel = useBrowserModel();
   const remembered = useRememberedModel();
+  const status = useQuery(assistantStatusQueryOptions());
+  const connected = useMemo(
+    () =>
+      status.isSuccess
+        ? usableSubscriptionsOf(status.data).map(
+            (subscription) => subscription.provider
+          )
+        : null,
+    [status.data, status.isSuccess]
+  );
+
   const needsDeviceDefault =
-    serverModel === null &&
-    webGpu === true &&
-    (remembered === null || remembered === SERVER_MODEL);
+    serverModel === null && webGpu === true && !isBrowserChoice(remembered);
 
   const catalog = useQuery({
     enabled: needsDeviceDefault,
@@ -80,8 +94,14 @@ export const useAssistantModel = (
       ? (defaultBrowserModel(catalog.data)?.id ?? null)
       : null;
 
-  const selected = resolveModelChoice(remembered, serverModel, deviceDefault);
-  const browserSelected = selected !== null && selected !== SERVER_MODEL;
+  const selected = resolveModelChoice(
+    remembered,
+    serverModel,
+    deviceDefault,
+    connected
+  );
+
+  const browserSelected = isBrowserChoice(selected);
   const cancelled =
     browserSelected &&
     browserModel.phase === "cancelled" &&
@@ -117,7 +137,7 @@ export const useAssistantModel = (
   }, [cancelled, deferred, selected]);
 
   const ready =
-    selected === SERVER_MODEL ||
+    (selected !== null && !browserSelected) ||
     (browserSelected &&
       browserModel.phase === "ready" &&
       browserModel.modelId === selected);
@@ -147,20 +167,21 @@ export const useAssistantChat = ({
 
   const transport = useMemo(
     () =>
-      selected === SERVER_MODEL
-        ? new DefaultChatTransport({
+      isBrowserChoice(selected)
+        ? createBrowserChatTransport({
+            client,
+            dashboardId,
+            locale: getLocale,
+          })
+        : new DefaultChatTransport({
             api: `${getServerUrl()}/ai/chat`,
             body: () => ({
               dashboardId,
               locale: getLocale(),
+              source: selected ?? SERVER_MODEL,
               today: localDay(new Date()),
             }),
             credentials: "include",
-          })
-        : createBrowserChatTransport({
-            client,
-            dashboardId,
-            locale: getLocale,
           }),
     [dashboardId, selected]
   );
@@ -168,7 +189,13 @@ export const useAssistantChat = ({
   const chat = useChat({
     id: conversationId,
     messages: initialMessages,
-    onError,
+    onError: () => {
+      void queryClient.invalidateQueries({
+        queryKey: orpc.assistant.getStatus.key(),
+      });
+
+      onError?.();
+    },
     onFinish: ({ isAbort, message }) => {
       const saved = isAbort ? [] : savedDashboardsOf(message.parts);
 

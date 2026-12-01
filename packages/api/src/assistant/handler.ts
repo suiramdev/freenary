@@ -18,7 +18,11 @@ import {
   ownedConversation,
 } from "./conversation";
 import { assistantSystemPrompt, promptDashboards } from "./prompt";
-import { assistantModel } from "./provider";
+import { parseAssistantSource, resolveAssistantModel } from "./provider";
+import type { AssistantSource } from "./provider";
+import { defaultSubscriptionDeps } from "./subscription/store";
+import type { SubscriptionDeps } from "./subscription/store";
+import { failureOf } from "./subscription/types";
 import {
   answerableParts,
   isFailedOutcome,
@@ -56,6 +60,7 @@ const chatRequestSchema = z.object({
   locale: z.string().regex(LOCALE).optional(),
   messageId: z.string().optional(),
   messages: z.array(z.looseObject({ role: z.string() })).default([]),
+  source: z.string().max(256).optional(),
   today: z.iso.date().optional(),
   trigger: z.string().optional(),
 });
@@ -98,14 +103,8 @@ const consumeScriptToolCall = (userId: string): Promise<void> =>
 const postedText = (question: z.infer<typeof questionSchema>): string =>
   question.parts.map((part) => part.text).join("\n");
 
-const admitChatRequest = Effect.fnUntraced(
-  function* admit(request: Request, userId: string) {
-    yield* Effect.tryPromise({
-      catch: (cause) =>
-        new ChatRequestRefused({ reason: rateLimitRefusal(cause) }),
-      try: () => consumeRateLimit(`ai-chat:${userId}`, AI_CHAT_RATE_LIMIT),
-    });
-
+export const admitChatRequest = Effect.fnUntraced(
+  function* admit(request: Request) {
     const payload = yield* Effect.tryPromise({
       catch: (cause) =>
         new ChatRequestRefused({ reason: { cause, kind: "malformed-body" } }),
@@ -130,6 +129,14 @@ const admitChatRequest = Effect.fnUntraced(
       });
     }
 
+    const source = parseAssistantSource(parsedBody.data.source);
+
+    if (source === null) {
+      return yield* new ChatRequestRefused({
+        reason: { cause: parsedBody.data.source, kind: "malformed-body" },
+      });
+    }
+
     const chars = postedText(parsedQuestion.data).length;
 
     if (chars > MAX_QUESTION_CHARS) {
@@ -138,12 +145,61 @@ const admitChatRequest = Effect.fnUntraced(
       });
     }
 
-    return { body: parsedBody.data, question: parsedQuestion.data };
+    return { body: parsedBody.data, question: parsedQuestion.data, source };
   },
   Effect.catchTag("ChatRequestRefused", (refused) =>
     Effect.succeed(refusalResponse(refused.reason))
   )
 );
+
+export const chargeChatRequest = (userId: string) =>
+  Effect.runPromise(
+    Effect.tryPromise({
+      catch: (cause) =>
+        new ChatRequestRefused({ reason: rateLimitRefusal(cause) }),
+      try: () => consumeRateLimit(`ai-chat:${userId}`, AI_CHAT_RATE_LIMIT),
+    }).pipe(
+      Effect.as(null),
+      Effect.catchTag("ChatRequestRefused", (refused) =>
+        Effect.succeed(refusalResponse(refused.reason))
+      )
+    )
+  );
+
+export const chatModel = async (
+  userId: string,
+  source: AssistantSource,
+  deps: SubscriptionDeps = defaultSubscriptionDeps
+) => {
+  const resolved = await resolveAssistantModel(userId, source, deps).catch(
+    (error: Error) => {
+      const failure = failureOf(error);
+
+      if (
+        failure?.kind === "subscription_expired" ||
+        failure?.kind === "subscription_missing"
+      ) {
+        return new Response(failure.kind, { status: 409 });
+      }
+
+      if (failure?.kind === "provider_request") {
+        return new Response("provider_unavailable", { status: 502 });
+      }
+
+      throw error;
+    }
+  );
+
+  if (resolved === "unconfigured") {
+    return new Response("unconfigured", { status: 503 });
+  }
+
+  if (resolved === "subscriptions_disabled") {
+    return new Response("subscriptions_disabled", { status: 403 });
+  }
+
+  return resolved;
+};
 
 export const handleAssistantChat = async ({
   log,
@@ -159,21 +215,25 @@ export const handleAssistantChat = async ({
     return new Response("unauthorized", { status: 401 });
   }
 
-  const model = assistantModel();
-
-  if (!model) {
-    return new Response("unconfigured", { status: 503 });
-  }
-
-  const admitted = await Effect.runPromise(
-    admitChatRequest(request, session.user.id)
-  );
+  const admitted = await Effect.runPromise(admitChatRequest(request));
 
   if (admitted instanceof Response) {
     return admitted;
   }
 
-  const { body, question: postedQuestion } = admitted;
+  const { body, question: postedQuestion, source } = admitted;
+
+  const resolved = await chatModel(session.user.id, source);
+
+  if (resolved instanceof Response) {
+    return resolved;
+  }
+
+  const refused = await chargeChatRequest(session.user.id);
+
+  if (refused) {
+    return refused;
+  }
 
   const api = createRouterClient(appRouter, {
     context: { auth: null, headers: request.headers, session },
@@ -218,20 +278,25 @@ export const handleAssistantChat = async ({
 
   const stream = streamText({
     abortSignal: request.signal,
-    instructions: assistantSystemPrompt(
-      accounts,
-      body.locale ?? "en",
-      body.today ?? new Date().toISOString().slice(0, 10),
-      dashboards
+    instructions: resolved.instructions(
+      assistantSystemPrompt(
+        accounts,
+        body.locale ?? "en",
+        body.today ?? new Date().toISOString().slice(0, 10),
+        dashboards
+      )
     ),
     messages: await convertToModelMessages(originalMessages),
-    model: ai.wrap(model),
+    model: ai.wrap(resolved.model),
+    providerOptions: resolved.providerOptions,
     stopWhen: stepCountIs(MAX_STEPS),
     toolChoice: "auto",
-    tools: assistantToolsWithCodemode(
-      api,
-      { conversationId: conversation.id },
-      { beforeToolCall: () => consumeScriptToolCall(session.user.id) }
+    tools: resolved.tools(
+      assistantToolsWithCodemode(
+        api,
+        { conversationId: conversation.id },
+        { beforeToolCall: () => consumeScriptToolCall(session.user.id) }
+      )
     ),
   });
 
