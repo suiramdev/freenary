@@ -9,6 +9,7 @@ import {
   assistantStatusQueryOptions,
   usableSubscriptionsOf,
 } from "@/entities/assistant-subscription";
+import type { ReasoningEffort } from "@/entities/assistant-subscription";
 import {
   publishDashboardUpdate,
   savedDashboardsOf,
@@ -34,6 +35,7 @@ import {
   SERVER_MODEL,
   useRememberedModel,
 } from "./model-choice";
+import { useModelEffort } from "./use-model-effort";
 
 export interface AssistantChatOptions {
   conversationId: string | undefined;
@@ -49,6 +51,8 @@ export interface AssistantModelState {
   cancelled: boolean;
   commit: () => void;
   deferred: boolean;
+  effort: ReasoningEffort | null;
+  efforts: readonly ReasoningEffort[];
   ready: boolean;
   selected: string | null;
   webGpu: boolean | null;
@@ -101,6 +105,7 @@ export const useAssistantModel = (
     connected
   );
 
+  const { effort, efforts, pending: effortsPending } = useModelEffort(selected);
   const browserSelected = isBrowserChoice(selected);
   const cancelled =
     browserSelected &&
@@ -137,7 +142,7 @@ export const useAssistantModel = (
   }, [cancelled, deferred, selected]);
 
   const ready =
-    (selected !== null && !browserSelected) ||
+    (selected !== null && !browserSelected && !effortsPending) ||
     (browserSelected &&
       browserModel.phase === "ready" &&
       browserModel.modelId === selected);
@@ -147,6 +152,8 @@ export const useAssistantModel = (
     cancelled,
     commit,
     deferred,
+    effort,
+    efforts,
     ready,
     selected,
     webGpu,
@@ -163,7 +170,7 @@ export const useAssistantChat = ({
 }: AssistantChatOptions) => {
   const queryClient = useQueryClient();
   const model = useAssistantModel(serverModel);
-  const { selected } = model;
+  const { effort, selected } = model;
 
   const transport = useMemo(
     () =>
@@ -177,13 +184,14 @@ export const useAssistantChat = ({
             api: `${getServerUrl()}/ai/chat`,
             body: () => ({
               dashboardId,
+              effort: effort ?? undefined,
               locale: getLocale(),
               source: selected ?? SERVER_MODEL,
               today: localDay(new Date()),
             }),
             credentials: "include",
           }),
-    [dashboardId, selected]
+    [dashboardId, effort, selected]
   );
 
   const chat = useChat({

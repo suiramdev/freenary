@@ -1,4 +1,5 @@
 import type { SubscriptionProviderId } from "@freenary/api/assistant/subscription/providers";
+import { skipToken } from "@tanstack/react-query";
 
 import { orpc } from "@/shared/api";
 
@@ -8,10 +9,10 @@ export const assistantStatusQueryOptions = () =>
   orpc.assistant.getStatus.queryOptions();
 
 export const subscriptionModelsQueryOptions = (
-  provider: SubscriptionProviderId
+  provider: SubscriptionProviderId | null
 ) => ({
   ...orpc.assistant.listSubscriptionModels.queryOptions({
-    input: { provider },
+    input: provider === null ? skipToken : { provider },
   }),
   retry: false,
   staleTime: MODEL_LIST_STALE_MS,

@@ -20,6 +20,10 @@ export const assistantErrorMessage = (message: string): string => {
     return m.assistant_error_subscriptions_disabled();
   }
 
+  if (message.includes("unsupported_effort")) {
+    return m.assistant_error_unsupported_effort();
+  }
+
   if (message.includes("unavailable")) {
     return m.assistant_error_unavailable();
   }

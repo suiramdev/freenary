@@ -73,7 +73,15 @@ const fakeProvider = (
   languageModel: () => {
     throw new Error("not used");
   },
-  listModels: () => Promise.resolve([{ id: "model-a", label: "Model A" }]),
+  listModels: () =>
+    Promise.resolve([
+      {
+        defaultEffort: "medium",
+        efforts: ["low", "medium", "high"],
+        id: "model-a",
+        label: "Model A",
+      },
+    ]),
   refresh: () => Promise.resolve(tokensOf(HOUR_MS, "renewed")),
   revoke: () => Promise.resolve(),
   ...overrides,
@@ -190,7 +198,12 @@ describe("subscription tokens", () => {
       await failureKindOf(
         resolveAssistantModel(
           userId,
-          { kind: "subscription", modelId: "model-a", provider: "anthropic" },
+          {
+            effort: null,
+            kind: "subscription",
+            modelId: "model-a",
+            provider: "anthropic",
+          },
           deps
         )
       )
@@ -559,8 +572,164 @@ const statusOf = async (answer: Promise<unknown>) => {
     : ["model"];
 };
 
+const effortSource = (modelId: string, effort: "high" | "max") =>
+  ({ effort, kind: "subscription", modelId, provider: "openai" }) as const;
+
+describe("reasoning effort", () => {
+  it("reads the effort levels each OpenAI model offers", async () => {
+    const send = sendWith(() =>
+      jsonResponse({
+        models: [
+          {
+            default_reasoning_level: "medium",
+            display_name: "GPT Reasoning",
+            slug: "gpt-reasoning",
+            supported_reasoning_levels: [
+              { effort: "low" },
+              { effort: "medium" },
+              { effort: "ultra" },
+            ],
+          },
+          { slug: "gpt-plain" },
+          { slug: "gpt-hidden", visibility: "hide" },
+        ],
+      })
+    );
+
+    expect(
+      await openaiSubscription.listModels(tokensOf(HOUR_MS), send)
+    ).toEqual([
+      {
+        defaultEffort: "medium",
+        efforts: ["low", "medium"],
+        id: "gpt-reasoning",
+        label: "GPT Reasoning",
+      },
+      {
+        defaultEffort: null,
+        efforts: [],
+        id: "gpt-plain",
+        label: "gpt-plain",
+      },
+    ]);
+  });
+
+  it("reads the effort levels each Anthropic model offers", async () => {
+    const send = sendWith(() =>
+      jsonResponse({
+        data: [
+          {
+            capabilities: {
+              effort: {
+                high: { supported: true },
+                low: { supported: true },
+                max: { supported: false },
+                supported: true,
+              },
+            },
+            id: "claude-effort",
+          },
+          {
+            capabilities: {
+              effort: { low: { supported: true }, supported: false },
+            },
+            display_name: "Claude Plain",
+            id: "claude-plain",
+          },
+          { id: "claude-old" },
+        ],
+      })
+    );
+
+    expect(
+      await anthropicSubscription.listModels(tokensOf(HOUR_MS), send)
+    ).toEqual([
+      {
+        defaultEffort: "high",
+        efforts: ["low", "high"],
+        id: "claude-effort",
+        label: "claude-effort",
+      },
+      {
+        defaultEffort: null,
+        efforts: [],
+        id: "claude-plain",
+        label: "Claude Plain",
+      },
+      {
+        defaultEffort: null,
+        efforts: [],
+        id: "claude-old",
+        label: "claude-old",
+      },
+    ]);
+  });
+
+  it("passes the chosen effort in each provider's options", () => {
+    const tokens = tokensOf(HOUR_MS);
+
+    expect(
+      openaiSubscription.languageModel(tokens, "gpt-reasoning", "high")
+        .providerOptions?.openai
+    ).toMatchObject({ forceReasoning: true, reasoningEffort: "high" });
+
+    expect(
+      openaiSubscription.languageModel(tokens, "gpt-plain", null)
+        .providerOptions?.openai
+    ).toMatchObject({ forceReasoning: undefined, reasoningEffort: null });
+
+    expect(
+      anthropicSubscription.languageModel(tokens, "claude-effort", "max")
+        .providerOptions
+    ).toEqual({ anthropic: { effort: "max" } });
+
+    expect(
+      anthropicSubscription.languageModel(tokens, "claude-plain", null)
+        .providerOptions
+    ).toBeUndefined();
+  });
+
+  it("refuses an effort the chosen model does not offer", async () => {
+    const userId = await createUser("effort");
+    const chosen: (string | null)[] = [];
+    const deps = depsWith(
+      fakeProvider({
+        languageModel: (_tokens, _modelId, effort) => {
+          chosen.push(effort);
+
+          return openaiSubscription.languageModel(_tokens, _modelId, effort);
+        },
+      })
+    );
+
+    await saveSubscription(userId, "openai", tokensOf(HOUR_MS));
+
+    expect(
+      await Promise.all([
+        resolveAssistantModel(userId, effortSource("model-a", "max"), deps),
+        resolveAssistantModel(userId, effortSource("model-b", "high"), deps),
+      ])
+    ).toEqual(["unsupported_effort", "unsupported_effort"]);
+
+    expect(
+      await statusOf(chatModel(userId, effortSource("model-a", "max"), deps))
+    ).toEqual([400, "unsupported_effort"]);
+
+    expect(
+      typeof (await resolveAssistantModel(
+        userId,
+        effortSource("model-a", "high"),
+        deps
+      ))
+    ).toBe("object");
+
+    expect(chosen).toEqual(["high"]);
+  });
+});
+
 describe("assistant chat route", () => {
   const subscription = {
+    effort: null,
     kind: "subscription",
     modelId: "model-a",
     provider: "openai",
@@ -613,10 +782,20 @@ describe("assistant source", () => {
     expect(parseAssistantSource()).toEqual({ kind: "server" });
     expect(parseAssistantSource("server")).toEqual({ kind: "server" });
     expect(parseAssistantSource("openai:gpt-5.5")).toEqual({
+      effort: null,
       kind: "subscription",
       modelId: "gpt-5.5",
       provider: "openai",
     });
+
+    expect(parseAssistantSource("anthropic:claude", "high")).toEqual({
+      effort: "high",
+      kind: "subscription",
+      modelId: "claude",
+      provider: "anthropic",
+    });
+
+    expect(parseAssistantSource("server", "high")).toBeNull();
 
     expect(parseAssistantSource("mistral:large")).toBeNull();
     expect(parseAssistantSource("anthropic:")).toBeNull();
@@ -629,7 +808,12 @@ describe("assistant source", () => {
       expect(
         await resolveAssistantModel(
           userId,
-          { kind: "subscription", modelId: "model-a", provider: "openai" },
+          {
+            effort: null,
+            kind: "subscription",
+            modelId: "model-a",
+            provider: "openai",
+          },
           depsWith(fakeProvider())
         )
       ).toBe("subscriptions_disabled");

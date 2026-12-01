@@ -20,6 +20,7 @@ import {
 import { assistantSystemPrompt, promptDashboards } from "./prompt";
 import { parseAssistantSource, resolveAssistantModel } from "./provider";
 import type { AssistantSource } from "./provider";
+import { REASONING_EFFORTS } from "./subscription/providers";
 import { defaultSubscriptionDeps } from "./subscription/store";
 import type { SubscriptionDeps } from "./subscription/store";
 import { failureOf } from "./subscription/types";
@@ -56,6 +57,7 @@ const questionSchema = z.looseObject({
 
 const chatRequestSchema = z.object({
   dashboardId: z.string().max(64).optional(),
+  effort: z.enum(REASONING_EFFORTS).optional(),
   id: z.string().max(64),
   locale: z.string().regex(LOCALE).optional(),
   messageId: z.string().optional(),
@@ -129,7 +131,10 @@ export const admitChatRequest = Effect.fnUntraced(
       });
     }
 
-    const source = parseAssistantSource(parsedBody.data.source);
+    const source = parseAssistantSource(
+      parsedBody.data.source,
+      parsedBody.data.effort
+    );
 
     if (source === null) {
       return yield* new ChatRequestRefused({
@@ -196,6 +201,10 @@ export const chatModel = async (
 
   if (resolved === "subscriptions_disabled") {
     return new Response("subscriptions_disabled", { status: 403 });
+  }
+
+  if (resolved === "unsupported_effort") {
+    return new Response("unsupported_effort", { status: 400 });
   }
 
   return resolved;

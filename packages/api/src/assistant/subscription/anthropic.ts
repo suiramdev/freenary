@@ -9,9 +9,10 @@ import {
   scopesOf,
   tokenResponseSchema,
 } from "./oauth";
-import { signInRejected } from "./types";
+import { knownEfforts, signInRejected } from "./types";
 import type {
   PendingSignIn,
+  ReasoningEffort,
   SignInStart,
   SubscriptionProvider,
   TokenSet,
@@ -34,6 +35,8 @@ const CLAUDE_CODE_IDENTITY =
 
 const PAGE_SIZE = "1000";
 
+const DEFAULT_EFFORT = "high";
+
 export const ANTHROPIC_OAUTH_HEADERS = {
   "anthropic-beta": "claude-code-20250219,oauth-2025-04-20",
   "user-agent": `claude-cli/${CLAUDE_CODE_VERSION}`,
@@ -51,11 +54,31 @@ const accountSchema = z
   })
   .optional();
 
+const supportSchema = z.looseObject({ supported: z.boolean() });
+
+const capabilitiesSchema = z.looseObject({ effort: supportSchema });
+
 const modelListSchema = z.object({
   data: z.array(
-    z.looseObject({ display_name: z.string().optional(), id: z.string() })
+    z.looseObject({
+      capabilities: z.unknown().optional(),
+      display_name: z.string().optional(),
+      id: z.string(),
+    })
   ),
 });
+
+const effortsOf = (
+  effort: z.infer<typeof supportSchema> | undefined
+): ReasoningEffort[] =>
+  effort?.supported === true
+    ? knownEfforts(
+        Object.keys(effort).filter(
+          (level) =>
+            supportSchema.safeParse(effort[level]).data?.supported === true
+        )
+      )
+    : [];
 
 const jsonRequest = (body: Record<string, string>): RequestInit => ({
   body: JSON.stringify(body),
@@ -138,7 +161,7 @@ const completeSignIn = async (
 export const anthropicSubscription: SubscriptionProvider = {
   authorizationUrl,
   completeSignIn,
-  languageModel: (tokens, modelId) => ({
+  languageModel: (tokens, modelId, effort) => ({
     instructions: (prompt) => [
       { content: CLAUDE_CODE_IDENTITY, role: "system" },
       { content: prompt, role: "system" },
@@ -148,6 +171,7 @@ export const anthropicSubscription: SubscriptionProvider = {
       baseURL: API_BASE_URL,
       headers: ANTHROPIC_OAUTH_HEADERS,
     })(modelId),
+    providerOptions: effort === null ? undefined : { anthropic: { effort } },
     tools: (tools) => tools,
   }),
   listModels: async (tokens, send) => {
@@ -164,10 +188,18 @@ export const anthropicSubscription: SubscriptionProvider = {
       modelListSchema
     );
 
-    return catalog.data.map((model) => ({
-      id: model.id,
-      label: model.display_name ?? model.id,
-    }));
+    return catalog.data.map((model) => {
+      const efforts = effortsOf(
+        capabilitiesSchema.safeParse(model.capabilities).data?.effort
+      );
+
+      return {
+        defaultEffort: efforts.includes(DEFAULT_EFFORT) ? DEFAULT_EFFORT : null,
+        efforts,
+        id: model.id,
+        label: model.display_name ?? model.id,
+      };
+    });
   },
   refresh: async (tokens, send) => {
     const renewed = await requestJson(

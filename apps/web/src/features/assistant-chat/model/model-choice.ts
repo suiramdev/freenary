@@ -1,36 +1,39 @@
-import { useSyncExternalStore } from "react";
-
 import { subscriptionChoiceOf } from "@/entities/assistant-subscription";
-import type { SubscriptionProviderId } from "@/entities/assistant-subscription";
+import type {
+  ReasoningEffort,
+  SubscriptionProviderId,
+} from "@/entities/assistant-subscription";
+
+import { remember, useRemembered } from "./remembered";
 
 export const SERVER_MODEL = "server";
 
-const STORAGE_KEY = "freenary.assistant.model";
+const MODEL_KEY = "freenary.assistant.model";
 
-const listeners = new Set<() => void>();
+const EFFORT_KEY = "freenary.assistant.effort";
 
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
+export const useRememberedModel = (): string | null => useRemembered(MODEL_KEY);
 
-  return () => {
-    listeners.delete(listener);
-  };
-};
+export const rememberModel = (modelId: string) => remember(MODEL_KEY, modelId);
 
-const read = (): string | null => localStorage.getItem(STORAGE_KEY);
+export const useRememberedEffort = (): string | null =>
+  useRemembered(EFFORT_KEY);
 
-const unknownUntilHydrated = () => null;
+export const rememberEffort = (effort: ReasoningEffort) =>
+  remember(EFFORT_KEY, effort);
 
-export const useRememberedModel = (): string | null =>
-  useSyncExternalStore(subscribe, read, unknownUntilHydrated);
+export interface EffortOptions {
+  defaultEffort: ReasoningEffort | null;
+  efforts: readonly ReasoningEffort[];
+}
 
-export const rememberModel = (modelId: string) => {
-  localStorage.setItem(STORAGE_KEY, modelId);
-
-  for (const listener of listeners) {
-    listener();
-  }
-};
+export const resolveEffort = (
+  remembered: string | null,
+  model: EffortOptions | undefined
+): ReasoningEffort | null =>
+  model?.efforts.find((effort) => effort === remembered) ??
+  model?.defaultEffort ??
+  null;
 
 export const isBrowserChoice = (choice: string | null): choice is string =>
   choice !== null &&

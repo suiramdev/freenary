@@ -38,6 +38,7 @@ Select **Disconnect** on the subscription row, then **Disconnect** again to conf
 1. In **Settings** › **Assistant**, the subscription row reads **Connected as** followed by your account email, or **Connected**.
 2. Open **Ask**, then open the model menu. Your models appear under **Your ChatGPT subscription** or **Your Claude subscription**.
 3. Pick one and ask a question. The answer comes from your subscription.
+4. When the model offers reasoning effort levels, a **Reasoning effort** menu appears next to the model menu. Pick a level before you ask.
 
 ## If something goes wrong
 

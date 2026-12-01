@@ -1,8 +1,11 @@
 import type { LanguageModel, streamText, Instructions, ToolSet } from "ai";
 import { Data } from "effect";
 
+import { REASONING_EFFORTS } from "./providers";
+import type { ReasoningEffort } from "./providers";
+
 export { SUBSCRIPTION_PROVIDERS } from "./providers";
-export type { SubscriptionProviderId } from "./providers";
+export type { ReasoningEffort, SubscriptionProviderId } from "./providers";
 
 export interface TokenSet {
   readonly accessToken: string;
@@ -31,9 +34,14 @@ export interface SignInStart {
 }
 
 export interface SubscriptionModel {
+  readonly defaultEffort: ReasoningEffort | null;
+  readonly efforts: readonly ReasoningEffort[];
   readonly id: string;
   readonly label: string;
 }
+
+export const knownEfforts = (levels: readonly string[]): ReasoningEffort[] =>
+  REASONING_EFFORTS.filter((effort) => levels.includes(effort));
 
 type StreamCall = Parameters<typeof streamText>[0];
 
@@ -53,7 +61,8 @@ export interface SubscriptionProvider {
   ) => Promise<TokenSet>;
   readonly languageModel: (
     tokens: TokenSet,
-    modelId: string
+    modelId: string,
+    effort: ReasoningEffort | null
   ) => ResolvedAssistantModel;
   readonly listModels: (
     tokens: TokenSet,

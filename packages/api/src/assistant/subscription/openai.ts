@@ -11,7 +11,7 @@ import {
   scopesOf,
   tokenResponseSchema,
 } from "./oauth";
-import { signInRejected } from "./types";
+import { knownEfforts, signInRejected } from "./types";
 import type {
   PendingSignIn,
   SignInStart,
@@ -40,12 +40,16 @@ const TOOL_NAMESPACE = {
 const modelListSchema = z.object({
   models: z.array(
     z.looseObject({
+      default_reasoning_level: z.unknown().optional(),
       display_name: z.string().optional(),
       slug: z.string(),
+      supported_reasoning_levels: z.unknown().optional(),
       visibility: z.string().optional(),
     })
   ),
 });
+
+const reasoningLevelsSchema = z.array(z.looseObject({ effort: z.string() }));
 
 const idTokenClaimsSchema = z.looseObject({
   email: z.string().optional(),
@@ -260,14 +264,19 @@ const namespaced = <Tools extends ToolSet>(tools: Tools): Tools => {
 export const openaiSubscription: SubscriptionProvider = {
   authorizationUrl: openaiAuthorizationUrl,
   completeSignIn,
-  languageModel: (tokens, modelId) => ({
+  languageModel: (tokens, modelId, effort) => ({
     instructions: (prompt) => prompt,
     model: createOpenAI({
       apiKey: tokens.accessToken,
       baseURL: API_BASE_URL,
     }).responses(modelId),
     providerOptions: {
-      openai: { store: false, systemMessageMode: "developer" },
+      openai: {
+        forceReasoning: effort === null ? undefined : true,
+        reasoningEffort: effort,
+        store: false,
+        systemMessageMode: "developer",
+      },
     },
     tools: namespaced,
   }),
@@ -279,11 +288,29 @@ export const openaiSubscription: SubscriptionProvider = {
       modelListSchema
     );
 
-    return catalog.models.flatMap((model) =>
-      (model.visibility ?? "list") === "list"
-        ? [{ id: model.slug, label: model.display_name ?? model.slug }]
-        : []
-    );
+    return catalog.models.flatMap((model) => {
+      const levels = reasoningLevelsSchema.safeParse(
+        model.supported_reasoning_levels
+      );
+
+      const efforts = knownEfforts(
+        levels.data?.map((level) => level.effort) ?? []
+      );
+
+      return (model.visibility ?? "list") === "list"
+        ? [
+            {
+              defaultEffort:
+                efforts.find(
+                  (effort) => effort === model.default_reasoning_level
+                ) ?? null,
+              efforts,
+              id: model.slug,
+              label: model.display_name ?? model.slug,
+            },
+          ]
+        : [];
+    });
   },
   refresh,
   revoke: async (tokens, send) => {
