@@ -6,6 +6,7 @@ import {
 } from "@freenary/ui/components/dropdown";
 import { MenuItem } from "@freenary/ui/components/menu-item";
 import { Skeleton } from "@freenary/ui/components/skeleton";
+import { ORPCError } from "@orpc/client";
 import {
   RiChat3Line,
   RiDeleteBinLine,
@@ -47,6 +48,9 @@ const TIME_FORMAT: Intl.DateTimeFormatOptions = {
   hour: "numeric",
   minute: "2-digit",
 };
+
+export const isDashboardNotFoundError = (error: unknown): boolean =>
+    error instanceof ORPCError && error.code === "NOT_FOUND";
 
 const DashboardSkeleton = () => (
   <div aria-busy="true" className="flex flex-col gap-6">
@@ -101,7 +105,7 @@ export const DashboardPage = () => {
     })
   );
 
-  if (dashboard.isError) {
+  if (dashboard.isError && isDashboardNotFoundError(dashboard.error)) {
     return (
       <MissingItem
         action={
@@ -112,6 +116,32 @@ export const DashboardPage = () => {
         description={m.dashboard_missing_description()}
         title={m.dashboard_missing_title()}
       />
+    );
+  }
+
+    if (dashboard.isError) {
+          return (
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">
+          {m.dashboard_load_error_title()}
+        </h1>
+        <p className="text-muted-foreground text-sm">
+          {m.dashboard_load_error_description()}
+        </p>
+        <div>
+          <Button
+            loading={dashboard.isFetching}
+            onClick={() => {
+              void dashboard.refetch();
+            }}
+            size="compact"
+            type="button"
+            variant="tertiary"
+          >
+            {m.home_retry()}
+          </Button>                                      
+        </div>
+      </div>
     );
   }
 
