@@ -19,33 +19,33 @@ This page helps you change the database: you edit the Prisma schema, let Prisma 
 
 2. Create the migration and apply it to your local database. Pass a snake_case name after the script:
 
-   ```bash
-   bun run db:migrate --name add_example
-   ```
+```bash
+bun run db:migrate --name add_example
+```
 
-   The root script runs `turbo run db:migrate -F @freenary/db -- --name add_example`, and Turbo hands `--name add_example` to the `db:migrate` script of `packages/db`, which is `prisma migrate dev`. The task is `interactive` in `turbo.json`, so Prisma can ask you questions in the terminal. From `packages/db`, `bun run db:migrate --name add_example` does the same without Turbo.
+The root script runs `turbo run db:migrate -F @freenary/db -- --name add_example`, and Turbo hands `--name add_example` to the `db:migrate` script of `packages/db`, which is `prisma migrate dev`. The task is `interactive` in `turbo.json`, so Prisma can ask you questions in the terminal. From `packages/db`, `bun run db:migrate --name add_example` does the same without Turbo.
 
-   Prisma writes `packages/db/prisma/migrations/<timestamp>_add_example/migration.sql`. To read the SQL before it touches your database, add `--create-only`, then run the command again without it.
+Prisma writes `packages/db/prisma/migrations/<timestamp>_add_example/migration.sql`. To read the SQL before it touches your database, add `--create-only`, then run the command again without it.
 
 3. Regenerate the Prisma client, so the TypeScript types match the new schema:
 
-   ```bash
-   bun run db:generate
-   ```
+```bash
+bun run db:generate
+```
 
-   `bun install` also runs it, through the `postinstall` script of `packages/db`.
+`bun install` also runs it, through the `postinstall` script of `packages/db`.
 
 4. Use the new fields through the client that `@freenary/db` exports:
 
-   ```ts
-   import prisma from "@freenary/db";
-   ```
+```ts
+import prisma from "@freenary/db";
+```
 
 5. Run the type check, which covers every package that reads the client:
 
-   ```bash
-   bun run check-types
-   ```
+```bash
+bun run check-types
+```
 
 6. Commit the schema files and the new migration folder together.
 
@@ -59,19 +59,19 @@ This page helps you change the database: you edit the Prisma schema, let Prisma 
 
 1. Ask Prisma whether your database matches the migrations:
 
-   ```bash
-   (cd packages/db && bun x prisma migrate status)
-   ```
+```bash
+(cd packages/db && bun x prisma migrate status)
+```
 
-   ```text
-   Database schema is up to date!
-   ```
+```text
+Database schema is up to date!
+```
 
-2. Apply every migration to an empty database, the way a new install does. In the Docker development stack, `bun run dev:reset` removes the containers and the database volume, then starts again in the foreground; the `bootstrap` service runs all the migrations before `server` starts. From a second terminal, read its output with:
+2. Apply every migration to an empty database, the way a new install does. In the Docker development stack, `bun run dev:reset` removes the containers and the database volume, then starts again in the foreground; the `bootstrap` service runs the migrations before `server` starts. From a second terminal, read its output with:
 
-   ```bash
-   bun scripts/dev.ts logs bootstrap
-   ```
+```bash
+bun scripts/dev.ts logs bootstrap
+```
 
 ## If something goes wrong
 
@@ -79,6 +79,19 @@ This page helps you change the database: you edit the Prisma schema, let Prisma 
 - ``Error: P1001: Can't reach database server at `localhost:5432` `` → PostgreSQL is not running. Start it with `docker compose up -d --wait postgres`.
 - `Following migrations have not yet been applied:` from `prisma migrate status` → your database is behind the migrations folder. Run `(cd packages/db && bun run db:migrate:deploy)`.
 - Type errors on a new field after the migration → the client is stale. Run `bun run db:generate`.
+
+## Name a new migration while existing migrations are dated ahead
+
+Prisma names a new migration with today's date, and applies migrations in folder order. Some migrations on `dev` are dated after today — the newest one is `20261230120000_account_exclusion_and_reasons` at the time of writing — so a migration created today would sort before them and `prisma migrate deploy` could fail on a fresh install.
+
+Before creating a migration, check the newest folder in `packages/db/prisma/migrations/` on `dev` and name yours so it sorts after it:
+
+```bash
+git fetch origin dev
+ls packages/db/prisma/migrations | sort | tail -n 1
+```
+
+If the newest folder is dated after today, rename the folder Prisma just created to a timestamp after that folder, keeping the same descriptive suffix — for example, rename `20261128120000_add_example` to `20261231120000_add_example` — and do not rename any existing migration folder. CI runs `bun scripts/check-migration-order.ts origin/dev` and fails the pull request when a new migration sorts before the newest one on its base branch, and it also applies every migration to an empty database with `prisma migrate deploy`.
 
 ## Related
 
