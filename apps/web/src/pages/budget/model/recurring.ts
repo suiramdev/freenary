@@ -7,9 +7,13 @@ import {
   upcomingPayments,
   usableCadenceDays,
 } from "@/entities/recurring";
-import type { RecurringData, RecurringItem } from "@/entities/recurring";
+import type {
+  RecurringData,
+  RecurringItem,
+    UpcomingPayment,
+} from "@/entities/recurring";
 import type { Locale } from "@/paraglide/runtime.js";
-import { addDays, startOfDay } from "@/shared/lib/calendar-day";
+import { addDays, dayDelta, startOfDay } from "@/shared/lib/calendar-day";
 
 export type RecurringMonth = RecurringData["monthly"][number];
 
@@ -483,3 +487,67 @@ export const monthKeyLabel = (month: string, locale: Locale): string => {
     month: "short",
   });
 };
+
+export interface CalendarDay {
+  balanceMinor: number | null;
+  date: Date;
+  dueMinor: number;
+  isNegative: boolean;
+  payments: UpcomingPayment[];
+}
+
+export const calendarMonthDays = (
+  recurring: RecurringData,
+  asOf: Date,
+  year: number,
+  month: number
+  ): CalendarDay[] => {
+    const monthStart = new Date(year, month, 1);
+    const monthEnd = new Date(year, month + 1, 0);
+    const daysInMonth = monthEnd.getDate();
+    const start = startOfDay(asOf);
+    const monthPayments = upcomingPayments(
+      recurring.items,
+      monthStart,
+      daysInMonth - 1
+    );
+    let openingBalance = recurring.availableBalanceMinor;
+    const gapDays = dayDelta(start, monthStart);
+    if (openingBalance !== null && gapDays > 0) {
+      for (const payment of upcomingPayments(
+        recurring.items,
+        start,
+        gapDays - 1
+      )) {
+        openingBalance -= payment.reportingAmountMinor;
+      }
+    }
+    const paymentsByDay = new Map<number, UpcomingPayment[]>();
+    for (const payment of monthPayments) {
+      const day = payment.date.getDate();
+      const payments = paymentsByDay.get(day) ?? [];
+      payments.push(payment);
+      paymentsByDay.set(day, payments);
+    }
+    let balance = openingBalance;
+    return Array.from({ length: daysInMonth }, (_, index) => {
+      const date = new Date(year, month, index + 1);
+      const payments = paymentsByDay.get(index + 1) ?? [];
+      const dueMinor = payments.reduce(
+        (sum, payment) => sum + payment.reportingAmountMinor,
+        0
+      );
+      let balanceMinor: number | null = null;
+      if (balance !== null && dayDelta(start, date) >= 0) {
+        balance -= dueMinor;
+        balanceMinor = balance;
+      }
+      return {
+        balanceMinor,
+        date,
+        dueMinor,
+        isNegative: balanceMinor !== null && balanceMinor < 0,
+          payments,
+      };
+    });
+  };

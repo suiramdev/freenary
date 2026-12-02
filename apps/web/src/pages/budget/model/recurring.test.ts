@@ -4,6 +4,7 @@ import type { RecurringData, RecurringItem } from "@/entities/recurring";
 
 import {
   annualCostMinor,
+  calendarMonthDays,
   forecastSeries,
   monthlyEquivalentMinor,
   recurringInsights,
@@ -432,5 +433,102 @@ describe("recurringInsights", () => {
 
   it("says nothing it cannot measure", () => {
     expect(recurringInsights(recurringData(), asOf)).toEqual([]);
+  });
+});
+
+describe("calendarMonthDays", () => {
+  it("repeats nextExpected every intervalDays through the month", () => {
+    const days = calendarMonthDays(
+      recurringData({ items: [item({ intervalDays: 7 })] }),
+      asOf,
+      2026,
+      8
+    );
+    expect(days.length).toBe(30);
+    expect(days[0]?.payments).toEqual([]);
+    expect(days[3]?.payments.length).toBe(1);
+    expect(days[3]?.payments[0]?.label).toBe("Netflix");
+    expect(days[10]?.payments.length).toBe(1);
+    expect(days[17]?.payments.length).toBe(1);
+    expect(days[24]?.payments.length).toBe(1);
+  });
+  it("projects the balance from the available balance", () => {
+    const days = calendarMonthDays(
+      recurringData({
+        availableBalanceMinor: 100_000,
+        items: [item({ intervalDays: 7 })],
+      }),
+      asOf,
+      2026,
+      8
+    );
+    expect(days[3]?.balanceMinor).toBeNull();
+    expect(days[3]?.payments.length).toBe(1);
+    expect(days[7]?.balanceMinor).toBe(100_000);
+    expect(days[7]?.payments).toEqual([]);
+    expect(days[10]?.balanceMinor).toBe(99_000);
+    expect(days[10]?.dueMinor).toBe(1000);
+    expect(days[24]?.balanceMinor).toBe(97_000);
+  });
+  it("marks a day the balance goes below zero", () => {
+    const days = calendarMonthDays(
+      recurringData({
+        availableBalanceMinor: 5000,
+        items: [
+          item({
+            nextExpected: "2026-09-09T00:00:00.000Z",
+            typicalAmountMinor: 90_000,
+          }),
+        ],
+      }),
+      asOf,
+      2026,
+      8
+    );
+    expect(days[7]?.balanceMinor).toBe(5000);
+    expect(days[7]?.isNegative).toBe(false);
+    expect(days[8]?.balanceMinor).toBe(-85_000);
+    expect(days[8]?.dueMinor).toBe(90_000);
+    expect(days[8]?.isNegative).toBe(true);
+  });
+  it("carries the dues before a future month into its opening balance", () => {
+    const days = calendarMonthDays(
+      recurringData({
+        availableBalanceMinor: 100_000,
+        items: [
+          item({
+            merchantKey: "rent",
+            merchantName: "Rent",
+            nextExpected: "2026-09-10T00:00:00.000Z",
+          }),
+          item({
+            merchantKey: "gym",
+            merchantName: "Gym",
+            nextExpected: "2026-09-20T00:00:00.000Z",
+            typicalAmountMinor: 5000,
+          }),
+        ],
+      }),
+      asOf,
+      2026,
+      9
+    );
+    expect(days.length).toBe(31);
+    expect(days[0]?.balanceMinor).toBe(94_000);
+    expect(days[0]?.payments).toEqual([]);
+    expect(days[9]?.balanceMinor).toBe(93_000);
+    expect(days[9]?.dueMinor).toBe(1000);
+    expect(days[19]?.balanceMinor).toBe(88_000);
+    expect(days[19]?.dueMinor).toBe(5000);
+  });
+  it("lists the payments of a month without a reported balance", () => {
+    const days = calendarMonthDays(
+      recurringData({ items: [item()] }),
+      asOf,
+      2026,
+      8
+    );
+    expect(days[3]?.payments.length).toBe(1);
+    expect(days.every((day) => day.balanceMinor === null)).toBe(true);
   });
 });
