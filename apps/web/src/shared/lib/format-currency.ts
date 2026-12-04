@@ -44,6 +44,7 @@ export const currencyAffix = (
   const parts = currencyFormat(currency).formatToParts(SYMBOL_PROBE_AMOUNT);
   const symbolAt = parts.findIndex((part) => part.type === "currency");
   const numberAt = parts.findIndex((part) => part.type === "integer");
+
   return {
     align: symbolAt > numberAt ? "inline-end" : "inline-start",
     symbol: parts[symbolAt]?.value ?? currency,
@@ -55,6 +56,7 @@ export const formatAmountInput = (
   currency: string
 ): string => {
   const digits = minorUnitDigits(currency);
+
   return getNumberFormat({
     maximumFractionDigits: digits,
     minimumFractionDigits: digits,
