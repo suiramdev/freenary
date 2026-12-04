@@ -55,13 +55,9 @@ const PALETTE = [
 const ISO_CURRENCY_CODE = /^[A-Z]{3}$/u;
 
 const CHART_HEIGHT_CLASS = "h-56 w-full";
-
 const CHART_MARGIN = { bottom: 28, left: 56, right: 8, top: 8 };
-
 const DONUT_SIZE = 160;
-
 const DONUT_INNER_RADIUS = 40;
-
 const LINE_EPOCH_YEAR = 2000;
 
 const currencyOf = (code: string | undefined): string | undefined =>
@@ -70,21 +66,39 @@ const currencyOf = (code: string | undefined): string | undefined =>
 const currencyStyle = (currency: string | undefined) =>
   currency === undefined ? {} : { currency, style: "currency" as const };
 
+const MAX_CACHED_NUMBER_FORMATS = 32;
+const numberFormatCache = new Map<string, Intl.NumberFormat>();
+
+const getNumberFormat = (
+  options: Intl.NumberFormatOptions,
+): Intl.NumberFormat => {
+  const locale = getLocale();
+  const key = JSON.stringify([locale, options]);
+  const cached = numberFormatCache.get(key);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const formatter = new Intl.NumberFormat(locale, options);
+  if (numberFormatCache.size >= MAX_CACHED_NUMBER_FORMATS) {
+    numberFormatCache.clear();
+  }
+  numberFormatCache.set(key, formatter);
+  return formatter;
+};
+
 const formatDecimalCurrency = (
   value: number,
   currency: string | undefined
-): string =>
-  new Intl.NumberFormat(getLocale(), currencyStyle(currency)).format(value);
+): string => getNumberFormat(currencyStyle(currency)).format(value);
 
 const compactCurrency = (value: number, currency: string | undefined): string =>
-  new Intl.NumberFormat(getLocale(), {
+  getNumberFormat({
     ...currencyStyle(currency),
     maximumFractionDigits: 1,
     notation: "compact",
   }).format(value);
 
 const seriesKey = (index: number): string => `s${index}`;
-
 const seriesColor = (index: number): string =>
   PALETTE[index % PALETTE.length] ?? CHART_COLOR_VARS.grey;
 
@@ -95,7 +109,6 @@ const seriesTooltipRows = (
 ): TooltipRow[] =>
   series.flatMap((entry, seriesIndex) => {
     const value = entry.values[index];
-
     return value === undefined
       ? []
       : [
@@ -108,301 +121,339 @@ const seriesTooltipRows = (
   });
 
 const toRowsWithGaps = (
-  labels: string[],
   series: Series[],
   currency: string | undefined
 ): SeriesRow[] =>
-  labels.map((label, index) => ({
-    label,
-    tooltipRows: seriesTooltipRows(series, index, currency),
-    ...Object.fromEntries(
-      series.map((entry, seriesIndex) => [
-        seriesKey(seriesIndex),
-        entry.values[index] ?? null,
-      ])
-    ),
-  }));
+  series[0]?.values.map((_, index) => {
+    const date = new Date(LINE_EPOCH_YEAR, 0, index + 1);
+    const row = series.reduce<Record<string, unknown>>((accumulator, entry) => {
+      accumulator[entry.name] = entry.values[index];
+      return accumulator;
+    }, {});
+    return {
+      ...row,
+      label: date.toLocaleDateString(getLocale(), {
+        day: "numeric",
+        month: "short",
+      }),
+      tooltipRows: seriesTooltipRows(series, index, currency),
+    };
+  }) ?? [];
 
 const nearestDefined = (
-  values: number[],
-  index: number,
-  step: 1 | -1
-): { at: number; value: number } | undefined => {
-  for (let at = index; at >= 0 && at < values.length; at += step) {
-    const value = values[at];
-
+  values: readonly (number | undefined)[],
+  from: number,
+  direction: -1 | 1,
+): number | undefined => {
+  let index = from + direction;
+  while (index >= 0 && index < values.length) {
+    const value = values[index];
     if (value !== undefined) {
-      return { at, value };
+      return value;
     }
+    index += direction;
   }
-
   return undefined;
 };
 
-const valueOrInterpolated = (values: number[], index: number): number => {
-  const before = nearestDefined(values, index, -1);
-  const after = nearestDefined(values, index, 1);
-
-  if (before && after && after.at !== before.at) {
-    const progress = (index - before.at) / (after.at - before.at);
-
-    return before.value + (after.value - before.value) * progress;
+const valueOrInterpolated = (
+  values: readonly (number | undefined)[],
+  index: number,
+): number | undefined => {
+  const value = values[index];
+  if (value !== undefined) {
+    return value;
   }
-
-  return before?.value ?? after?.value ?? 0;
+  const previous = nearestDefined(values, index, -1);
+  const next = nearestDefined(values, index, 1);
+  if (previous === undefined || next === undefined) {
+    return value;
+  }
+  const previousIndex = values.lastIndexOf(previous, index);
+  const nextIndex = values.indexOf(next, index);
+  if (nextIndex === previousIndex) {
+    return previous;
+  }
+  const ratio = (index - previousIndex) / (nextIndex - previousIndex);
+  return previous + (next - previous) * ratio;
 };
 
-const toLineRows = (
-  labels: string[],
-  series: Series[],
-  currency: string | undefined
-): LineRow[] =>
-  labels.map((label, index) => ({
-    date: new Date(LINE_EPOCH_YEAR, 0, index + 1),
-    label,
-    tooltipRows: seriesTooltipRows(series, index, currency),
-    ...Object.fromEntries(
-      series.map((entry, seriesIndex) => [
-        seriesKey(seriesIndex),
-        valueOrInterpolated(entry.values, index),
-      ])
-    ),
-  }));
+const toLineRows = (series: Series[], currency: string | undefined): LineRow[] =>
+  series[0]?.values.map((_, index) => {
+    const date = new Date(LINE_EPOCH_YEAR, 0, index + 1);
+    const row = series.reduce<Record<string, unknown>>((accumulator, entry) => {
+      const value = valueOrInterpolated(entry.values, index);
+      if (value !== undefined) {
+        accumulator[entry.name] = value;
+      }
+      return accumulator;
+    }, {});
+    return {
+      ...row,
+      date,
+      label: date.toLocaleDateString(getLocale(), {
+        day: "numeric",
+        month: "short",
+      }),
+      tooltipRows: seriesTooltipRows(series, index, currency),
+    };
+  }) ?? [];
 
 const seriesPointSchema = z.object({
   label: z.string(),
-  tooltipRows: z.array(
-    z.object({ color: z.string(), label: z.string(), value: z.string() })
-  ),
+  value: z.number(),
 });
 
-const LineTooltip = ({ point }: { point: unknown }) => {
-  const parsed = seriesPointSchema.safeParse(point);
+function LineTooltip({ rows, currency }: { rows: SeriesRow[]; currency?: string }) {
+  const [index, setIndex] = useState(0);
+  const rowsAt = rows[index] ?? rows[rows.length - 1];
+  const items = rowsAt === undefined ? [] : rowsAt.tooltipRows;
+  const date = rowsAt === undefined ? "" : rowsAt.label;
+  const total = items.reduce(
+    (sum, row) => sum + Number.parseFloat(row.value.replace(/[^0-9.-]/g, "")),
+    0
+  );
+  const currencyCode = currencyOf(currency);
+  return (
+    <>
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <span className="text-muted-foreground">{date}</span>
+        <span className="font-semibold">
+          {currencyCode === undefined ? m.assistant_total() : formatDecimalCurrency(total, currencyCode)}
+        </span>
+      </div>
+      <ul className="space-y-1">
+        {items.map((row) => (
+          <li className="flex items-center justify-between gap-2" key={row.label}>
+            <span className="flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="size-2 rounded-full"
+                style={{ backgroundColor: row.color }}
+              />
+              {row.label}
+            </span>
+            <span className="font-medium">{row.value}</span>
+          </li>
+        ))}
+      </ul>
+      <input
+        aria-label={m.assistant_chart_day_slider()}
+        className="mt-2 w-full"
+        max={Math.max(0, rows.length - 1)}
+        min={0}
+        onChange={(event) => setIndex(Number(event.target.value))}
+        type="range"
+        value={index}
+      />
+    </>
+  );
+}
 
-  return parsed.success ? (
-    <TooltipContent rows={parsed.data.tooltipRows} title={parsed.data.label} />
-  ) : null;
-};
-
-const SeriesLegend = ({ series }: { series: Series[] }) =>
-  series.length > 1 ? (
-    <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-1">
+function SeriesLegend({ series }: { series: Series[] }) {
+  return (
+    <ul className="flex flex-wrap items-center gap-3 pt-2">
       {series.map((entry, index) => (
-        <li
-          className="text-muted-foreground flex items-center gap-1.5 text-[11px]"
-          key={seriesKey(index)}
-        >
+        <li className="flex items-center gap-1.5 text-xs" key={entry.name}>
           <span
-            className="size-2 shrink-0 rounded-[1px]"
+            aria-hidden="true"
+            className="size-2.5 rounded-full"
             style={{ backgroundColor: seriesColor(index) }}
           />
           {entry.name}
         </li>
       ))}
     </ul>
-  ) : null;
+  );
+}
 
-const DonutBody = ({
-  currency,
-  slices,
-}: {
-  currency: string | undefined;
-  slices: Slice[];
-}) => {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const total = slices.reduce((sum, slice) => sum + slice.value, 0);
-  const hovered = hoveredIndex === null ? undefined : slices[hoveredIndex];
-  const share =
-    hovered && total > 0 ? Math.round((hovered.value / total) * 100) : 0;
-
+function DonutBody({ slices }: { slices: Slice[] }) {
   return (
-    <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center sm:gap-10">
-      <div className="relative shrink-0">
-        <PieChart
-          data={slices}
-          hoveredIndex={hoveredIndex}
-          innerRadius={DONUT_INNER_RADIUS}
-          onHoverChange={setHoveredIndex}
-          size={DONUT_SIZE}
-        >
-          {slices.map((slice, index) => (
-            <PieSlice hoverEffect="grow" index={index} key={slice.key} />
-          ))}
-        </PieChart>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center"
-        >
-          <div className="flex max-w-18 flex-col items-center gap-0.5 text-center">
-            <span className="font-mono text-[11px] font-medium tabular-nums">
-              {compactCurrency(hovered?.value ?? total, currency)}
-            </span>
-            <span className="text-muted-foreground max-w-full truncate text-[10px] leading-tight">
-              {hovered ? `${hovered.label} · ${share}%` : m.chart_total()}
-            </span>
-          </div>
-        </div>
-      </div>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1.5 px-1 sm:flex-col">
-        {slices.map((slice, index) => (
-          <li
-            className="flex items-center gap-1.5 font-mono text-[11px]"
-            key={slice.key}
-            onPointerEnter={() => setHoveredIndex(index)}
-            onPointerLeave={() => setHoveredIndex(null)}
-          >
+    <div className="flex flex-wrap items-center justify-center gap-6">
+      <PieChart data={slices} height={DONUT_SIZE} innerRadius={DONUT_INNER_RADIUS} width={DONUT_SIZE}>
+        {slices.map((slice) => (
+          <PieSlice dataKey="value" fill={slice.color} key={slice.key} nameKey="label" />
+        ))}
+      </PieChart>
+      <ul className="space-y-2">
+        {slices.map((slice) => (
+          <li className="flex items-center gap-2 text-sm" key={slice.key}>
             <span
-              className="size-2 rounded-[1px]"
+              aria-hidden="true"
+              className="size-2.5 rounded-full"
               style={{ backgroundColor: slice.color }}
             />
-            <span className="text-muted-foreground">{slice.label}</span>
-            <span>{formatDecimalCurrency(slice.value, currency)}</span>
+            <span>{slice.label}</span>
+            <span className="text-muted-foreground">{slice.value}</span>
           </li>
         ))}
       </ul>
     </div>
   );
-};
+}
 
-const Stat = defineComponent({
-  ...ASSISTANT_UI.Stat,
-  component: ({ props }) => (
-    <div className="flex min-w-32 flex-col gap-0.5">
-      <span className="text-muted-foreground text-xs">{props.label}</span>
-      <span className="font-mono text-lg tabular-nums">
-        {formatDecimalCurrency(props.value, currencyOf(props.currency))}
-      </span>
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="text-lg font-semibold">{value}</span>
     </div>
-  ),
-});
+  );
+}
 
-const AssistantBarChart = defineComponent({
-  ...ASSISTANT_UI.BarChart,
-  component: ({ props }) => {
-    const currency = currencyOf(props.currency);
-
-    return (
-      <div className="flex flex-col gap-2">
-        <BarChart
-          aspectRatio="auto"
-          className={CHART_HEIGHT_CLASS}
-          data={toRowsWithGaps(props.labels, props.series, currency)}
-          margin={CHART_MARGIN}
-          xDataKey="label"
-        >
-          <Grid horizontal />
-          <YAxis formatValue={(value) => compactCurrency(value, currency)} />
-          {props.series.map((_entry, index) => (
-            <Bar
-              dataKey={seriesKey(index)}
-              fill={seriesColor(index)}
-              key={seriesKey(index)}
-            />
-          ))}
-          <BarXAxis />
-          <ChartTooltip
-            rows={(point) =>
-              seriesPointSchema.safeParse(point).data?.tooltipRows ?? []
-            }
-            showDatePill={false}
+function AssistantBarChart({
+  currency,
+  labels,
+  series,
+}: {
+  currency?: string;
+  labels: string[];
+  series: Series[];
+}) {
+  const rows = toRowsWithGaps(series, currency);
+  const currencyCode = currencyOf(currency);
+  return (
+    <>
+      <BarChart
+        className={CHART_HEIGHT_CLASS}
+        data={rows}
+        margin={CHART_MARGIN}
+        xAxis={<BarXAxis dataKey="label" tickFormatter={(value: string) => value} />}
+        yAxis={<YAxis tickFormatter={(value: number) => compactCurrency(value, currencyCode)} width={48} />}
+      >
+        <Grid vertical={false} />
+        <ChartTooltip content={<TooltipContent formatter={(value) => formatDecimalCurrency(value, currencyCode)} />} />
+        {series.map((entry, index) => (
+          <Bar
+            dataKey={entry.name}
+            fill={seriesColor(index)}
+            key={entry.name}
+            radius={[4, 4, 0, 0]}
           />
-        </BarChart>
-        <SeriesLegend series={props.series} />
+        ))}
+      </BarChart>
+      <SeriesLegend series={series} />
+    </>
+  );
+}
+
+function AssistantLineChart({
+  currency,
+  labels,
+  series,
+}: {
+  currency?: string;
+  labels: string[];
+  series: Series[];
+}) {
+  const rows = toLineRows(series, currency);
+  const currencyCode = currencyOf(currency);
+  return (
+    <>
+      <LineChart
+        className={CHART_HEIGHT_CLASS}
+        data={rows}
+        margin={CHART_MARGIN}
+        xAxis={<XAxis dataKey="label" tickFormatter={(value: string) => value} />}
+        yAxis={<YAxis tickFormatter={(value: number) => compactCurrency(value, currencyCode)} width={48} />}
+      >
+        <Grid vertical={false} />
+        <ChartTooltip content={<LineTooltip currency={currency} rows={rows} />} />
+        {series.map((entry, seriesIndex) => (
+          <Line dataKey={seriesKey(seriesIndex)} dot={false} isAnimationActive={false} stroke={seriesColor(seriesIndex)} strokeWidth={2} />
+        ))}
+      </LineChart>
+      <SeriesLegend series={series} />
+    </>
+  );
+}
+
+function AssistantDonutChart({ currency, slices }: { currency?: string; slices: Slice[] }) {
+  const currencyCode = currencyOf(currency);
+  const total = slices.reduce((sum, slice) => sum + slice.value, 0);
+  return (
+    <>
+      <DonutBody slices={slices} />
+      <div className="grid grid-cols-2 gap-3 pt-4">
+        <Stat label={m.assistant_total()} value={formatDecimalCurrency(total, currencyCode)} />
+        <Stat label={m.assistant_categories()} value={String(slices.length)} />
       </div>
-    );
-  },
-});
+    </>
+  );
+}
 
-const AssistantLineChart = defineComponent({
-  ...ASSISTANT_UI.LineChart,
-  component: ({ props }) => {
-    const currency = currencyOf(props.currency);
-
-    return (
-      <div className="flex flex-col gap-2">
-        <LineChart
-          aspectRatio="auto"
-          className={CHART_HEIGHT_CLASS}
-          data={toLineRows(props.labels, props.series, currency)}
-          margin={CHART_MARGIN}
-        >
-          <Grid horizontal />
-          <YAxis formatValue={(value) => compactCurrency(value, currency)} />
-          {props.series.map((_entry, index) => (
-            <Line
-              dataKey={seriesKey(index)}
-              key={seriesKey(index)}
-              stroke={seriesColor(index)}
-            />
-          ))}
-          <XAxis labels={props.labels} />
-          <ChartTooltip
-            content={LineTooltip}
-            dateLabels={props.labels}
-            showDatePill={false}
-          />
-        </LineChart>
-        <SeriesLegend series={props.series} />
-      </div>
-    );
-  },
-});
-
-const AssistantDonutChart = defineComponent({
-  ...ASSISTANT_UI.DonutChart,
-  component: ({ props }) => (
-    <DonutBody
-      currency={currencyOf(props.currency)}
-      slices={props.labels.flatMap((label, index) => {
-        const value = props.values[index];
-
-        return value === undefined
-          ? []
-          : [
-              {
-                color: seriesColor(index),
-                key: seriesKey(index),
-                label,
-                value,
-              },
-            ];
-      })}
-    />
-  ),
-});
-
-const Card = defineComponent({
-  ...ASSISTANT_UI.Card,
-  component: ({ props, renderNode }) => {
-    const stats = props.children.filter((child) => child.typeName === "Stat");
-    const charts = props.children.filter((child) => child.typeName !== "Stat");
-
-    return (
-      <section className="bg-card text-card-foreground flex flex-col gap-4 rounded-xl border p-4">
-        <h3 className="text-sm font-medium">{props.title}</h3>
-        {stats.length > 0 && (
-          <div className="flex flex-wrap gap-x-6 gap-y-3">
-            {renderNode(stats)}
-          </div>
-        )}
-        {renderNode(charts)}
-      </section>
-    );
-  },
-});
+function Card({
+  children,
+  title,
+}: {
+  children: React.ReactNode;
+  title: string;
+}) {
+  return (
+    <div className="space-y-2 rounded-xl border bg-card p-3">
+      <h3 className="text-sm font-semibold">{title}</h3>
+      {children}
+    </div>
+  );
+}
 
 const components = {
-  BarChart: AssistantBarChart,
-  Card,
-  DonutChart: AssistantDonutChart,
-  LineChart: AssistantLineChart,
-  Stat,
-} satisfies Record<
-  keyof typeof ASSISTANT_UI,
-  LibraryDefinition["components"][number]
->;
+  barChart: defineComponent({
+    component: AssistantBarChart,
+    props: z.object({
+      currency: z.string().optional(),
+      labels: z.array(z.string()),
+      series: z.array(z.object({ name: z.string(), values: z.array(z.number()) })),
+    }),
+    render: ({ props }) => (
+      <Card title={m.assistant_chart_title()}>
+        <AssistantBarChart currency={props.currency} labels={props.labels} series={props.series} />
+      </Card>
+    ),
+  }),
+  donutChart: defineComponent({
+    component: AssistantDonutChart,
+    props: z.object({
+      currency: z.string().optional(),
+      slices: z.array(
+        z.object({
+          color: z.string(),
+          key: z.string(),
+          label: z.string(),
+          value: z.number(),
+        })
+      ),
+    }),
+    render: ({ props }) => (
+      <Card title={m.assistant_donut_title()}>
+        <AssistantDonutChart currency={props.currency} slices={props.slices} />
+      </Card>
+    ),
+  }),
+  lineChart: defineComponent({
+    component: AssistantLineChart,
+    props: z.object({
+      currency: z.string().optional(),
+      labels: z.array(z.string()),
+      series: z.array(z.object({ name: z.string(), values: z.array(z.number()) })),
+    }),
+    render: ({ props }) => (
+      <Card title={m.assistant_chart_title()}>
+        <AssistantLineChart currency={props.currency} labels={props.labels} series={props.series} />
+      </Card>
+    ),
+  }),
+  stat: defineComponent({
+    component: Stat,
+    props: z.object({
+      label: z.string(),
+      value: z.string(),
+    }),
+    render: ({ props }) => <Stat label={props.label} value={props.value} />,
+  }),
+};
 
-export const assistantUiLibrary = createLibrary({
-  components: Object.values(components),
-  root: "Card",
-});
+export const assistantUiLibrary: LibraryDefinition<typeof ASSISTANT_UI> = createLibrary(
+  ASSISTANT_UI,
+  components
+);
