@@ -165,12 +165,12 @@ const SettingsContent = ({
     }
   }, [isHiddenFromThisAccount, navigate]);
 
-  const panes = {
-    "api-keys": <SecurityApiKeysSection />,
-    appearance: <AppearancePane />,
-    assistant: <AssistantPane />,
-    "bank-accounts": <BankAccountsSection />,
-    budget: (
+  const panes: Record<SettingsSection, () => ReactNode> = {
+    "api-keys": () => <SecurityApiKeysSection />,
+    appearance: () => <AppearancePane />,
+    assistant: () => <AssistantPane />,
+    "bank-accounts": () => <BankAccountsSection />,
+    budget: () => (
       <BudgetingSection
         addLine={editor.addLine}
         categories={categories}
@@ -185,30 +185,30 @@ const SettingsContent = ({
         updateLine={editor.updateLine}
       />
     ),
-    categories: (
+    categories: () => (
       <CategoriesSection
         categories={categories}
         isPending={isCategoriesPending}
         loadError={categoriesLoadError}
       />
     ),
-    export: <DataExportPane />,
-    profile: <ProfilePane />,
-    services: <ServicesPane />,
-    sessions: (
+    export: () => <DataExportPane />,
+    profile: () => <ProfilePane />,
+    services: () => <ServicesPane />,
+    sessions: () => (
       <SecuritySessionsSection
         isPending={isSessionsPending}
         sessions={sessions}
       />
     ),
-    "sign-in": (
+    "sign-in": () => (
       <SignInPane
         accounts={accounts}
         isAccountsPending={isAccountsPending}
         providers={providers}
       />
     ),
-  } satisfies Record<SettingsSection, ReactNode>;
+  };
 
   return (
     <div className="flex flex-1 flex-col gap-6 p-4 pb-20 lg:flex-row lg:gap-10">
@@ -219,7 +219,7 @@ const SettingsContent = ({
       />
 
       <div className="flex max-w-3xl min-w-0 flex-1 flex-col">
-        {isShown ? panes[section] : null}
+        {isShown ? panes[section]() : null}
       </div>
 
       <UnsavedChangesBar
@@ -251,11 +251,26 @@ export const SettingsPage = () => {
     void navigate({ replace: true, search: { section }, to: "/settings" });
   });
 
-  const categoriesQuery = useQuery(orpc.settings.listCategories.queryOptions());
-  const profileQuery = useQuery(orpc.settings.getBudgetProfile.queryOptions());
-  const capabilitiesQuery = useQuery(orpc.auth.capabilities.queryOptions());
-  const sessionsQuery = useQuery(authSessionsQueryOptions());
-  const accountsQuery = useQuery(authAccountsQueryOptions());
+  const categoriesQuery = useQuery({
+    ...orpc.settings.listCategories.queryOptions(),
+    enabled: section === "budget" || section === "categories",
+  });
+  const profileQuery = useQuery({
+    ...orpc.settings.getBudgetProfile.queryOptions(),
+    enabled: section === "budget",
+  });
+  const capabilitiesQuery = useQuery({
+    ...orpc.auth.capabilities.queryOptions(),
+    enabled: section === "sign-in",
+  });
+  const sessionsQuery = useQuery({
+    ...authSessionsQueryOptions(),
+    enabled: section === "sessions",
+  });
+  const accountsQuery = useQuery({
+    ...authAccountsQueryOptions(),
+    enabled: section === "sign-in",
+  });
   const instanceStatusQuery = useQuery(orpc.instance.status.queryOptions());
   const assistantStatusQuery = useQuery(assistantStatusQueryOptions());
 

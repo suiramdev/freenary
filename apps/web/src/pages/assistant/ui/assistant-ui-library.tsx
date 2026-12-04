@@ -70,14 +70,33 @@ const currencyOf = (code: string | undefined): string | undefined =>
 const currencyStyle = (currency: string | undefined) =>
   currency === undefined ? {} : { currency, style: "currency" as const };
 
+const MAX_CACHED_NUMBER_FORMATS = 32;
+const numberFormatCache = new Map<string, Intl.NumberFormat>();
+
+const getNumberFormat = (
+  options: Intl.NumberFormatOptions,
+): Intl.NumberFormat => {
+  const locale = getLocale();
+  const key = JSON.stringify([locale, options]);
+  const cached = numberFormatCache.get(key);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const formatter = new Intl.NumberFormat(locale, options);
+  if (numberFormatCache.size >= MAX_CACHED_NUMBER_FORMATS) {
+    numberFormatCache.clear();
+  }
+  numberFormatCache.set(key, formatter);
+  return formatter;
+};
+
 const formatDecimalCurrency = (
   value: number,
   currency: string | undefined
-): string =>
-  new Intl.NumberFormat(getLocale(), currencyStyle(currency)).format(value);
+): string => getNumberFormat(currencyStyle(currency)).format(value);
 
 const compactCurrency = (value: number, currency: string | undefined): string =>
-  new Intl.NumberFormat(getLocale(), {
+  getNumberFormat({
     ...currencyStyle(currency),
     maximumFractionDigits: 1,
     notation: "compact",

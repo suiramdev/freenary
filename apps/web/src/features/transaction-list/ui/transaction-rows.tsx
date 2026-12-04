@@ -95,17 +95,16 @@ export const TransactionRows = ({
       return;
     }
 
-    const lastItem = visibleItems.at(-1);
     const prefetchFromIndex = virtualItems.length - ROWS_BEFORE_END_TO_PREFETCH;
 
-    if (lastItem && lastItem.index >= prefetchFromIndex) {
+    if (lastVisible !== undefined && lastVisible >= prefetchFromIndex) {
       onLoadMore();
     }
   }, [
     hasMore,
     isLoading,
     isStale,
-    visibleItems,
+    lastVisible,
     virtualItems.length,
     onLoadMore,
   ]);

@@ -4,8 +4,28 @@ import { getLocale } from "@/paraglide/runtime.js";
 
 const SYMBOL_PROBE_AMOUNT = 1;
 
+const MAX_CACHED_NUMBER_FORMATS = 32;
+const numberFormatCache = new Map<string, Intl.NumberFormat>();
+
+const getNumberFormat = (
+  options: Intl.NumberFormatOptions,
+): Intl.NumberFormat => {
+  const locale = getLocale();
+  const key = JSON.stringify([locale, options]);
+  const cached = numberFormatCache.get(key);
+  if (cached !== undefined) {
+    return cached;
+  }
+  const formatter = new Intl.NumberFormat(locale, options);
+  if (numberFormatCache.size >= MAX_CACHED_NUMBER_FORMATS) {
+    numberFormatCache.clear();
+  }
+  numberFormatCache.set(key, formatter);
+  return formatter;
+};
+
 const currencyFormat = (currency: string) =>
-  new Intl.NumberFormat(getLocale(), { currency, style: "currency" });
+  getNumberFormat({ currency, style: "currency" });
 
 export const formatCurrency = (
   amountMinorUnits: number,
@@ -37,7 +57,7 @@ export const formatAmountInput = (
 ): string => {
   const digits = minorUnitDigits(currency);
 
-  return new Intl.NumberFormat(getLocale(), {
+  return getNumberFormat({
     maximumFractionDigits: digits,
     minimumFractionDigits: digits,
     trailingZeroDisplay: "stripIfInteger",
@@ -49,7 +69,7 @@ export const formatCompactCurrency = (
   amountMinorUnits: number,
   currency: string
 ): string =>
-  new Intl.NumberFormat(getLocale(), {
+  getNumberFormat({
     currency,
     maximumFractionDigits: 1,
     notation: "compact",
@@ -60,7 +80,7 @@ export const formatSignedCurrency = (
   amountMinorUnits: number,
   currency: string
 ): string =>
-  new Intl.NumberFormat(getLocale(), {
+  getNumberFormat({
     currency,
     signDisplay: "exceptZero",
     style: "currency",

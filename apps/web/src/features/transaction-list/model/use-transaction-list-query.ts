@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 
 import {
   prefetchTransactions,
@@ -38,6 +38,11 @@ export const useTransactionListQuery = (
     void query.refetch();
   }, [query]);
 
+  const transactions = useMemo(
+    () => query.data?.pages.flatMap((page) => page.transactions) ?? [],
+    [query.data?.pages]
+  );
+
   return {
     hasMore: query.hasNextPage,
     isError: query.isError && !query.isFetchNextPageError,
@@ -50,6 +55,6 @@ export const useTransactionListQuery = (
     onRetry,
     onSortIntent,
     totals: query.data?.pages[0]?.totals ?? NO_TOTALS,
-    transactions: query.data?.pages.flatMap((page) => page.transactions) ?? [],
+    transactions,
   };
 };
