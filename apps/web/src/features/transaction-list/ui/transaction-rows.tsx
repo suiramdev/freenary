@@ -10,11 +10,13 @@ import { useFluidHover } from "@freenary/ui/hooks/use-fluid-hover";
 import { RiReceiptLine } from "@remixicon/react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useCallback, useEffect, useMemo, useRef } from "react";
+
 import type { Transaction } from "@/entities/budget";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { LoadError } from "@/shared/ui/load-error";
 import { StaleRegion } from "@/shared/ui/stale-region";
+
 import {
   buildVirtualItems,
   HEADER_HEIGHT,
@@ -26,6 +28,7 @@ import { TransactionRow } from "./transaction-row";
 import { TransactionRowsSkeleton } from "./transaction-rows-skeleton";
 
 const ROWS_BEFORE_END_TO_PREFETCH = 5;
+
 const ROWS_WHILE_EMPTY = 6;
 
 export const TransactionRows = ({
@@ -40,6 +43,7 @@ export const TransactionRows = ({
   isStale,
   onTransactionClick,
   grouping,
+  emptyDescription,
 }: {
   transactions: Transaction[];
   hasMore: boolean;
@@ -58,112 +62,152 @@ export const TransactionRows = ({
   const parentRef = useRef<HTMLDivElement>(null);
   const hover = useFluidHover(parentRef, { gapClick: false, nearest: true });
   const { handlers, registerItem, remeasure } = hover;
-  const virtualizer = useVirtualizer({
-    count: transactions.length,
-    estimateSize: () => ROW_HEIGHT,
-    getScrollElement: () => parentRef.current,
-    overscan: 5,
-  });
+
+  const locale = getLocale();
   const virtualItems = useMemo(
-    () => buildVirtualItems(transactions, grouping),
-    [transactions, grouping]
+    () => buildVirtualItems(transactions, grouping, locale),
+    [transactions, grouping, locale]
   );
+
+  // eslint-disable-next-line react/incompatible-library -- useVirtualizer is inherently incompatible with React Compiler; component opts out via "use no memo"
+  const virtualizer = useVirtualizer({
+    count: virtualItems.length,
+    estimateSize: (index) =>
+      virtualItems[index]?.type === "header" ? HEADER_HEIGHT : ROW_HEIGHT,
+    getItemKey: (index) => virtualItems[index]?.key ?? index,
+    getScrollElement: () => parentRef.current,
+    overscan: 10,
+  });
+
   const visibleItems = virtualizer.getVirtualItems();
-  const firstVisible = visibleItems[0]?.index;
+  const firstVisible = visibleItems.at(0)?.index;
   const lastVisible = visibleItems.at(-1)?.index;
+
+  useEffect(() => {
+    remeasure();
+  }, [remeasure, firstVisible, lastVisible]);
+
   const loadMoreCheck = useCallback(() => {
-    if (!hasMore || isLoading || isStale) {
+    const isShowingSettledPage = !isLoading && !isStale;
+    const canPageFurther = hasMore && isShowingSettledPage;
+
+    if (!canPageFurther) {
       return;
     }
+
     const prefetchFromIndex = virtualItems.length - ROWS_BEFORE_END_TO_PREFETCH;
+
     if (lastVisible !== undefined && lastVisible >= prefetchFromIndex) {
       onLoadMore();
     }
-  }, [hasMore, isLoading, isStale, lastVisible, virtualItems.length, onLoadMore]);
+  }, [
+    hasMore,
+    isLoading,
+    isStale,
+    lastVisible,
+    virtualItems.length,
+    onLoadMore,
+  ]);
+
   useEffect(() => {
     loadMoreCheck();
   }, [loadMoreCheck]);
-  useEffect(() => {
-    virtualizer.measure();
-  }, [virtualizer, transactions]);
-  useEffect(() => {
-    remeasure();
-  }, [remeasure, virtualItems]);
-  if (isLoading) {
-    return <TransactionRowsSkeleton rows={ROWS_WHILE_EMPTY} />;
-  }
+
   if (isError) {
     return (
       <LoadError
+        isRetrying={isRetrying}
         onRetry={onRetry}
-        retrying={isRetrying}
-        title={m.transaction_list_error_title()}
+        title={m.budget_transactions_load_error_title()}
       />
     );
   }
-  if (transactions.length === 0) {
+
+  if (transactions.length === 0 && isLoading) {
     return (
-      <Empty className="py-10" data-testid="transactions-empty">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <RiReceiptLine aria-hidden="true" className="size-6" />
-          </EmptyMedia>
-          <EmptyTitle>{m.transaction_list_empty_title()}</EmptyTitle>
-          <EmptyDescription>
-            {m.transaction_list_empty_description()}
-          </EmptyDescription>
-        </EmptyHeader>
-      </Empty>
-    );
-  }
-  return (
-    <StaleRegion isStale={isStale}>
-      <div className="flex h-full flex-col gap-4">
-        <div
-          className="flex-1 overflow-y-auto"
-          data-testid="transaction-list"
-          ref={parentRef}
-          {...handlers}
-        >
-          <FluidHoverHighlight hover={hover} itemClassName="rounded-md">
-            <div
-              className="relative w-full"
-              style={{ height: `${virtualizer.getTotalSize()}px` }}
-            >
-              {visibleItems.map((virtualItem) => {
-                const item = virtualItems[virtualItem.index];
-                const y = virtualItem.start;
-                const groupRow = item?.type === "group" ? item : undefined;
-                return (
-                  <div
-                    className="absolute top-0 left-0 w-full will-change-transform"
-                    data-index={virtualItem.index}
-                    key={virtualItem.key}
-                    ref={registerItem(virtualItem.index)}
-                    style={{ transform: `translateY(${y}px)` }}
-                  >
-                    {groupRow ? (
-                      <TransactionGroupHeader
-                        item={groupRow}
-                        monthLabel={groupRow.date.toLocaleDateString(
-                          getLocale(),
-                          { month: "long", year: "numeric" }
-                        )}
-                      />
-                    ) : (
-                      <TransactionRow
-                        isIncoming={isIncoming}
-                        onTransactionClick={onTransactionClick}
-                        transaction={item?.transaction}
-                      />
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </FluidHoverHighlight>
+      <div aria-busy="true" className="flex flex-1 flex-col">
+        <output className="sr-only">{m.budget_transactions_loading()}</output>
+        <div aria-hidden="true">
+          <TransactionRowsSkeleton rows={ROWS_WHILE_EMPTY} />
         </div>
       </div>
-    </StaleRegion>
+    );
+  }
+
+  if (transactions.length === 0 && !isLoading) {
+    return (
+      <StaleRegion className="flex flex-1 flex-col" isStale={isStale}>
+        <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <RiReceiptLine />
+            </EmptyMedia>
+            <EmptyTitle>{m.budget_transactions_empty_title()}</EmptyTitle>
+            <EmptyDescription>{emptyDescription}</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      </StaleRegion>
+    );
+  }
+
+  return (
+    <div
+      aria-busy={isLoading || undefined}
+      className="relative flex-1 overflow-auto"
+      ref={parentRef}
+      {...handlers}
+    >
+      <FluidHoverHighlight className="rounded-lg" hover={hover} />
+      <StaleRegion isStale={isStale}>
+        <div
+          className="relative w-full"
+          style={{ height: `${virtualizer.getTotalSize()}px` }}
+        >
+          {visibleItems.map((virtualRow) => {
+            const item = virtualItems[virtualRow.index];
+
+            if (!item) {
+              return null;
+            }
+
+            if (item.type === "header") {
+              return (
+                <TransactionGroupHeader
+                  key={item.key}
+                  label={item.label}
+                  totals={item.totals}
+                  index={virtualRow.index}
+                  offset={virtualRow.start}
+                  measureRef={virtualizer.measureElement}
+                />
+              );
+            }
+
+            return (
+              <TransactionRow
+                key={item.key}
+                transaction={item.tx}
+                isIncoming={isIncoming}
+                index={virtualRow.index}
+                offset={virtualRow.start}
+                measureRef={virtualizer.measureElement}
+                registerItem={registerItem}
+                onClick={() => onTransactionClick(item.tx)}
+              />
+            );
+          })}
+        </div>
+        {isLoading ? (
+          <>
+            <output className="sr-only">
+              {m.budget_transactions_loading()}
+            </output>
+            <div aria-hidden="true">
+              <TransactionRowsSkeleton rows={3} />
+            </div>
+          </>
+        ) : null}
+      </StaleRegion>
+    </div>
   );
 };
