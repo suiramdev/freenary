@@ -1,4 +1,5 @@
 import { afterAll, afterEach, describe, expect, it, spyOn } from "bun:test";
+
 import { ORPCError } from "@orpc/client";
 import type { MutationOptions } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -31,16 +32,19 @@ afterEach(() => {
 describe("a failed mutation", () => {
   it("shows the generic error toast when the caller handles nothing", async () => {
     await failMutation({});
+
     expect(toastError).toHaveBeenCalledTimes(1);
   });
 
   it("leaves the toast to the caller's own onError", async () => {
     await failMutation({ onError: () => null });
+
     expect(toastError).not.toHaveBeenCalled();
   });
 
   it("shows no toast when the error is shown inline", async () => {
     await failMutation({ meta: { errorShownInline: true } });
+
     expect(toastError).not.toHaveBeenCalled();
   });
 });
