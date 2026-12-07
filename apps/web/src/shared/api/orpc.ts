@@ -1,5 +1,5 @@
 import type { AppRouter } from "@freenary/api/routers/index";
-import { createORPCClient } from "@orpc/client";
+import { ORPCError, createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import { SimpleCsrfProtectionLinkPlugin } from "@orpc/client/plugins";
 import type { RouterClient } from "@orpc/server";
@@ -17,9 +17,28 @@ interface ForwardedCookieContext {
 
 const STALE_TIME_MS = 60 * 1000;
 
+/**
+ * Retries a failed query unless the failure is a client error that
+ * retrying cannot fix. Timeouts (408) and rate limits (429) are still
+ * retried because a later attempt may succeed.
+ */
+export const shouldRetryQuery = (
+  _failureCount: number,
+  error: unknown,
+): boolean => {
+  if (error instanceof ORPCError) {
+    const { status } = error;
+    return status < 400 || status >= 500 || status === 408 || status === 429;
+  }
+
+  return true;
+};
+
 export const createQueryClient = () =>
   new QueryClient({
-    defaultOptions: { queries: { staleTime: STALE_TIME_MS } },
+    defaultOptions: {
+      queries: { retry: shouldRetryQuery, staleTime: STALE_TIME_MS },
+    },
     mutationCache: new MutationCache({
       onError: (_error, _variables, _context, mutation) => {
         const isHandledByCaller =
