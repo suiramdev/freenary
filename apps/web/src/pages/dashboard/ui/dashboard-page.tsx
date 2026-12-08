@@ -6,7 +6,6 @@ import {
 } from "@freenary/ui/components/dropdown";
 import { MenuItem } from "@freenary/ui/components/menu-item";
 import { Skeleton } from "@freenary/ui/components/skeleton";
-import { ORPCError } from "@orpc/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import {
@@ -34,6 +33,7 @@ import { MissingItem } from "@/shared/ui/missing-item";
 import { SyncButton } from "@/shared/ui/sync-button";
 import { DashboardGrid } from "@/widgets/dashboard";
 
+import { isDashboardNotFoundError } from "../model/is-dashboard-not-found-error";
 import { ChangeDashboardBar } from "./change-dashboard-bar";
 import { DeleteDashboardDialog } from "./delete-dashboard-dialog";
 import { RenameDashboardDialog } from "./rename-dashboard-dialog";
@@ -48,9 +48,6 @@ const TIME_FORMAT: Intl.DateTimeFormatOptions = {
   hour: "numeric",
   minute: "2-digit",
 };
-
-export const isDashboardNotFoundError = (error: unknown): boolean =>
-    error instanceof ORPCError && error.code === "NOT_FOUND";
 
 const DashboardSkeleton = () => (
   <div aria-busy="true" className="flex flex-col gap-6">
@@ -147,8 +144,8 @@ export const DashboardPage = () => {
     );
   }
 
-    if (dashboard.isError) {
-          return (
+  if (dashboard.isError) {
+    return (
       <div className="flex flex-1 flex-col gap-3 p-4">
         <h1 className="font-heading text-2xl font-semibold tracking-tight">
           {m.dashboard_load_error_title()}
@@ -167,7 +164,7 @@ export const DashboardPage = () => {
             variant="tertiary"
           >
             {m.home_retry()}
-          </Button>                                      
+          </Button>
         </div>
       </div>
     );
