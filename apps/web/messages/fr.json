@@ -44,6 +44,7 @@
   "ask_dashboards_empty": "Aucun tableau de bord pour l’instant. Demandez-en un.",
   "ask_follow_up_placeholder": "Posez une autre question, ou demandez un tableau de bord…",
   "ask_history_label": "Discussions et tableaux de bord",
+  "ask_history_open": "Ouvrir les discussions et tableaux de bord",
   "ask_make_dashboard": "En faire un tableau de bord",
   "ask_make_dashboard_prompt": "Fais de cette réponse un tableau de bord que je pourrai rouvrir.",
   "ask_new_chat": "Nouvelle discussion",
