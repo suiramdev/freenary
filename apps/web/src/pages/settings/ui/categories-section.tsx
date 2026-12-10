@@ -41,8 +41,11 @@ import {
   ROW_ABOVE_HOVER_FILL,
 } from "./category-row";
 import { CustomCategoryDialog } from "./custom-category-dialog";
-import { RecategoriseSection } from "./recategorise-section";
-import { SETTINGS_BLEED, SettingsPane } from "./settings-section";
+import {
+  SETTINGS_BLEED,
+  SettingsPane,
+  SettingsSection,
+} from "./settings-section";
 
 type CategoryEditorState = EditedCustomCategory | "new" | null;
 
@@ -223,8 +226,6 @@ export const CategoriesSection = ({
         title={m.settings_tab_categories()}
       >
         {loadError}
-
-        <RecategoriseSection />
       </SettingsPane>
     );
   }
@@ -232,14 +233,16 @@ export const CategoriesSection = ({
   return (
     <SettingsPane
       action={
-        <Button
-          disabled={isPending}
-          leadingIcon={PlusIcon}
-          onClick={() => setCategoryEditor("new")}
-          variant="tertiary"
-        >
-          {m.settings_category_new()}
-        </Button>
+        tree.length === 0 ? null : (
+          <Button
+            disabled={isPending}
+            leadingIcon={PlusIcon}
+            onClick={() => setCategoryEditor("new")}
+            variant="tertiary"
+          >
+            {m.settings_category_new()}
+          </Button>
+        )
       }
       description={m.settings_categories_description()}
       title={m.settings_tab_categories()}
@@ -260,9 +263,19 @@ export const CategoriesSection = ({
         </div>
       ) : (
         tree.length === 0 && (
-          <p className="text-muted-foreground">
-            {m.settings_categories_empty()}
-          </p>
+          <SettingsSection
+            action={
+              <Button
+                leadingIcon={PlusIcon}
+                onClick={() => setCategoryEditor("new")}
+                variant="secondary"
+              >
+                {m.settings_category_new()}
+              </Button>
+            }
+            description={m.settings_categories_empty()}
+            title={m.settings_categories_empty_title()}
+          />
         )
       )}
       {tree.length > 0 ? (
@@ -359,8 +372,6 @@ export const CategoriesSection = ({
           </div>
         </SizeProvider>
       ) : null}
-
-      <RecategoriseSection />
 
       <CustomCategoryDialog
         edited={categoryEditor === "new" ? null : categoryEditor}

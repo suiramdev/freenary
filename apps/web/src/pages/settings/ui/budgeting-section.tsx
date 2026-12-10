@@ -63,64 +63,73 @@ export const BudgetingSection = ({
   }
 
   return (
-    <SettingsPane
-      description={m.settings_budgeting_description()}
-      title={m.settings_tab_budget()}
-    >
-      <BudgetMonthSection />
+    <>
+      <SettingsPane
+        description={m.settings_budget_month_currency_description()}
+        title={m.settings_budget_month_currency_title()}
+      >
+        <BudgetMonthSection />
 
-      <ReportingCurrencySection />
+        <ReportingCurrencySection />
+      </SettingsPane>
 
-      <BudgetProfilePreview
-        categories={categories}
-        currency={currency}
-        isPending={isPending}
-        lines={lines}
-      />
-
-      {isPending || currency === undefined ? (
-        <div aria-busy="true">
-          <output className="sr-only">{m.settings_budgeting_loading()}</output>
-          <div aria-hidden="true" className="flex flex-col gap-2">
-            {Array.from({ length: SKELETON_LINES }, (_, i) => (
-              <Skeleton className={cn("w-full", control)} key={i} />
-            ))}
-          </div>
-        </div>
-      ) : (
-        <BudgetLineList
-          addLine={addLine}
+      <SettingsPane
+        description={m.settings_budgeting_description()}
+        title={m.settings_budget_lines_title()}
+      >
+        <BudgetProfilePreview
           categories={categories}
           currency={currency}
-          errors={errors}
+          isPending={isPending}
           lines={lines}
-          moveLine={moveLine}
-          onCreateCategory={setLineIdAwaitingNewCategory}
-          removeLine={removeLine}
-          reorderLines={reorderLines}
-          updateLine={updateLine}
         />
-      )}
 
-      <CustomCategoryDialog
-        edited={null}
-        onCreated={(key) => {
-          if (lineIdAwaitingNewCategory) {
-            updateLine(lineIdAwaitingNewCategory, { categoryKey: key });
-          }
-        }}
-        onOpenChange={(open) => {
-          if (!open) {
-            setLineIdAwaitingNewCategory(null);
-          }
-        }}
-        open={lineIdAwaitingNewCategory !== null}
-        parentOptions={categoryParentOptions({
-          categories,
-          editedHasSubcategories: false,
-          editedKey: null,
-        })}
-      />
-    </SettingsPane>
+        {isPending || currency === undefined ? (
+          <div aria-busy="true">
+            <output className="sr-only">
+              {m.settings_budgeting_loading()}
+            </output>
+            <div aria-hidden="true" className="flex flex-col gap-2">
+              {Array.from({ length: SKELETON_LINES }, (_, i) => (
+                <Skeleton className={cn("w-full", control)} key={i} />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <BudgetLineList
+            addLine={addLine}
+            categories={categories}
+            currency={currency}
+            errors={errors}
+            lines={lines}
+            moveLine={moveLine}
+            onCreateCategory={setLineIdAwaitingNewCategory}
+            removeLine={removeLine}
+            reorderLines={reorderLines}
+            updateLine={updateLine}
+          />
+        )}
+
+        <CustomCategoryDialog
+          edited={null}
+          onCreated={(key) => {
+            if (lineIdAwaitingNewCategory) {
+              updateLine(lineIdAwaitingNewCategory, { categoryKey: key });
+            }
+          }}
+          onOpenChange={(open) => {
+            if (!open) {
+              setLineIdAwaitingNewCategory(null);
+            }
+          }}
+          open={lineIdAwaitingNewCategory !== null}
+          parentOptions={categoryParentOptions({
+            categories,
+            editedHasSubcategories: false,
+            editedKey: null,
+          })}
+        />
+      </SettingsPane>
+    </>
   );
 };

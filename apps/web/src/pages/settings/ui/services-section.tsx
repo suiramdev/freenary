@@ -59,23 +59,27 @@ const ACTION_NAMED_LABELS = {
   (inputs: { service: string }) => string
 >;
 
-interface ServicesSectionProps {
+interface ServiceRowsProps {
+  badge?: React.ReactNode;
   isError: boolean;
   isPending: boolean;
-  notice: React.ReactNode;
   onConfigure: (integrationId: string) => void;
   onRetry: () => void;
   rows: IntegrationRowEntry<SetupIntegrationDescriptor>[];
 }
 
-export const ServicesSection = ({
+interface ServicesSectionProps extends ServiceRowsProps {
+  notice: React.ReactNode;
+}
+
+export const ServiceRows = ({
+  badge,
   isError,
   isPending,
-  notice,
   onConfigure,
   onRetry,
   rows,
-}: ServicesSectionProps) => {
+}: ServiceRowsProps) => {
   const { control } = useSize();
 
   const renderRows = () => {
@@ -133,6 +137,7 @@ export const ServicesSection = ({
                       : undefined
                   }
                 >
+                  {badge}
                   {managesBanks ? (
                     <ManageBanksDialog
                       onAddToken={() => onConfigure(integration.id)}
@@ -164,15 +169,21 @@ export const ServicesSection = ({
   };
 
   return (
-    <SettingsPane
-      description={m.settings_services_description()}
-      title={m.settings_tab_services()}
-    >
+    <>
       {isPending ? (
         <output className="sr-only">{m.settings_integrations_loading()}</output>
       ) : null}
-      {notice}
       <SettingsList>{renderRows()}</SettingsList>
-    </SettingsPane>
+    </>
   );
 };
+
+export const ServicesSection = ({ notice, ...rows }: ServicesSectionProps) => (
+  <SettingsPane
+    description={m.settings_services_description()}
+    title={m.settings_services_group_title()}
+  >
+    {notice}
+    <ServiceRows {...rows} />
+  </SettingsPane>
+);

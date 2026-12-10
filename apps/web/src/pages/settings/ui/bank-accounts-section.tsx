@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 
 import {
   BankLinkingCheckFailed,
@@ -15,7 +16,7 @@ import { ConnectBankDialog } from "./connect-bank-dialog";
 import { ManualAccountsSection } from "./manual-accounts-section";
 import { SettingsList, SettingsPane } from "./settings-section";
 
-export const BankAccountsSection = () => {
+export const BankAccountsSection = ({ children }: { children?: ReactNode }) => {
   const bankLinking = useBankLinking();
 
   const banksQuery = useQuery(
@@ -53,10 +54,15 @@ export const BankAccountsSection = () => {
     <SettingsPane
       action={bankLinking === "available" ? <ConnectBankDialog /> : null}
       description={m.settings_bank_accounts_description()}
-      title={m.settings_tab_bank_accounts()}
+      groups={
+        <>
+          <ManualAccountsSection />
+          {children}
+        </>
+      }
+      title={m.settings_tab_banks()}
     >
       <SettingsList>{renderList()}</SettingsList>
-      <ManualAccountsSection />
       <LeftOutAccountsDialog />
     </SettingsPane>
   );
