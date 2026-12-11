@@ -51,6 +51,7 @@ import { SecurityAccountsSection } from "./security-accounts-section";
 import type { OAuthProviderOption } from "./security-accounts-section";
 import { SecurityApiKeysSection } from "./security-api-keys-section";
 import { SecurityPasskeysSection } from "./security-passkeys-section";
+import { SecurityPasswordSection } from "./security-password-section";
 import { SecurityReauthDialog } from "./security-reauth-dialog";
 import { SecuritySessionsSection } from "./security-sessions-section";
 import { SecurityTwoFactorSection } from "./security-two-factor-section";
@@ -124,6 +125,11 @@ const SignInPane = ({
     description={m.settings_tab_sign_in_description()}
     title={m.settings_tab_sign_in()}
   >
+    <SecurityPasswordSection
+      accounts={accounts}
+      isPending={isAccountsPending}
+    />
+
     <SecurityAccountsSection
       accounts={accounts}
       isPending={isAccountsPending}

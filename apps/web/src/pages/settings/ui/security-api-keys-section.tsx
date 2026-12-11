@@ -12,7 +12,11 @@ import { SecurityApiKeyCreateDialog } from "./security-api-key-create-dialog";
 import { SecurityApiKeyRow } from "./security-api-key-row";
 import { SecurityRowsSkeleton } from "./security-rows-skeleton";
 import { SettingsRowList } from "./settings-row-list";
-import { SettingsPane, SettingsSection } from "./settings-section";
+import {
+  SettingsCard,
+  SettingsPane,
+  SettingsSection,
+} from "./settings-section";
 
 export const SecurityApiKeysSection = () => {
   const {
@@ -40,15 +44,19 @@ export const SecurityApiKeysSection = () => {
   const renderRows = () => {
     if (isPending) {
       return (
-        <SecurityRowsSkeleton loadingLabel={m.settings_api_keys_loading()} />
+        <SettingsCard>
+          <SecurityRowsSkeleton loadingLabel={m.settings_api_keys_loading()} />
+        </SettingsCard>
       );
     }
 
     if (error) {
       return (
-        <p className="text-muted-foreground">
-          {m.settings_api_keys_load_error()}
-        </p>
+        <SettingsCard>
+          <p className="text-muted-foreground">
+            {m.settings_api_keys_load_error()}
+          </p>
+        </SettingsCard>
       );
     }
 
@@ -67,19 +75,21 @@ export const SecurityApiKeysSection = () => {
     }
 
     return (
-      <SettingsRowList hover={hover} ref={listRef}>
-        {apiKeys.map((apiKey, index) => (
-          <SecurityApiKeyRow
-            apiKey={apiKey}
-            formatter={formatter}
-            index={index}
-            isRevoking={revokingId === apiKey.id}
-            key={apiKey.id}
-            onRevoke={revoke}
-            registerItem={hover.registerItem}
-          />
-        ))}
-      </SettingsRowList>
+      <SettingsCard>
+        <SettingsRowList hover={hover} ref={listRef}>
+          {apiKeys.map((apiKey, index) => (
+            <SecurityApiKeyRow
+              apiKey={apiKey}
+              formatter={formatter}
+              index={index}
+              isRevoking={revokingId === apiKey.id}
+              key={apiKey.id}
+              onRevoke={revoke}
+              registerItem={hover.registerItem}
+            />
+          ))}
+        </SettingsRowList>
+      </SettingsCard>
     );
   };
 

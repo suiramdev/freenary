@@ -1,16 +1,9 @@
 import { Button } from "@freenary/ui/components/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@freenary/ui/components/dialog";
 import { Field, FieldError, FieldLabel } from "@freenary/ui/components/field";
 import { Input } from "@freenary/ui/components/input";
 import { Skeleton } from "@freenary/ui/components/skeleton";
 import { useForm } from "@tanstack/react-form";
-import { useId, useState } from "react";
+import { useId } from "react";
 import { z } from "zod";
 
 import { m } from "@/paraglide/messages.js";
@@ -38,15 +31,9 @@ interface ProfileNameFormProps {
   isSaving: boolean;
   name: ProfileName;
   onSave: (name: ProfileName, onSaved: () => void) => void;
-  onSaved: () => void;
 }
 
-const ProfileNameForm = ({
-  isSaving,
-  name,
-  onSave,
-  onSaved,
-}: ProfileNameFormProps) => {
+const ProfileNameForm = ({ isSaving, name, onSave }: ProfileNameFormProps) => {
   const fieldId = useId();
   const form = useForm({
     defaultValues: name,
@@ -56,10 +43,7 @@ const ProfileNameForm = ({
         lastName: value.lastName.trim(),
       };
 
-      onSave(saved, () => {
-        formApi.reset(saved);
-        onSaved();
-      });
+      onSave(saved, () => formApi.reset(saved));
     },
     validators: { onSubmit: profileNameSchema },
   });
@@ -79,14 +63,14 @@ const ProfileNameForm = ({
 
   return (
     <form
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         event.stopPropagation();
         form.handleSubmit();
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         {fields.map(({ autoComplete, label, name: fieldName }) => (
           <form.Field key={fieldName} name={fieldName}>
             {(field) => {
@@ -114,13 +98,22 @@ const ProfileNameForm = ({
       </div>
 
       <form.Subscribe selector={(state) => state.isDirty}>
-        {(isDirty) => (
-          <div className="flex justify-end">
-            <Button disabled={!isDirty} loading={isSaving} type="submit">
-              {m.settings_save()}
-            </Button>
-          </div>
-        )}
+        {(isDirty) =>
+          isDirty || isSaving ? (
+            <div className="flex justify-end gap-2">
+              <Button
+                onClick={() => form.reset(name)}
+                type="button"
+                variant="ghost"
+              >
+                {m.settings_cancel()}
+              </Button>
+              <Button loading={isSaving} type="submit">
+                {m.settings_save()}
+              </Button>
+            </div>
+          ) : null
+        }
       </form.Subscribe>
     </form>
   );
@@ -128,42 +121,24 @@ const ProfileNameForm = ({
 
 export const ProfilePane = () => {
   const { isSaving, name, save } = useProfileName();
-  const [isEditing, setIsEditing] = useState(false);
-  const fullName =
-    name === undefined ? "" : `${name.firstName} ${name.lastName}`.trim();
 
   return (
     <SettingsPane title={m.settings_tab_profile()}>
       <SettingsSection
-        action={
-          name === undefined ? (
-            <Skeleton className="h-7 w-24" />
-          ) : (
-            <Dialog onOpenChange={setIsEditing} open={isEditing}>
-              <DialogTrigger render={<Button variant="secondary" />}>
-                {m.settings_profile_edit_name()}
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>{m.settings_profile_edit_name()}</DialogTitle>
-                </DialogHeader>
-                <ProfileNameForm
-                  isSaving={isSaving}
-                  name={name}
-                  onSave={save}
-                  onSaved={() => setIsEditing(false)}
-                />
-              </DialogContent>
-            </Dialog>
-          )
-        }
-        description={
-          fullName === ""
-            ? m.settings_profile_name_description()
-            : m.settings_profile_name_summary({ name: fullName })
-        }
+        description={m.settings_profile_name_description()}
         title={m.settings_profile_name_title()}
-      />
+      >
+        {name === undefined ? (
+          <Skeleton className="h-7 w-full" />
+        ) : (
+          <ProfileNameForm
+            isSaving={isSaving}
+            key={`${name.firstName} ${name.lastName}`}
+            name={name}
+            onSave={save}
+          />
+        )}
+      </SettingsSection>
     </SettingsPane>
   );
 };

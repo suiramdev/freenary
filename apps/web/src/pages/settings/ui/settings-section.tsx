@@ -30,16 +30,21 @@ const HeadingLevelContext = createContext<HeadingLevel>(2);
 
 const InCardContext = createContext(false);
 
-const CARD_ROWS =
-  "divide-border flex flex-col divide-y [&>*]:p-4 [&>*:empty]:hidden";
-
 export const SettingsCard = ({ children }: { children: React.ReactNode }) => (
   <Elevated className="min-w-0 rounded-xl" offset={1}>
-    <div className={cn(CARD_ROWS, SETTINGS_PROSE)}>
+    <div
+      className={cn(
+        "flex flex-col gap-3 p-4 [&>*:empty:not([data-slot=skeleton])]:hidden",
+        SETTINGS_PROSE
+      )}
+    >
       <InCardContext value>{children}</InCardContext>
     </div>
   </Elevated>
 );
+
+const SECTION_BODY =
+  "flex flex-col gap-3 [&:not(:has(>:not(:empty),>[data-slot=skeleton]))]:hidden [&>*:empty:not([data-slot=skeleton])]:hidden";
 
 const HEADINGS = { 2: "h2", 3: "h3", 4: "h4" } as const;
 
@@ -122,7 +127,9 @@ export const SettingsPane = ({
       </div>
 
       <HeadingLevelContext value={childLevel}>
-        {children ? <SettingsCard>{children}</SettingsCard> : null}
+        {children ? (
+          <div className="flex flex-col gap-3">{children}</div>
+        ) : null}
         {groups ? (
           <div className="mt-7 flex flex-col gap-10">{groups}</div>
         ) : null}
@@ -141,7 +148,7 @@ export const SettingsSection = ({
   const Heading = HEADINGS[useContext(HeadingLevelContext)];
   const isInCard = useContext(InCardContext);
 
-  return (
+  const section = (
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
       <div className={HEADER_ROW}>
         <div className={cn(HEADER_TEXT, "gap-0.5")}>
@@ -159,17 +166,20 @@ export const SettingsSection = ({
             </p>
           ) : null}
         </div>
-        {action ? <div className="flex shrink-0 gap-2">{action}</div> : null}
+        {action ? (
+          <div className="flex min-h-7 shrink-0 flex-wrap items-center gap-2">
+            {action}
+          </div>
+        ) : null}
       </div>
 
-      {children && isInCard ? (
-        <div className={cn("flex flex-col gap-3", SETTINGS_PROSE)}>
-          {children}
-        </div>
+      {children ? (
+        <div className={cn(SECTION_BODY, SETTINGS_PROSE)}>{children}</div>
       ) : null}
-      {children && !isInCard ? <SettingsCard>{children}</SettingsCard> : null}
     </section>
   );
+
+  return isInCard ? section : <SettingsCard>{section}</SettingsCard>;
 };
 
 export const SettingsList = ({ children }: { children: React.ReactNode }) => (

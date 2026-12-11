@@ -30,7 +30,7 @@ import type {
   IntegrationRowStatus,
 } from "../model/integration-rows";
 import { ManageBanksDialog } from "./manage-banks-dialog";
-import { SettingsList, SettingsPane } from "./settings-section";
+import { SettingsCard, SettingsList, SettingsPane } from "./settings-section";
 
 const BANKING_ROW = "banking";
 
@@ -60,7 +60,6 @@ const ACTION_NAMED_LABELS = {
 >;
 
 interface ServiceRowsProps {
-  badge?: React.ReactNode;
   isError: boolean;
   isPending: boolean;
   onConfigure: (integrationId: string) => void;
@@ -73,7 +72,6 @@ interface ServicesSectionProps extends ServiceRowsProps {
 }
 
 export const ServiceRows = ({
-  badge,
   isError,
   isPending,
   onConfigure,
@@ -137,7 +135,6 @@ export const ServiceRows = ({
                       : undefined
                   }
                 >
-                  {badge}
                   {managesBanks ? (
                     <ManageBanksDialog
                       onAddToken={() => onConfigure(integration.id)}
@@ -179,11 +176,10 @@ export const ServiceRows = ({
 };
 
 export const ServicesSection = ({ notice, ...rows }: ServicesSectionProps) => (
-  <SettingsPane
-    description={m.settings_services_description()}
-    title={m.settings_services_group_title()}
-  >
+  <SettingsPane title={m.settings_services_group_title()}>
     {notice}
-    <ServiceRows {...rows} />
+    <SettingsCard>
+      <ServiceRows {...rows} />
+    </SettingsCard>
   </SettingsPane>
 );

@@ -14,7 +14,7 @@ import { orpc } from "@/shared/api";
 
 import { ConnectBankDialog } from "./connect-bank-dialog";
 import { ManualAccountsSection } from "./manual-accounts-section";
-import { SettingsList, SettingsPane } from "./settings-section";
+import { SettingsCard, SettingsList, SettingsPane } from "./settings-section";
 
 export const BankAccountsSection = ({ children }: { children?: ReactNode }) => {
   const bankLinking = useBankLinking();
@@ -54,15 +54,13 @@ export const BankAccountsSection = ({ children }: { children?: ReactNode }) => {
     <SettingsPane
       action={bankLinking === "available" ? <ConnectBankDialog /> : null}
       description={m.settings_bank_accounts_description()}
-      groups={
-        <>
-          <ManualAccountsSection />
-          {children}
-        </>
-      }
+      groups={children}
       title={m.settings_tab_banks()}
     >
-      <SettingsList>{renderList()}</SettingsList>
+      <SettingsCard>
+        <SettingsList>{renderList()}</SettingsList>
+      </SettingsCard>
+      <ManualAccountsSection />
       <LeftOutAccountsDialog />
     </SettingsPane>
   );

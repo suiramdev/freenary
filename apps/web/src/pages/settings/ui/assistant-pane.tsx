@@ -6,7 +6,12 @@ import { m } from "@/paraglide/messages.js";
 
 import { SubscriptionList } from "./assistant-subscription-list";
 import { SecurityRowsSkeleton } from "./security-rows-skeleton";
-import { SettingsPageHeader, SettingsPane } from "./settings-section";
+import {
+  SettingsCard,
+  SettingsList,
+  SettingsPageHeader,
+  SettingsPane,
+} from "./settings-section";
 
 export const AssistantPane = ({ children }: { children?: ReactNode }) => {
   const status = useQuery(assistantStatusQueryOptions());
@@ -24,16 +29,20 @@ export const AssistantPane = ({ children }: { children?: ReactNode }) => {
         }
         title={m.assistant_subscription_section_title()}
       >
-        {status.data ? (
-          <SubscriptionList
-            canConnect={status.data.subscriptionsEnabled}
-            subscriptions={status.data.subscriptions}
-          />
-        ) : (
-          <SecurityRowsSkeleton
-            loadingLabel={m.assistant_subscription_loading()}
-          />
-        )}
+        <SettingsCard>
+          {status.data ? (
+            <SettingsList>
+              <SubscriptionList
+                canConnect={status.data.subscriptionsEnabled}
+                subscriptions={status.data.subscriptions}
+              />
+            </SettingsList>
+          ) : (
+            <SecurityRowsSkeleton
+              loadingLabel={m.assistant_subscription_loading()}
+            />
+          )}
+        </SettingsCard>
       </SettingsPane>
       {children}
     </SettingsPageHeader>

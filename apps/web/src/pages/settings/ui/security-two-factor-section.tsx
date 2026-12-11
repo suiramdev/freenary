@@ -1,7 +1,5 @@
-import { Badge } from "@freenary/ui/components/badge";
 import { Button } from "@freenary/ui/components/button";
 import { Skeleton } from "@freenary/ui/components/skeleton";
-import { Switch } from "@freenary/ui/components/switch";
 import { useState } from "react";
 
 import { m } from "@/paraglide/messages.js";
@@ -36,19 +34,12 @@ export const SecurityTwoFactorSection = ({
 
   const renderHeaderAction = () => {
     if (isPending || isAccountsPending) {
-      return (
-        <div className="flex min-h-7 items-center">
-          <Skeleton aria-hidden="true" className="h-4 w-7 rounded-full" />
-        </div>
-      );
+      return <Skeleton aria-hidden="true" className="h-7 w-20 rounded-lg" />;
     }
 
-    return (
-      <div className="flex min-h-7 items-center gap-2">
-        <Badge color={isEnabled ? "green" : "amber"}>
-          {isEnabled ? m.settings_2fa_badge_on() : m.settings_2fa_badge_off()}
-        </Badge>
-        {isEnabled && (
+    if (isEnabled) {
+      return (
+        <>
           <Button
             onClick={() => {
               setPurpose("regenerate");
@@ -58,24 +49,24 @@ export const SecurityTwoFactorSection = ({
           >
             {m.settings_2fa_regenerate()}
           </Button>
-        )}
-        <Switch
-          checked={isEnabled}
-          className="p-0 [&>span:last-child]:sr-only"
-          disabled={!(isEnabled || hasConfirmedPassword)}
-          label={m.settings_2fa_title()}
-          onToggle={() => {
-            if (!isEnabled) {
-              setPurpose("enable");
-              setIsDialogOpen(true);
+          <Button onClick={() => setIsDisableOpen(true)} variant="tertiary">
+            {m.settings_2fa_turn_off()}
+          </Button>
+        </>
+      );
+    }
 
-              return;
-            }
-
-            setIsDisableOpen(true);
-          }}
-        />
-      </div>
+    return (
+      <Button
+        disabled={!hasConfirmedPassword}
+        onClick={() => {
+          setPurpose("enable");
+          setIsDialogOpen(true);
+        }}
+        variant="secondary"
+      >
+        {m.settings_2fa_turn_on()}
+      </Button>
     );
   };
 
