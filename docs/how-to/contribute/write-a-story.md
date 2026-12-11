@@ -5,7 +5,7 @@ description: Add a Storybook story for a component without mocks, and keep the s
 
 This page helps you add a story to `apps/storybook`, the Storybook that shows every component of `apps/web` and `packages/ui`. A story renders a component from plain props, with no mocked module, request or hook. A component that needs a mock to render gets split instead: a container that fetches, and a view that only renders.
 
-Each push to `dev` publishes the Storybook to <https://suiramdev.github.io/freenary/storybook/> through the `Pages` workflow (`.github/workflows/storybook-pages.yml`).
+Each push to `dev` publishes the Storybook to <https://suiramdev.github.io/freenary/storybook/> through the `Pages` workflow (`.github/workflows/storybook-pages.yml`). When it succeeds, the `Doop sync` workflow (`.github/workflows/doop-sync.yml`) updates the components on the Doop design canvas from that Storybook.
 
 ## Before you start
 

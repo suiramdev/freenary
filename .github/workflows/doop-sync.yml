@@ -1,0 +1,111 @@
+name: Doop sync
+
+# Brings the Doop canvas's Storybook components up to date after each Storybook
+# deploy. Doop rotates its refresh token on every use and revokes a reused one,
+# so each run stores the new one in DOOP_REFRESH_TOKEN before anything else.
+# The weekly run keeps the token inside its 30-day lifetime.
+on:
+  workflow_run:
+    workflows: [Pages]
+    types: [completed]
+    branches: [dev]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: doop-sync
+  cancel-in-progress: false
+
+env:
+  DOOP_URL: https://doop.suiram.dev
+  DOOP_CLIENT_ID: JKkLIZsjBDhWoyOChjKEnNwtcUKZEGGg
+  DOOP_CANVAS_ID: P7rBvUK3r4
+  STORYBOOK_URL: https://suiramdev.github.io/freenary/storybook/
+
+jobs:
+  sync:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Get a Doop access token
+        env:
+          REFRESH_TOKEN: ${{ secrets.DOOP_REFRESH_TOKEN }}
+          GH_TOKEN: ${{ secrets.DOOP_SECRETS_GH_TOKEN }}
+        run: |
+          set -euo pipefail
+          status=$(curl -sS -o token.json -w '%{http_code}' -X POST "$DOOP_URL/api/auth/mcp/token" \
+            -d grant_type=refresh_token \
+            -d "client_id=$DOOP_CLIENT_ID" \
+            --data-urlencode "refresh_token=$REFRESH_TOKEN" \
+            --data-urlencode "resource=$DOOP_URL/mcp")
+          if [ "$status" != 200 ]; then
+            echo "::error::Doop refused the refresh token ($status: $(jq -r '.error_description // .error // empty' token.json 2>/dev/null)). Sign in to Doop again and store a new DOOP_REFRESH_TOKEN."
+            exit 1
+          fi
+          access=$(jq -r '.access_token // empty' token.json)
+          refresh=$(jq -r '.refresh_token // empty' token.json)
+          rm -f token.json
+          echo "::add-mask::$access"
+          echo "::add-mask::$refresh"
+          if [ -n "$refresh" ]; then
+            printf '%s' "$refresh" | gh secret set DOOP_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY"
+          fi
+          echo "DOOP_ACCESS_TOKEN=$access" >> "$GITHUB_ENV"
+
+      - name: Sync the Storybook components
+        run: |
+          set -euo pipefail
+          headers=$(mktemp)
+          session=
+
+          rpc() {
+            curl -sS --fail-with-body --max-time "${2:-60}" "$DOOP_URL/mcp" \
+              -H "authorization: Bearer $DOOP_ACCESS_TOKEN" \
+              -H 'content-type: application/json' \
+              -H 'accept: application/json, text/event-stream' \
+              ${session:+-H "mcp-session-id: $session"} \
+              -D "$headers" -d "$1"
+          }
+
+          last_json() {
+            local events
+            events=$(printf '%s\n' "$1" | sed -n 's/^data: //p' | grep . || true)
+            if [ -n "$events" ]; then printf '%s\n' "$events" | tail -n1; else printf '%s' "$1"; fi
+          }
+
+          call() {
+            local body
+            body=$(last_json "$(rpc "$(jq -nc --arg n "$1" --argjson a "$2" '{jsonrpc:"2.0",id:2,method:"tools/call",params:{name:$n,arguments:$a}}')" 300)")
+            if jq -e '.error or (.result.isError // false)' <<<"$body" >/dev/null; then
+              echo "::error::$1 failed: $(jq -r '.error.message // ([.result.content[]?.text] | join(" "))' <<<"$body")"
+              exit 1
+            fi
+            jq -r '[.result.content[]? | select(.type == "text") | .text][0]' <<<"$body"
+          }
+
+          init=$(last_json "$(rpc '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"freenary-doop-sync","version":"1"}}}')")
+          jq -e '.result' <<<"$init" >/dev/null || { echo "::error::Doop MCP initialize failed: $init"; exit 1; }
+          session=$(grep -i '^mcp-session-id:' "$headers" | cut -d' ' -f2 | tr -d '\r' || true)
+          rpc '{"jsonrpc":"2.0","method":"notifications/initialized"}' >/dev/null || true
+
+          result=$(call sync_storybook "$(jq -nc '{canvas_id: env.DOOP_CANVAS_ID, url: env.STORYBOOK_URL, agent_name: "Storybook CI"}')")
+          job=$(jq -r 'if .state? == "running" then .id else empty end' <<<"$result" 2>/dev/null || true)
+          for _ in $(seq 1 80); do
+            [ -n "$job" ] || break
+            jq -r '"\(.progress.done)/\(.progress.total) \(.progress.status)"' <<<"$result"
+            sleep 15
+            result=$(call import_storybook "$(jq -nc --arg j "$job" '{canvas_id: env.DOOP_CANVAS_ID, job_id: $j, agent_name: "Storybook CI"}')")
+            [ "$(jq -r '.state? // empty' <<<"$result" 2>/dev/null)" = running ] || job=
+          done
+          if [ -n "$job" ]; then
+            echo "::warning::The sync is still running in Doop after 20 minutes; it finishes there on its own."
+            exit 0
+          fi
+
+          echo "$(jq -r '.summary? // .' <<<"$result" 2>/dev/null || printf '%s' "$result")" | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -r '.result.components[]? | select(.outcome == "failed") | "::warning::\(.title): \(.notes[0] // "failed")"' <<<"$result" 2>/dev/null || true
