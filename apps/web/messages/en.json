@@ -2369,6 +2369,76 @@
   "manual_account_value_title": "Value",
   "manual_accounts_description": "Assets and loans you enter yourself. They count in net worth like any other account.",
   "manual_accounts_title": "Entered by hand",
+  "manual_csv_account_gone": "This account no longer exists.",
+  "manual_csv_balance_too_large": "Nothing was imported: the account’s balance would be too large.",
+  "manual_csv_description": "Freenary reads a header line, then one transaction per line. date is YYYY-MM-DD; amount is negative for an expense; counterparty and category are optional. Lines already imported are skipped.",
+  "manual_csv_done": [
+    {
+      "declarations": [
+        "input imported",
+        "local importedPlural = imported: plural"
+      ],
+      "selectors": ["importedPlural"],
+      "match": {
+        "importedPlural=one": "{imported} transaction imported",
+        "importedPlural=other": "{imported} transactions imported"
+      }
+    }
+  ],
+  "manual_csv_done_skipped": [
+    {
+      "declarations": [
+        "input imported",
+        "input skipped",
+        "local importedPlural = imported: plural"
+      ],
+      "selectors": ["importedPlural"],
+      "match": {
+        "importedPlural=one": "{imported} transaction imported, {skipped} already there",
+        "importedPlural=other": "{imported} transactions imported, {skipped} already there"
+      }
+    }
+  ],
+  "manual_csv_error": "Nothing was imported: Freenary cannot read the file.",
+  "manual_csv_failed": "Could not import the file. Try again.",
+  "manual_csv_file": "CSV file",
+  "manual_csv_import": "Import a CSV",
+  "manual_csv_line_error": "Line {line}: {message}",
+  "manual_csv_problem_amount": "amount must be a number other than 0, such as -12.50, with no thousands separator and no more decimals than the currency has",
+  "manual_csv_problem_category": "unknown category “{value}”",
+  "manual_csv_problem_cells": "not the same number of cells as the first line. Put quotes around a cell that holds the separator",
+  "manual_csv_problem_columns": "the file has more than {value} columns",
+  "manual_csv_problem_date": "date must be a day such as 2026-12-31",
+  "manual_csv_problem_description": "description is empty",
+  "manual_csv_problem_missing_columns": "missing columns: {value}",
+  "manual_csv_problem_no_rows": "the file has no transactions after its header",
+  "manual_csv_problem_quote": "a quote is not closed, or text follows it",
+  "manual_csv_problem_rows": "the file has more than {value} transactions",
+  "manual_csv_problem_text": "description and counterparty hold 200 characters at most",
+  "manual_csv_problem_total": "the amounts add up to more than Freenary can hold",
+  "manual_csv_rate_limited": "You imported too many files. Try again in an hour.",
+  "manual_csv_submit": "Import",
+  "manual_csv_too_large": "The file is larger than 1 MB.",
+  "manual_transaction_add": "Add a transaction",
+  "manual_transaction_add_description": "It moves this account’s balance by its amount.",
+  "manual_transaction_amount": "Amount",
+  "manual_transaction_amount_invalid": "Enter an amount other than zero.",
+  "manual_transaction_conflict": "This transaction changed meanwhile. Open it again.",
+  "manual_transaction_counterparty": "Counterparty (optional)",
+  "manual_transaction_date": "Date",
+  "manual_transaction_delete": "Delete transaction",
+  "manual_transaction_delete_description": "The account’s balance moves back by its amount.",
+  "manual_transaction_delete_error": "Could not delete the transaction. Try again.",
+  "manual_transaction_delete_title": "Delete this transaction?",
+  "manual_transaction_description": "Description",
+  "manual_transaction_description_required": "Enter a description.",
+  "manual_transaction_direction": "Direction",
+  "manual_transaction_direction_incoming": "Income",
+  "manual_transaction_direction_outgoing": "Expense",
+  "manual_transaction_edit": "Edit transaction",
+  "manual_transaction_owes_nothing": "This would repay more than is owed. Lower the amount, or update the account’s value first.",
+  "manual_transaction_save": "Save",
+  "manual_transaction_save_error": "Could not save the transaction. Try again.",
   "manual_account_type_other": "Other (crypto, car…)",
   "home_ask_suggestion_pace": "Why am I above pace?",
   "home_ask_suggestion_save": "What if I save €100 more?",

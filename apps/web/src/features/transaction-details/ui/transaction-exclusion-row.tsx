@@ -27,15 +27,20 @@ import type { ExclusionChange } from "../model/exclusion-actions";
 export const TransactionActionsMenu = ({
   className,
   onChange,
+  onDelete,
+  onEdit,
   transaction,
 }: {
   className?: string;
   onChange: (change: ExclusionChange) => void;
+  onDelete: () => void;
+  onEdit: () => void;
   transaction: Transaction;
 }) => {
   const actions = exclusionActionsOf(transaction);
+  const isManual = transaction.isManual === true;
 
-  if (actions.length === 0) {
+  if (actions.length === 0 && !isManual) {
     return null;
   }
 
@@ -63,6 +68,21 @@ export const TransactionActionsMenu = ({
             }
           />
         ))}
+        {isManual ? (
+          <>
+            <MenuItem
+              index={actions.length}
+              label={m.manual_transaction_edit()}
+              onSelect={onEdit}
+            />
+            <MenuItem
+              destructive
+              index={actions.length + 1}
+              label={m.manual_transaction_delete()}
+              onSelect={onDelete}
+            />
+          </>
+        ) : null}
       </DropdownContent>
     </DropdownMenu>
   );

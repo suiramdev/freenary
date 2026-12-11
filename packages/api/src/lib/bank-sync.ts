@@ -1,6 +1,7 @@
 import { types } from "node:util";
 
 import prisma, { Prisma } from "@freenary/db";
+import type { TransactionClient } from "@freenary/db";
 import { Data, Effect, Match } from "effect";
 import { Temporal } from "temporal-polyfill";
 
@@ -186,9 +187,17 @@ const mapProviderFields = (tx: ProviderTransaction) => ({
   valueDate: tx.valueDate ? dateFromIsoString(tx.valueDate) : null,
 });
 
+export type TransactionInstitution = Pick<
+  ConnectionWithAccounts,
+  | "institutionBic"
+  | "institutionCountry"
+  | "institutionGroup"
+  | "institutionName"
+>;
+
 const deriveKey = (
   tx: ProviderTransaction,
-  connection: ConnectionWithAccounts
+  connection: TransactionInstitution
 ) =>
   deriveMerchantKey({
     amountMinor: tx.amountMinor,
@@ -205,9 +214,9 @@ const deriveKey = (
     remittanceLines: tx.remittanceLines,
   });
 
-const transactionFields = (
+export const transactionFields = (
   tx: ProviderTransaction,
-  connection: ConnectionWithAccounts
+  connection: TransactionInstitution
 ) => {
   const keyResult = deriveKey(tx, connection);
 
@@ -400,50 +409,51 @@ export const mainBalanceFields = (account: ProviderAccount) => {
   };
 };
 
-export const replaceBalances = async (
+export const writeBalances = async (
+  db: TransactionClient,
   accountId: string,
   balances: readonly ProviderBalance[]
 ): Promise<void> => {
-  await prisma.$transaction([
-    prisma.accountBalance.deleteMany({
-      where: {
-        accountId,
-        currency: { notIn: balances.map((balance) => balance.currency) },
-      },
-    }),
-    ...balances.map((balance) => {
-      const fields = {
-        balanceAt: toBalanceAt(balance.balanceAt),
-        balanceMinor: balance.balanceMinor,
-      };
+  await db.accountBalance.deleteMany({
+    where: {
+      accountId,
+      currency: { notIn: balances.map((balance) => balance.currency) },
+    },
+  });
 
-      return prisma.accountBalance.upsert({
-        create: { ...fields, accountId, currency: balance.currency },
-        update: fields,
-        where: {
-          accountId_currency: { accountId, currency: balance.currency },
-        },
-      });
-    }),
-    ...balances.map((balance) => {
-      const snapshot = {
-        accountId,
-        currency: balance.currency,
-        day: utcDateFromPlainDate(
-          balance.balanceAt
-            ? plainDateOfInstant(instantFromIsoString(balance.balanceAt))
-            : Temporal.Now.plainDateISO("UTC")
-        ),
-      };
+  await sequentially(balances, async (balance) => {
+    const { balanceMinor, currency } = balance;
+    const fields = { balanceAt: toBalanceAt(balance.balanceAt), balanceMinor };
 
-      return prisma.accountBalanceSnapshot.upsert({
-        create: { ...snapshot, balanceMinor: balance.balanceMinor },
-        update: { balanceMinor: balance.balanceMinor },
-        where: { accountId_currency_day: snapshot },
-      });
-    }),
-  ]);
+    await db.accountBalance.upsert({
+      create: { ...fields, accountId, currency },
+      update: fields,
+      where: { accountId_currency: { accountId, currency } },
+    });
+
+    const snapshot = {
+      accountId,
+      currency,
+      day: utcDateFromPlainDate(
+        balance.balanceAt
+          ? plainDateOfInstant(instantFromIsoString(balance.balanceAt))
+          : Temporal.Now.plainDateISO("UTC")
+      ),
+    };
+
+    await db.accountBalanceSnapshot.upsert({
+      create: { ...snapshot, balanceMinor },
+      update: { balanceMinor },
+      where: { accountId_currency_day: snapshot },
+    });
+  });
 };
+
+const replaceBalances = (
+  accountId: string,
+  balances: readonly ProviderBalance[]
+): Promise<void> =>
+  prisma.$transaction((db) => writeBalances(db, accountId, balances));
 
 export const providerAccountFields = (account: ProviderAccount) => {
   const isShared = account.isShared !== false;
