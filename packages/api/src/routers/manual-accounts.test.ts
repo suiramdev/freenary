@@ -8,6 +8,7 @@ import { Effect, Schedule } from "effect";
 import { Temporal } from "temporal-polyfill";
 
 import {
+  editManualTransaction,
   removeManualTransaction,
   shiftedBalanceOf,
 } from "../lib/manual-balance";
@@ -135,6 +136,30 @@ describe("manual accounts", () => {
     expect(connections).toEqual([]);
   });
 
+  it("look for internal transfers again once one is deleted", async () => {
+    const ownerId = await createUser("owner");
+    const owner = clientOf(ownerId);
+
+    const { accountId } = await owner.portfolio.createManualAccount({
+      balanceMinor: 0,
+      currency: "EUR",
+      name: "Wallet",
+      type: "CHECKING",
+    });
+
+    const runsBefore = await prisma.syncRun.count({
+      where: { userId: ownerId },
+    });
+
+    await owner.portfolio.deleteManualAccount({ accountId });
+
+    const runsAfter = await prisma.syncRun.count({
+      where: { userId: ownerId },
+    });
+
+    expect({ runsAfter, runsBefore }).toEqual({ runsAfter: 1, runsBefore: 0 });
+  });
+
   it("refuses another user, and an account a bank syncs", async () => {
     const ownerId = await createUser("owner");
     const owner = clientOf(ownerId);
@@ -233,6 +258,12 @@ const openAccount = async (
 };
 
 const bread = { date: "2026-12-01", description: "Bread" };
+
+const resolutionOf = (transactionId: string) =>
+  prisma.transaction.findUniqueOrThrow({
+    select: { category: true, resolutionStage: true },
+    where: { id: transactionId },
+  });
 
 describe("shiftedBalanceOf", () => {
   it("moves what a debt owes against the amount, whichever sign it is stored with", () => {
@@ -352,6 +383,93 @@ describe("manual transactions", () => {
     });
   });
 
+  it("keep the balance rows in step through an edit and a deletion", async () => {
+    const { accountId, owner } = await openAccount("CHECKING", 10_000);
+
+    const { transactionId } = await owner.portfolio.createManualTransaction({
+      ...bread,
+      accountId,
+      amountMinor: -2500,
+    });
+
+    await owner.portfolio.updateManualTransaction({
+      ...bread,
+      amountMinor: -4000,
+      transactionId,
+    });
+
+    expect(await storedBalancesOf(accountId)).toMatchObject({
+      balances: [{ balanceMinor: 6000 }],
+      held: 6000,
+      snapshots: [{ balanceMinor: 6000 }],
+    });
+
+    await owner.portfolio.deleteManualTransaction({ transactionId });
+
+    expect(await storedBalancesOf(accountId)).toMatchObject({
+      balances: [{ balanceMinor: 10_000 }],
+      held: 10_000,
+      snapshots: [{ balanceMinor: 10_000 }],
+    });
+  });
+
+  it("keep the balance rows of a loan at what it still owes", async () => {
+    const { accountId, owner } = await openAccount("LOAN", 10_000);
+
+    await owner.portfolio.createManualTransaction({
+      ...bread,
+      accountId,
+      amountMinor: 4000,
+    });
+
+    expect(await storedBalancesOf(accountId)).toMatchObject({
+      balances: [{ balanceMinor: 6000 }],
+      held: 6000,
+      snapshots: [{ balanceMinor: 6000 }],
+    });
+  });
+
+  it("refuse an edit or a deletion that would leave a loan owing less than nothing", async () => {
+    const { accountId, owner } = await openAccount("LOAN", 10_000);
+
+    const { transactionId: fee } =
+      await owner.portfolio.createManualTransaction({
+        ...bread,
+        accountId,
+        amountMinor: -2000,
+      });
+
+    const { transactionId: repayment } =
+      await owner.portfolio.createManualTransaction({
+        ...bread,
+        accountId,
+        amountMinor: 12_000,
+      });
+
+    const refusals = [
+      await codeOf(
+        owner.portfolio.updateManualTransaction({
+          ...bread,
+          amountMinor: 12_001,
+          transactionId: repayment,
+        })
+      ),
+      await codeOf(
+        owner.portfolio.deleteManualTransaction({ transactionId: fee })
+      ),
+    ];
+
+    const stored = await prisma.transaction.findMany({
+      orderBy: { amount: "asc" },
+      select: { amount: true },
+      where: { accountId },
+    });
+
+    expect(refusals).toEqual(["PRECONDITION_FAILED", "PRECONDITION_FAILED"]);
+    expect(stored.map(({ amount }) => amount)).toEqual([-2000, 12_000]);
+    expect(await balanceOf(accountId)).toBe(0);
+  });
+
   it("start from zero on an account with no balance", async () => {
     const { accountId, owner } = await openAccount("CHECKING", 10_000);
 
@@ -392,6 +510,36 @@ describe("manual transactions", () => {
     expect(refusal).toBe("CONFLICT");
     expect(await balanceOf(accountId)).toBe(7500);
     expect(await prisma.transaction.count({ where: { accountId } })).toBe(1);
+  });
+
+  it("refuse an edit made on an amount that changed meanwhile", async () => {
+    const { accountId, owner } = await openAccount("CHECKING", 10_000);
+
+    const { transactionId } = await owner.portfolio.createManualTransaction({
+      ...bread,
+      accountId,
+      amountMinor: -2500,
+    });
+
+    const refusal = await codeOf(
+      editManualTransaction(
+        {
+          account: { currency: "EUR", id: accountId },
+          amount: -100,
+          id: transactionId,
+        },
+        { amount: -4000 }
+      )
+    );
+
+    const stored = await prisma.transaction.findUniqueOrThrow({
+      select: { amount: true },
+      where: { id: transactionId },
+    });
+
+    expect(refusal).toBe("CONFLICT");
+    expect(stored.amount).toBe(-2500);
+    expect(await balanceOf(accountId)).toBe(7500);
   });
 
   it("forget the category they were given once the money goes the other way", async () => {
@@ -439,6 +587,59 @@ describe("manual transactions", () => {
 
     expect(flipped.category).toBeNull();
     expect(flipped.resolutionStage).not.toBe("test");
+  });
+
+  it("forget the category they were given once the merchant changes, unless it was set by hand", async () => {
+    const { accountId, owner } = await openAccount("CHECKING", 10_000);
+
+    const created = await Promise.all(
+      [false, true].map(async (categoryOverride) => {
+        const { transactionId } = await owner.portfolio.createManualTransaction(
+          {
+            ...bread,
+            accountId,
+            amountMinor: -2500,
+          }
+        );
+
+        await prisma.transaction.update({
+          data: {
+            category: "groceries",
+            categoryOverride,
+            resolutionStage: "test",
+          },
+          where: { id: transactionId },
+        });
+
+        return transactionId;
+      })
+    );
+
+    const [resolved = "", setByHand = ""] = created;
+
+    await owner.portfolio.updateManualTransaction({
+      ...bread,
+      amountMinor: -2500,
+      counterpartyName: "Taxi company",
+      description: "Taxi ride",
+      transactionId: resolved,
+    });
+
+    await owner.portfolio.updateManualTransaction({
+      ...bread,
+      amountMinor: 2500,
+      counterpartyName: "Taxi company",
+      description: "Taxi ride",
+      transactionId: setByHand,
+    });
+
+    const merchantChanged = await resolutionOf(resolved);
+
+    expect(merchantChanged.resolutionStage).not.toBe("test");
+    expect(await resolutionOf(setByHand)).toMatchObject({
+      category: "groceries",
+      resolutionStage: "test",
+    });
   });
 
   it("refuse a day outside 1970 to 2099", async () => {
