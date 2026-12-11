@@ -52,4 +52,5 @@ Every script: [docs/reference/commands.md](docs/reference/commands.md).
 | No code comments, except the exceptions in code-conventions.md. | `oxslop/no-comments` via `bun run check`. |
 | `packages/ui` interface text goes through `UiLabels`, not hard-coded English. | `scripts/ui-labels-check.ts` via `bun run check`. |
 | Every `.tsx` in `apps/web/src` and `packages/ui/src` has a story at the mirrored path in `apps/storybook/src`, or an exemption with a reason. A story never mocks: split the component into a container and a `-view.tsx` instead. | `scripts/storybook-coverage.ts` via `bun run check`; mocks, judgment. |
+| A change to a component updates its stories in the same PR: a story for each state it adds, and the stories of the states it changes. | The `storybook` CI job fails on a story the change breaks; the rest is judgment, prompted by the PR template's Notes. |
 | `apps/web` reaches Web Storage through `safeLocalStorage`/`safeSessionStorage` from `@/shared/lib/browser`, never raw `localStorage`/`sessionStorage`. | `safe-storage/no-raw-web-storage` via `bun run check`. |
