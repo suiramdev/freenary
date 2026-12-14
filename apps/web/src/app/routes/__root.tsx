@@ -13,6 +13,7 @@ import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { createMiddleware } from "@tanstack/react-start";
 import { evlogErrorHandler } from "evlog/nitro/v3";
 import { ThemeProvider } from "next-themes";
+import { useMemo } from "react";
 
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
@@ -31,41 +32,54 @@ export interface RouterAppContext {
   queryClient: QueryClient;
 }
 
-const RootDocument = () => (
-  <html lang={getLocale()} suppressHydrationWarning>
-    <head>
-      <HeadContent />
-    </head>
-    <body>
-      <ThemeProvider
-        attribute="class"
-        defaultTheme="system"
-        disableTransitionOnChange
-        enableSystem
-      >
-        <SizeProvider defaultSize="compact">
-          <UiLabelsProvider labels={uiLabels()}>
-            <Outlet />
-          </UiLabelsProvider>
-        </SizeProvider>
-        <Toaster containerAriaLabel={m.nav_notifications()} richColors />
-      </ThemeProvider>
-      <TanStackRouterDevtools position="bottom-left" />
-      <ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />
-      <Scripts />
-    </body>
-  </html>
-);
+const RootDocument = () => {
+  const locale = getLocale();
+  const labels = useMemo(() => uiLabels(), [locale]);
+
+  return (
+    <html lang={locale} suppressHydrationWarning>
+      <head>
+        <HeadContent />
+      </head>
+      <body>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          disableTransitionOnChange
+          enableSystem
+        >
+          <SizeProvider defaultSize="compact">
+            <UiLabelsProvider labels={labels}>
+              <Outlet />
+            </UiLabelsProvider>
+          </SizeProvider>
+          <Toaster containerAriaLabel={m.nav_notifications()} richColors />
+        </ThemeProvider>
+        <TanStackRouterDevtools position="bottom-left" />
+        <ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />
+        <Scripts />
+      </body>
+    </html>
+  );
+};
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   server: {
     middleware: [createMiddleware().server(evlogErrorHandler)],
   },
 
-  beforeLoad: async () => ({
-    instance: isServer ? await getInstanceSetup() : UNKNOWN_INSTANCE,
-    viewer: isServer ? await getViewer() : UNKNOWN_VIEWER,
-  }),
+  beforeLoad: async () => {
+    if (!isServer) {
+      return { instance: UNKNOWN_INSTANCE, viewer: UNKNOWN_VIEWER };
+    }
+
+    const [instance, viewer] = await Promise.all([
+      getInstanceSetup(),
+      getViewer(),
+    ]);
+
+    return { instance, viewer };
+  },
 
   head: () => {
     const serverUrlScript = publicServerUrlScript();
