@@ -97,7 +97,7 @@ For each remaining transaction, Freenary tries these steps and stops at the firs
 | 5 | `rules` | Keyword rules on the bank's transaction code, such as `loyer` for rent in France | 0.75 |
 | 6 | `model` or `cached-model` | The classifier, when one is configured | From the classifier |
 
-Steps 2 and 3 need a merchant key. Only the member's correction and the classifier can give `internal-transfer`: a dictionary entry, a merchant category code or a keyword rule that gives it counts as no match. A step never puts money coming in under a category meant for spending only: such a match counts as no match, and the next step runs. A dictionary entry or a merchant category code that gives `uncategorised` also counts as no match, so the transaction still reaches the classifier.
+Steps 2 and 3 need a merchant key. Only the member's correction and the classifier can give `internal-transfer`: a dictionary entry, a merchant category code or a keyword rule that gives it counts as no match. A step never puts money coming in under a category meant for spending only, nor money going out under a category meant for income only, such as `salary` for a salary the member pays: such a match counts as no match, and the next step runs. A dictionary entry or a merchant category code that gives `uncategorised` also counts as no match, so the transaction still reaches the classifier.
 
 When no step gives a category, the transaction stays uncategorised. With a `system-one` classifier, that only happens when the classifier fails or the transaction carries no merchant key, description or counterparty name.
 
