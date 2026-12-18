@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
 import type { SpendingCategory } from "../lib/taxonomy";
-import { deterministicCategory, readsAsRefund } from "./deterministic";
+import { deterministicCategory, wrongDirection } from "./deterministic";
 import type { CategoriseInput } from "./types";
 
 const input = (overrides: Partial<CategoriseInput>): CategoriseInput => ({
@@ -59,17 +59,22 @@ describe("deterministicCategory", () => {
   });
 
   it("still matches the inflected forms banks actually write", () => {
-    const cases: [string, SpendingCategory, string | null][] = [
+    const cases: [string, SpendingCategory, string | null, number?][] = [
       ["PRLV IMPOTS", "taxes", "FR"],
       ["VIREMENT LOYERS", "rent-mortgage", "FR"],
-      ["VIREMENT SALAIRES", "salary", "FR"],
+      ["VIREMENT SALAIRES", "salary", "FR", 250_000],
       ["SKATTEVERKET", "taxes", null],
     ];
 
-    for (const [bankTransactionCode, category, country] of cases) {
+    for (const [
+      bankTransactionCode,
+      category,
+      country,
+      amountMinor = -1000,
+    ] of cases) {
       expect(
         deterministicCategory(
-          input({ amountMinor: -1000, bankTransactionCode, country })
+          input({ amountMinor, bankTransactionCode, country })
         )?.category
       ).toBe(category);
     }
@@ -149,29 +154,44 @@ describe("deterministicCategory", () => {
 
     expect(assigned?.category).toBe("salary");
   });
+
+  it("rejects an income keyword on a debit, such as a salary the member pays", () => {
+    expect(
+      deterministicCategory(
+        input({
+          amountMinor: -180_000,
+          bankTransactionCode: "VIREMENT SALAIRE",
+          country: "FR",
+        })
+      )
+    ).toBeNull();
+  });
 });
 
-describe("readsAsRefund", () => {
+describe("wrongDirection", () => {
   const CREDIT_MINOR = 1500;
   const DEBIT_MINOR = -1500;
 
-  it("reads a credit on an outgoing-only category as a refund", () => {
-    expect(readsAsRefund("groceries", CREDIT_MINOR)).toBe(true);
-    expect(readsAsRefund("savings", CREDIT_MINOR)).toBe(true);
+  it("flags a credit on an outgoing-only category", () => {
+    expect(wrongDirection("groceries", CREDIT_MINOR)).toBe(true);
+    expect(wrongDirection("savings", CREDIT_MINOR)).toBe(true);
   });
 
-  it("leaves a both-direction category alone on a credit", () => {
-    expect(readsAsRefund("people", CREDIT_MINOR)).toBe(false);
-    expect(readsAsRefund("cash-withdrawal", CREDIT_MINOR)).toBe(false);
-    expect(readsAsRefund("uncategorised", CREDIT_MINOR)).toBe(false);
+  it("flags a debit on an incoming-only category", () => {
+    expect(wrongDirection("salary", DEBIT_MINOR)).toBe(true);
+    expect(wrongDirection("refunds", DEBIT_MINOR)).toBe(true);
   });
 
-  it("leaves an incoming category alone on a credit", () => {
-    expect(readsAsRefund("salary", CREDIT_MINOR)).toBe(false);
+  it("leaves a both-direction category alone either way", () => {
+    for (const amount of [CREDIT_MINOR, DEBIT_MINOR]) {
+      expect(wrongDirection("people", amount)).toBe(false);
+      expect(wrongDirection("cash-withdrawal", amount)).toBe(false);
+      expect(wrongDirection("uncategorised", amount)).toBe(false);
+    }
   });
 
-  it("never fires on a debit", () => {
-    expect(readsAsRefund("groceries", DEBIT_MINOR)).toBe(false);
-    expect(readsAsRefund("salary", DEBIT_MINOR)).toBe(false);
+  it("leaves a category alone in its own direction", () => {
+    expect(wrongDirection("salary", CREDIT_MINOR)).toBe(false);
+    expect(wrongDirection("groceries", DEBIT_MINOR)).toBe(false);
   });
 });

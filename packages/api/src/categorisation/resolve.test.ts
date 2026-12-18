@@ -187,6 +187,7 @@ describe("categoriseTransaction", () => {
             "carrefour market",
             { category: "groceries", name: "Carrefour Market" },
           ],
+          ["acme payroll", { category: "salary", name: "Acme Payroll" }],
         ])
       );
     });
@@ -211,6 +212,16 @@ describe("categoriseTransaction", () => {
         category: "groceries",
         stage: "dictionary",
       });
+    });
+
+    it("refuses an incoming-only dictionary hit on a debit", async () => {
+      const categorised = await categoriseTransaction({
+        ...baseInput,
+        merchantKey: "acme payroll",
+        normalisedDescriptor: "acme payroll",
+      });
+
+      expect(categorised.category).toBeNull();
     });
   });
 });
