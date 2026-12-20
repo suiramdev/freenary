@@ -7,6 +7,7 @@ import { startTestDatabase } from "@freenary/db/testing";
 import type { RouterClient } from "@orpc/server";
 import { createRouterClient } from "@orpc/server";
 import { Effect, Schedule } from "effect";
+import { Temporal } from "temporal-polyfill";
 
 import {
   releasePairedTransfers,
@@ -28,6 +29,17 @@ const BOOKED_ON = dateFromIsoString("2026-10-01T00:00:00.000Z");
 const LATER_ON = dateFromIsoString("2026-10-15T00:00:00.000Z");
 const RELEASED_SINCE = dateFromIsoString("2026-09-27T00:00:00.000Z");
 const SYNC_POLL_INTERVAL = "20 millis";
+
+const FIRST_WEEK = Temporal.Instant.from("2026-10-01T00:00:00Z");
+
+const PAIRED_TRANSFER = {
+  currency: "EUR",
+  description: "VIREMENT",
+  isInternalTransfer: true,
+  resolutionConfidence: 1,
+  resolutionStage: "internal-transfer",
+  resolvedCategory: "internal-transfer",
+} as const;
 
 const clientOf = (userId: string): Client =>
   createRouterClient(appRouter, { context: contextOf(userId) });
@@ -371,6 +383,76 @@ describe("bankConnection.deleteAccounts", () => {
     expect(await isTransfer(fromChecking)).toBe(true);
   });
 
+  it("keeps a year of weekly transfers between kept accounts paired when a third account goes", async () => {
+    const ownerId = await createUser("owner");
+    const connection = await createConnection(ownerId);
+    const checkingId = await createAccount(
+      connection.id,
+      "checking",
+      "CHECKING",
+      true
+    );
+
+    const savingsId = await createAccount(
+      connection.id,
+      "savings",
+      "SAVINGS",
+      true
+    );
+
+    const leavingId = await createAccount(
+      connection.id,
+      "leaving",
+      "CHECKING",
+      false
+    );
+
+    const weekly = Array.from({ length: 52 }, (_, week) => week).flatMap(
+      (week) => {
+        const madeOn = FIRST_WEEK.add({ hours: week * 7 * 24 });
+
+        return [
+          { accountId: checkingId, amount: -10_000, bookedAfter: 3 * 24 },
+          { accountId: savingsId, amount: 10_000, bookedAfter: 24 },
+        ].map(({ accountId, amount, bookedAfter }) => ({
+          ...PAIRED_TRANSFER,
+          accountId,
+          amount,
+          date: dateFromInstant(madeOn.add({ hours: bookedAfter })),
+          transactionDate: dateFromInstant(madeOn),
+        }));
+      }
+    );
+
+    await prisma.transaction.createMany({ data: weekly });
+
+    const fromLeaving = await createLeg(checkingId, 25_000, LATER_ON, true);
+
+    await createLeg(leavingId, -25_000, LATER_ON, true);
+
+    const released = await prisma.$transaction((db) =>
+      releasePairedTransfers(db, ownerId, { id: leavingId })
+    );
+
+    expect(released.legs.map(({ id }) => id)).toEqual([fromLeaving]);
+
+    await clientOf(ownerId).bankConnection.deleteAccounts({
+      accountIds: [leavingId],
+    });
+
+    await categorisationFinished(ownerId);
+
+    expect(
+      await prisma.transaction.count({
+        where: {
+          accountId: { in: [checkingId, savingsId] },
+          id: { not: fromLeaving },
+          isInternalTransfer: true,
+        },
+      })
+    ).toBe(weekly.length);
+  });
+
   it("refuses another user's account, and deletes nothing", async () => {
     const household: Household = await createHousehold();
     const before = await rowsOf(household.ownerId);
@@ -469,18 +551,12 @@ const deleteJointAccount = (household: Household) =>
   });
 
 describe("rematchReleasedTransfersWith", () => {
-  it("releases every kept pair around a deleted leg, from the tolerance before it", async () => {
+  it("releases only the kept legs that could have paired with a deleted leg, from the tolerance before it", async () => {
     const household = await createHousehold();
 
     const released = await deleteJointAccount(household);
 
-    expect(released.legs.map(({ id }) => id).toSorted()).toEqual(
-      [
-        household.toJointLeg,
-        household.toOtherBankLeg,
-        household.otherBankLeg,
-      ].toSorted()
-    );
+    expect(released.legs.map(({ id }) => id)).toEqual([household.toJointLeg]);
 
     expect(
       released.since && dateFromInstant(released.since).toISOString()

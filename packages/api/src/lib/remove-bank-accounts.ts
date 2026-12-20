@@ -9,7 +9,7 @@ import {
 } from "../categorisation/internal-transfer";
 import type { TransferStage } from "../categorisation/internal-transfer";
 import { startPendingCategorisation } from "../categorisation/run";
-import { dateFromInstant, instantFromDate } from "./temporal";
+import { instantFromDate } from "./temporal";
 
 const PAIRED_STAGE = "internal-transfer" satisfies TransferStage;
 
@@ -21,11 +21,16 @@ const RELEASED_TRANSFER = {
   resolvedCategory: null,
 } as const satisfies Prisma.TransactionUpdateManyMutationInput;
 
-const RELEASED_LEG_STATE = {
+const PAIRED_LEG = {
+  accountId: true,
+  amount: true,
+  currency: true,
+  date: true,
   exchangeFeeMinor: true,
   id: true,
   resolutionConfidence: true,
   resolvedCategory: true,
+  transactionDate: true,
 } as const satisfies Prisma.TransactionSelect;
 
 interface ReleasedLeg {
@@ -35,6 +40,14 @@ interface ReleasedLeg {
   readonly resolvedCategory: string | null;
 }
 
+interface PairedLeg extends ReleasedLeg {
+  readonly accountId: string;
+  readonly amount: number;
+  readonly currency: string;
+  readonly date: Date;
+  readonly transactionDate: Date | null;
+}
+
 export interface ReleasedTransfers {
   readonly legs: readonly ReleasedLeg[];
   readonly since: Temporal.Instant | null;
@@ -42,79 +55,46 @@ export interface ReleasedTransfers {
 
 const NOTHING_RELEASED: ReleasedTransfers = { legs: [], since: null };
 
-interface DateWindow {
-  from: Temporal.Instant;
-  to: Temporal.Instant;
-}
-
-const windowsAround = (dates: readonly Temporal.Instant[]): DateWindow[] => {
-  const windows: DateWindow[] = [];
-  const times = dates.toSorted(Temporal.Instant.compare);
-  const tolerance = { milliseconds: CONFIRMED_PAIR_DATE_TOLERANCE_MS };
-
-  for (const time of times) {
-    const from = time.subtract(tolerance);
-    const to = time.add(tolerance);
-    const last = windows.at(-1);
-
-    if (last && Temporal.Instant.compare(from, last.to) <= 0) {
-      last.to = to;
-    } else {
-      windows.push({ from, to });
-    }
-  }
-
-  return windows;
-};
-
-const within = (
-  windows: readonly DateWindow[]
-): Prisma.TransactionWhereInput[] =>
-  windows.flatMap(({ from, to }) => {
-    const range = { gte: dateFromInstant(from), lte: dateFromInstant(to) };
-
-    return [{ date: range }, { transactionDate: range }];
-  });
-
-const LEG_DATES = {
-  date: true,
-  transactionDate: true,
-} as const satisfies Prisma.TransactionSelect;
-
-type LegDates = Prisma.TransactionGetPayload<{ select: typeof LEG_DATES }>;
-
-type FoundLeg = ReleasedLeg & LegDates;
-
-const datesOf = (legs: readonly LegDates[]): Temporal.Instant[] =>
+const datesOf = (legs: readonly PairedLeg[]): Temporal.Instant[] =>
   legs.flatMap(({ date, transactionDate }) =>
     (transactionDate ? [date, transactionDate] : [date]).map(instantFromDate)
   );
 
-const keptPairedLegsAround = async (
-  db: TransactionClient,
-  userId: string,
-  removed: Prisma.BankAccountWhereInput,
-  removedDates: readonly Temporal.Instant[],
-  found: readonly FoundLeg[]
-): Promise<readonly FoundLeg[]> => {
-  const legs = await db.transaction.findMany({
-    select: { ...RELEASED_LEG_STATE, ...LEG_DATES },
-    where: {
-      OR: within(windowsAround([...removedDates, ...datesOf(found)])),
-      account: { NOT: removed, connection: { userId } },
-      categoryOverride: false,
-      id: { notIn: found.map(({ id }) => id) },
-      isInternalTransfer: true,
-      resolutionStage: PAIRED_STAGE,
-    },
-  });
+const madeOn = ({ date, transactionDate }: PairedLeg): number =>
+  instantFromDate(transactionDate ?? date).epochMilliseconds;
 
-  return legs.length === 0
-    ? found
-    : keptPairedLegsAround(db, userId, removed, removedDates, [
-        ...found,
-        ...legs,
-      ]);
+const dayGapOf = (a: PairedLeg, b: PairedLeg): number =>
+  Math.min(
+    Math.abs(
+      instantFromDate(a.date).epochMilliseconds -
+        instantFromDate(b.date).epochMilliseconds
+    ),
+    Math.abs(madeOn(a) - madeOn(b))
+  );
+
+const couldPair = (a: PairedLeg, b: PairedLeg): boolean =>
+  a.accountId !== b.accountId &&
+  a.amount < 0 !== b.amount < 0 &&
+  (a.currency !== b.currency || a.amount === -b.amount) &&
+  dayGapOf(a, b) <= CONFIRMED_PAIR_DATE_TOLERANCE_MS;
+
+const keptLegsThatCouldPairWith = (
+  removedLegs: readonly PairedLeg[],
+  keptLegs: readonly PairedLeg[]
+): PairedLeg[] => {
+  const reached = [...removedLegs];
+  let unreached = keptLegs;
+
+  for (const leg of reached) {
+    const partners = unreached.filter((kept) => couldPair(leg, kept));
+
+    if (partners.length > 0) {
+      unreached = unreached.filter((kept) => !partners.includes(kept));
+      reached.push(...partners);
+    }
+  }
+
+  return reached.slice(removedLegs.length);
 };
 
 export const releasePairedTransfers = async (
@@ -123,7 +103,7 @@ export const releasePairedTransfers = async (
   removed: Prisma.BankAccountWhereInput
 ): Promise<ReleasedTransfers> => {
   const removedLegs = await db.transaction.findMany({
-    select: LEG_DATES,
+    select: PAIRED_LEG,
     where: {
       account: { AND: [removed, { connection: { userId } }] },
       isInternalTransfer: true,
@@ -135,31 +115,44 @@ export const releasePairedTransfers = async (
     return NOTHING_RELEASED;
   }
 
-  const removedDates = datesOf(removedLegs);
-  const found = await keptPairedLegsAround(
-    db,
-    userId,
-    removed,
-    removedDates,
-    []
-  );
+  const keptLegs = await db.transaction.findMany({
+    select: PAIRED_LEG,
+    where: {
+      account: { NOT: removed, connection: { userId } },
+      categoryOverride: false,
+      isInternalTransfer: true,
+      resolutionStage: PAIRED_STAGE,
+    },
+  });
 
-  const legs = found.map(
-    ({ date: _date, transactionDate: _transactionDate, ...leg }) => leg
-  );
+  const found = keptLegsThatCouldPairWith(removedLegs, keptLegs);
 
-  if (legs.length === 0) {
+  if (found.length === 0) {
     return NOTHING_RELEASED;
   }
 
   await db.transaction.updateMany({
     data: RELEASED_TRANSFER,
-    where: { id: { in: legs.map(({ id }) => id) } },
+    where: { id: { in: found.map(({ id }) => id) } },
   });
 
-  const [earliest] = windowsAround([...removedDates, ...datesOf(found)]);
+  const [earliest] = datesOf([...removedLegs, ...found]).toSorted(
+    Temporal.Instant.compare
+  );
 
-  return { legs, since: earliest?.from ?? null };
+  return {
+    legs: found.map(
+      ({ exchangeFeeMinor, id, resolutionConfidence, resolvedCategory }) => ({
+        exchangeFeeMinor,
+        id,
+        resolutionConfidence,
+        resolvedCategory,
+      })
+    ),
+    since:
+      earliest?.subtract({ milliseconds: CONFIRMED_PAIR_DATE_TOLERANCE_MS }) ??
+      null,
+  };
 };
 
 const restoreReleasedTransfers = async (
