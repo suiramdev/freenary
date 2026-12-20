@@ -77,7 +77,7 @@ const PARENT_REFUSAL_ERRORS = {
 >;
 
 const lockOwnCategories = (tx: TransactionClient, userId: string) =>
-  tx.$queryRaw`SELECT "id" FROM "custom_category" WHERE "userId" = ${userId} FOR UPDATE`;
+  tx.$queryRaw`SELECT "id" FROM "user" WHERE "id" = ${userId} FOR NO KEY UPDATE`;
 
 const resolveParentOrRefuse = async (
   tx: TransactionClient,
@@ -87,8 +87,6 @@ const resolveParentOrRefuse = async (
     userId: string;
   }
 ): Promise<ResolvedCustomCategoryParent> => {
-  await lockOwnCategories(tx, input.userId);
-
   const owned = await tx.customCategory.findMany({
     select: { id: true, parentId: true, parentSlug: true },
     where: { userId: input.userId },
@@ -200,6 +198,8 @@ export const settingsRouter = {
       const userId = context.session.user.id;
 
       const created = await prisma.$transaction(async (tx) => {
+        await lockOwnCategories(tx, userId);
+
         const clash = await tx.customCategory.findFirst({
           select: { id: true },
           where: {
@@ -363,51 +363,54 @@ export const settingsRouter = {
     .handler(async ({ context, input }) => {
       const userId = context.session.user.id;
 
-      const current = await prisma.customCategory.findFirst({
-        select: {
-          id: true,
-          parentId: true,
-          parentSlug: true,
-          sortOrder: true,
-        },
-        where: { id: input.id, userId },
-      });
+      return await prisma.$transaction(async (tx) => {
+        await lockOwnCategories(tx, userId);
 
-      if (!current) {
-        throw new ORPCError("NOT_FOUND", { message: "Category not found" });
-      }
+        const current = await tx.customCategory.findFirst({
+          select: {
+            id: true,
+            parentId: true,
+            parentSlug: true,
+            sortOrder: true,
+          },
+          where: { id: input.id, userId },
+        });
 
-      const movingUp = input.direction === "up";
+        if (!current) {
+          throw new ORPCError("NOT_FOUND", { message: "Category not found" });
+        }
 
-      const neighbour = await prisma.customCategory.findFirst({
-        orderBy: { sortOrder: movingUp ? "desc" : "asc" },
-        select: { id: true, sortOrder: true },
-        where: {
-          parentId: current.parentId,
-          parentSlug: current.parentSlug,
-          sortOrder: movingUp
-            ? { lt: current.sortOrder }
-            : { gt: current.sortOrder },
-          userId,
-        },
-      });
+        const movingUp = input.direction === "up";
 
-      if (!neighbour) {
-        return { moved: false };
-      }
+        const neighbour = await tx.customCategory.findFirst({
+          orderBy: { sortOrder: movingUp ? "desc" : "asc" },
+          select: { id: true, sortOrder: true },
+          where: {
+            parentId: current.parentId,
+            parentSlug: current.parentSlug,
+            sortOrder: movingUp
+              ? { lt: current.sortOrder }
+              : { gt: current.sortOrder },
+            userId,
+          },
+        });
 
-      await prisma.$transaction([
-        prisma.customCategory.update({
+        if (!neighbour) {
+          return { moved: false };
+        }
+
+        await tx.customCategory.update({
           data: { sortOrder: neighbour.sortOrder },
           where: { id: current.id },
-        }),
-        prisma.customCategory.update({
+        });
+
+        await tx.customCategory.update({
           data: { sortOrder: current.sortOrder },
           where: { id: neighbour.id },
-        }),
-      ]);
+        });
 
-      return { moved: true };
+        return { moved: true };
+      });
     }),
 
   saveBudgetMonth: protectedProcedure
@@ -442,38 +445,40 @@ export const settingsRouter = {
     .handler(async ({ context, input }) => {
       const userId = context.session.user.id;
 
-      const owned = await prisma.customCategory.findMany({
-        select: { id: true },
-        where: { userId },
+      return await prisma.$transaction(async (tx) => {
+        await lockOwnCategories(tx, userId);
+
+        const owned = await tx.customCategory.findMany({
+          select: { id: true },
+          where: { userId },
+        });
+
+        const ownedIds = new Set(owned.map((category) => category.id));
+
+        const budgetLines = input.lines.map((line, index) => {
+          const parsed = parseCategoryKey(line.categoryKey);
+
+          if (!parsed || (parsed.customId && !ownedIds.has(parsed.customId))) {
+            throw new ORPCError("BAD_REQUEST", {
+              message: `Unknown category: ${line.categoryKey}`,
+            });
+          }
+
+          return {
+            amount: line.amount,
+            categoryId: parsed.customId,
+            categorySlug: parsed.slug,
+            label: line.label || null,
+            sortOrder: index,
+            userId,
+          };
+        });
+
+        await tx.budgetLine.deleteMany({ where: { userId } });
+        await tx.budgetLine.createMany({ data: budgetLines });
+
+        return { lineCount: budgetLines.length };
       });
-
-      const ownedIds = new Set(owned.map((category) => category.id));
-
-      const budgetLines = input.lines.map((line, index) => {
-        const parsed = parseCategoryKey(line.categoryKey);
-
-        if (!parsed || (parsed.customId && !ownedIds.has(parsed.customId))) {
-          throw new ORPCError("BAD_REQUEST", {
-            message: `Unknown category: ${line.categoryKey}`,
-          });
-        }
-
-        return {
-          amount: line.amount,
-          categoryId: parsed.customId,
-          categorySlug: parsed.slug,
-          label: line.label || null,
-          sortOrder: index,
-          userId,
-        };
-      });
-
-      await prisma.$transaction([
-        prisma.budgetLine.deleteMany({ where: { userId } }),
-        prisma.budgetLine.createMany({ data: budgetLines }),
-      ]);
-
-      return { lineCount: budgetLines.length };
     }),
 
   saveReportingCurrency: protectedProcedure
@@ -518,6 +523,8 @@ export const settingsRouter = {
       const userId = context.session.user.id;
 
       await prisma.$transaction(async (tx) => {
+        await lockOwnCategories(tx, userId);
+
         const category = await tx.customCategory.findFirst({
           select: {
             parentId: true,
