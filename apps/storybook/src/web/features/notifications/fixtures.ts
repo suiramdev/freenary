@@ -11,6 +11,7 @@ export const toCheck: NotificationEntry = {
   id: "to-check",
   income: null,
   isRead: false,
+  payment: null,
   type: "transactions_to_check",
 };
 
@@ -26,6 +27,7 @@ export const salary: NotificationEntry = {
     transactionId: "salary-transaction",
   },
   isRead: false,
+  payment: null,
   type: "income_received",
 };
 
@@ -41,6 +43,7 @@ export const refund: NotificationEntry = {
     transactionId: "refund-transaction",
   },
   isRead: true,
+  payment: null,
   type: "income_received",
 };
 
@@ -57,4 +60,63 @@ export const olderIncome: NotificationEntry = {
   },
 };
 
-export const notifications = [toCheck, salary, refund, olderIncome];
+export const groceries: NotificationEntry = {
+  count: 1,
+  createdAt: minutesAgo(3),
+  id: "groceries",
+  income: null,
+  isRead: false,
+  payment: {
+    amount: 4250,
+    budgets: [{ category: "groceries", currency: "EUR", leftMinor: 15_750 }],
+    currency: "EUR",
+    merchant: "Carrefour",
+    transactionId: "groceries-transaction",
+  },
+  type: "payment_made",
+};
+
+export const overBudget: NotificationEntry = {
+  ...groceries,
+  id: "over-budget",
+  payment: {
+    amount: 6400,
+    budgets: [{ category: null, currency: "EUR", leftMinor: -1200 }],
+    currency: "EUR",
+    merchant: "SNCF",
+    transactionId: "sncf-transaction",
+  },
+};
+
+export const severalPayments: NotificationEntry = {
+  count: 3,
+  createdAt: minutesAgo(20),
+  id: "several-payments",
+  income: null,
+  isRead: false,
+  payment: {
+    amount: 8740,
+    budgets: [
+      { category: "groceries", currency: "EUR", leftMinor: 11_260 },
+      { category: "restaurants", currency: "EUR", leftMinor: -1200 },
+    ],
+    currency: "EUR",
+    merchant: null,
+    transactionId: null,
+  },
+  type: "payment_made",
+};
+
+export const paymentWithoutBudget: NotificationEntry = {
+  ...groceries,
+  id: "payment-without-budget",
+  payment: {
+    amount: 4250,
+    budgets: [],
+    currency: "EUR",
+    merchant: "Carrefour",
+    transactionId: "groceries-transaction",
+  },
+};
+
+export const notifications = [groceries, toCheck, salary, refund, olderIncome];

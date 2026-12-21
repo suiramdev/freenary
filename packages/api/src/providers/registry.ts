@@ -26,5 +26,7 @@ export const getProvider = (id: string): BankingProvider => {
   return provider;
 };
 
+export const listProviders = (): BankingProvider[] => Object.values(providers);
+
 export const getDefaultProvider = (): BankingProvider =>
   getProvider(settings.BANKING_PROVIDER);

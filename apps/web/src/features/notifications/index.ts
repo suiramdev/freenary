@@ -16,4 +16,5 @@ export {
   BrowserNotificationsBlocked,
   BrowserNotificationSwitch,
   IncomeNotificationSwitch,
+  PaymentNotificationSwitch,
 } from "./ui/notification-settings";

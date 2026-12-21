@@ -5,6 +5,7 @@ import {
   BrowserNotificationsBlockedNote,
   BrowserNotificationToggle,
   IncomeNotificationToggle,
+  PaymentNotificationToggle,
 } from "@/features/notifications/ui/notification-settings-view";
 
 const meta = preview.meta({
@@ -19,6 +20,22 @@ export const IncomeOff = meta.story({ args: { checked: false } });
 
 export const IncomeLoading = meta.story({
   args: { checked: false, disabled: true },
+});
+
+export const PaymentOn = meta.story({
+  render: () => (
+    <PaymentNotificationToggle checked disabled={false} onToggle={fn()} />
+  ),
+});
+
+export const PaymentOff = meta.story({
+  render: () => (
+    <PaymentNotificationToggle
+      checked={false}
+      disabled={false}
+      onToggle={fn()}
+    />
+  ),
 });
 
 export const BrowserAllowed = meta.story({

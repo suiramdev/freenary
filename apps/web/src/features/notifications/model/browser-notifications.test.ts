@@ -9,6 +9,7 @@ const entry = (id: string, isRead = false): NotificationEntry => ({
   id,
   income: null,
   isRead,
+  payment: null,
   type: "transactions_to_check",
 });
 

@@ -43,7 +43,7 @@ const NotificationDestinations = ({
 }) => {
   const navigate = useNavigate();
   const [isReviewOpen, setIsReviewOpen] = useState(false);
-  const [income, setIncome] = useState<Transaction | null>(null);
+  const [transaction, setTransaction] = useState<Transaction | null>(null);
 
   const handleOpen = useCallback(
     async (notification: NotificationEntry) => {
@@ -53,7 +53,9 @@ const NotificationDestinations = ({
         return;
       }
 
-      const transactionId = notification.income?.transactionId;
+      const transactionId =
+        notification.income?.transactionId ??
+        notification.payment?.transactionId;
 
       if (transactionId === null || transactionId === undefined) {
         void navigate({ to: "/budget/transactions" });
@@ -67,7 +69,7 @@ const NotificationDestinations = ({
         transactionId,
       });
 
-      setIncome(page.transactions[0] ?? null);
+      setTransaction(page.transactions[0] ?? null);
     },
     [navigate]
   );
@@ -85,11 +87,11 @@ const NotificationDestinations = ({
       <TransactionDetailDrawer
         onOpenChange={(open) => {
           if (!open) {
-            setIncome(null);
+            setTransaction(null);
           }
         }}
-        open={income !== null}
-        transaction={income}
+        open={transaction !== null}
+        transaction={transaction}
       />
     </>
   );

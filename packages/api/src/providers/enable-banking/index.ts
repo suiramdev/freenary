@@ -1,3 +1,4 @@
+import { settings } from "@freenary/instance-config";
 import { Data, Effect, Option, Schema } from "effect";
 import { Temporal } from "temporal-polyfill";
 
@@ -180,6 +181,7 @@ const startConnection = Effect.fn("enableBanking.startConnection")(
 );
 
 export const enableBankingProvider: BankingProvider = {
+  backgroundSyncMinutes: () => settings.ENABLE_BANKING_BACKGROUND_SYNC_MINUTES,
   callbackPath: "/callback/enable-banking",
   closeConnection: (request) => Effect.runPromise(closeConnection(request)),
   completeConnection: (request) =>

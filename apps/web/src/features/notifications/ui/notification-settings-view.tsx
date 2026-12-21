@@ -29,6 +29,24 @@ export const IncomeNotificationToggle = ({
   />
 );
 
+export const PaymentNotificationToggle = ({
+  checked,
+  disabled,
+  onToggle,
+}: {
+  checked: boolean;
+  disabled: boolean;
+  onToggle: () => void;
+}) => (
+  <Switch
+    checked={checked}
+    className="p-0 [&>span:last-child]:sr-only"
+    disabled={disabled}
+    label={m.settings_notifications_payment_label()}
+    onToggle={onToggle}
+  />
+);
+
 export const BrowserNotificationToggle = ({
   isOn,
   onToggle,

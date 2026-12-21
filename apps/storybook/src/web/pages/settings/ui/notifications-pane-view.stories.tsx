@@ -5,6 +5,7 @@ import {
   BrowserNotificationsBlockedNote,
   BrowserNotificationToggle,
   IncomeNotificationToggle,
+  PaymentNotificationToggle,
 } from "@/features/notifications/ui/notification-settings-view";
 import { NotificationsPaneView } from "@/pages/settings/ui/notifications-pane-view";
 
@@ -16,6 +17,9 @@ const meta = preview.meta({
     ),
     incomeSwitch: (
       <IncomeNotificationToggle checked disabled={false} onToggle={fn()} />
+    ),
+    paymentSwitch: (
+      <PaymentNotificationToggle checked disabled={false} onToggle={fn()} />
     ),
   },
   component: NotificationsPaneView,

@@ -161,6 +161,7 @@ export interface BankingProvider {
   fetchAccounts?: (request: ConnectionRequest) => Promise<ProviderAccount[]>;
   fetchHoldings?: (request: FetchHoldingsRequest) => Promise<ProviderHolding[]>;
   catalogue?: InstitutionCatalogue;
+  backgroundSyncMinutes?: () => number;
 }
 
 export const PROVIDER_ACCOUNT_TYPES = [

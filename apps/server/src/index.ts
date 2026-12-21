@@ -5,6 +5,7 @@ import { exchangeRateRefresh } from "@freenary/api/fx/rates";
 import { updateCheck } from "@freenary/api/instance/update-check";
 import { refusedApiKeyResponse } from "@freenary/api/lib/api-key-refusal";
 import { background } from "@freenary/api/lib/background";
+import { backgroundSync } from "@freenary/api/lib/background-sync";
 import { sealLegacyProviderTokens } from "@freenary/api/lib/bank-provider-user";
 import { isJsonRequest } from "@freenary/api/lib/json-request";
 import { readinessResponse } from "@freenary/api/lib/readiness";
@@ -272,6 +273,8 @@ exchangeRateRefresh.start();
 createDictionaryUpdates(env.DICTIONARY_UPDATES).start();
 
 expiredAuthRowsPrune.start();
+
+backgroundSync.start();
 
 if (
   process.env.NODE_ENV === "production" &&

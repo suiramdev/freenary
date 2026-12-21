@@ -87,6 +87,28 @@ export const Port = meta.story({
   },
 });
 
+export const Minutes = meta.story({
+  args: {
+    descriptor: field({
+      key: "POWENS_BACKGROUND_SYNC_MINUTES",
+      kind: "minutes",
+      required: false,
+    }),
+  },
+});
+
+export const MinutesOutOfRange = meta.story({
+  args: {
+    descriptor: field({
+      key: "ENABLE_BANKING_BACKGROUND_SYNC_MINUTES",
+      kind: "minutes",
+      required: false,
+      value: "60",
+    }),
+    error: "Enter 0, or a whole number of minutes from 360 to 10080.",
+  },
+});
+
 export const Toggle = meta.story({
   args: {
     descriptor: field({

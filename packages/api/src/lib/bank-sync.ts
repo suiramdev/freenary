@@ -18,6 +18,10 @@ import {
 } from "../categorisation/run";
 import { refreshExchangeRatesNow } from "../fx/rates";
 import { raiseIncomeReceived } from "../notifications/income-received";
+import {
+  notifiedPendingPayments,
+  raisePaymentMade,
+} from "../notifications/payment-made";
 import { getProvider } from "../providers/registry";
 import type {
   BankingProvider,
@@ -958,6 +962,11 @@ const runSyncAccounts = Effect.fnUntraced(function* runSyncAccounts(
       oldestPendingDate(connections.map((connection) => connection.id)),
   });
 
+  const notifiedPending = yield* Effect.tryPromise({
+    catch: syncRunFailure,
+    try: () => notifiedPendingPayments(userId),
+  });
+
   const connectionFailures = yield* syncEveryConnection(
     connections,
     userId,
@@ -988,6 +997,13 @@ const runSyncAccounts = Effect.fnUntraced(function* runSyncAccounts(
   );
 
   yield* raiseIncomeReceived(userId, startedAt);
+  yield* raisePaymentMade(userId, {
+    firstSyncConnectionIds: connections.flatMap((connection) =>
+      connection.lastSyncedAt === null ? [connection.id] : []
+    ),
+    importedSince: startedAt,
+    notifiedPending,
+  });
 
   return {
     categorised,

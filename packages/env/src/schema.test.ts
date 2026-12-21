@@ -29,6 +29,44 @@ describe("TRANSACTION_CLASSIFIER_TIMEOUT_MS", () => {
   });
 });
 
+describe("background sync minutes", () => {
+  const powens = serverEnvSchema.POWENS_BACKGROUND_SYNC_MINUTES;
+  const enableBanking = serverEnvSchema.ENABLE_BANKING_BACKGROUND_SYNC_MINUTES;
+
+  it("syncs Powens every hour and Enable Banking every 8 hours when unset", () => {
+    expect(
+      z
+        .object({
+          ENABLE_BANKING_BACKGROUND_SYNC_MINUTES: enableBanking,
+          POWENS_BACKGROUND_SYNC_MINUTES: powens,
+        })
+        .parse({})
+    ).toEqual({
+      ENABLE_BANKING_BACKGROUND_SYNC_MINUTES: 480,
+      POWENS_BACKGROUND_SYNC_MINUTES: 60,
+    });
+  });
+
+  it("accepts 0, which turns the background sync off", () => {
+    expect(powens.parse("0")).toBe(0);
+    expect(enableBanking.parse("0")).toBe(0);
+  });
+
+  it("accepts the bounds of each provider's range", () => {
+    expect(powens.parse("15")).toBe(15);
+    expect(enableBanking.parse("360")).toBe(360);
+    expect(enableBanking.parse("10080")).toBe(10_080);
+  });
+
+  it("refuses an interval that would exceed the provider's limits, or not a whole number", () => {
+    for (const refused of ["14", "-5", "10081", "30.5", "hourly"]) {
+      expect(powens.safeParse(refused).success).toBe(false);
+    }
+
+    expect(enableBanking.safeParse("359").success).toBe(false);
+  });
+});
+
 describe("POWENS_DOMAIN", () => {
   const domain = serverEnvSchema.POWENS_DOMAIN;
 
