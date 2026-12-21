@@ -19,7 +19,7 @@ import type {
   ClassificationPrediction,
   TransactionClassifier,
 } from "./classifier/types";
-import { deterministicCategory, readsAsRefund } from "./deterministic";
+import { deterministicCategory, wrongDirection } from "./deterministic";
 import { loadDictionary, lookupDictionary } from "./dictionary";
 import { keywordsFor } from "./keywords";
 import type { TransactionChannel } from "./normalise/types";
@@ -250,7 +250,7 @@ const inDirection = (
   resolution: ResolutionResult | null,
   amountMinor: CategoriseInput["amountMinor"]
 ): ResolutionResult | null =>
-  resolution?.category && readsAsRefund(resolution.category, amountMinor)
+  resolution?.category && wrongDirection(resolution.category, amountMinor)
     ? null
     : resolution;
 

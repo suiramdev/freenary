@@ -18,10 +18,17 @@ export interface DeterministicResult {
 const MCC_CONFIDENCE = 0.8;
 const RULE_CONFIDENCE = 0.75;
 
-export const readsAsRefund = (
+export const wrongDirection = (
   category: SpendingCategory,
   amountMinor: OutgoingNegativeMinorUnits
-): boolean => amountMinor > 0 && categoryDirection(category) === "out";
+): boolean => {
+  const allowed = categoryDirection(category);
+
+  return (
+    (amountMinor > 0 && allowed === "out") ||
+    (amountMinor < 0 && allowed === "in")
+  );
+};
 
 const accepted = (
   category: SpendingCategory | null,
@@ -29,7 +36,7 @@ const accepted = (
   confidence: number,
   stage: ResolutionStage
 ): DeterministicResult | null => {
-  if (!category || readsAsRefund(category, amountMinor)) {
+  if (!category || wrongDirection(category, amountMinor)) {
     return null;
   }
 
