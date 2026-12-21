@@ -24,6 +24,9 @@ model BankConnection {
   status            BankConnectionStatus @default(ACTIVE)
   /// Last time transactions were successfully synchronized.
   lastSyncedAt      DateTime?
+  /// Last time the background sync started a sync of this connection, kept so a
+  /// failing connection is not tried again before its provider's interval.
+  backgroundSyncedAt DateTime?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
   accounts          BankAccount[]

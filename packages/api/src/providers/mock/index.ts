@@ -149,6 +149,7 @@ const catalogue: InstitutionCatalogue = {
 };
 
 export const mockProvider: BankingProvider = {
+  backgroundSyncMinutes: 15,
   callbackPath: MOCK_CALLBACK_PATH,
   catalogue,
   closeConnection: () => Promise.resolve(),

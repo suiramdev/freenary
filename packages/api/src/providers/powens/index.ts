@@ -311,6 +311,7 @@ const startConnection = Effect.fn("powens.startConnection")(
 );
 
 export const powensProvider: BankingProvider = {
+  backgroundSyncMinutes: 60,
   callbackPath: "/callback/powens",
   catalogue: powensCatalogue,
   closeConnection: (request) => Effect.runPromise(closeConnection(request)),

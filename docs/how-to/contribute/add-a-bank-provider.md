@@ -26,7 +26,7 @@ In the steps, `<id>` is the provider id, such as `powens` or `enable-banking`. T
    - `fetchTransactions(request)`: returns `{ transactions, deletedTransactionIds }`. The sync saves `transactions` and deletes the stored transactions whose `providerTransactionId` is in `deletedTransactionIds`. Return an empty `deletedTransactionIds` if the provider does not report deletions.
    - `needsReconnect(cause)`: `true` when an error thrown by `fetchAccounts` or `fetchTransactions` says that only the user can repair the connection, such as an expired consent. The connection then becomes `EXPIRED` and syncs skip it. Return `false` for a temporary failure.
 
-   Optional members: `createUser` and `deleteUser` for a provider that scopes data per user (Powens does; the identity is stored in the `BankProviderUser` table), `fetchAccounts` for balances and `fetchHoldings` for investment positions. Amounts are in minor units (`amountMinor`, `balanceMinor`).
+   Optional members: `createUser` and `deleteUser` for a provider that scopes data per user (Powens does; the identity is stored in the `BankProviderUser` table), `fetchAccounts` for balances, `fetchHoldings` for investment positions, and `backgroundSyncMinutes`, the interval at which the server syncs each connection on its own ([Background sync](../../explanation/architecture.md#background-sync)); leave it out and connections of this provider only sync when the member asks. Amounts are in minor units (`amountMinor`, `balanceMinor`).
 
 2. Register the provider in `packages/api/src/providers/registry.ts`:
 

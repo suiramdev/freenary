@@ -55,9 +55,24 @@ The API server ([`apps/server/src/index.ts`](https://github.com/suiramdev/freena
 
 At startup it checks its environment against the schema in `packages/env/src/schema.ts` and stops if a value is wrong, then reads settings saved from the app (see [Where settings come from](settings-sources.md)). It encrypts any bank provider token still stored in plain text, and only then accepts requests. It also checks for a newer release, as described in [Update notice](#update-notice).
 
+### Background sync
+
+Besides the syncs a member starts, with **Sync transactions**, by connecting a bank or through the `sync_accounts` MCP tool, the server syncs each active bank connection on its own. Every 5 minutes it looks for the connections whose provider's interval has passed both since their last successful sync and since the last background sync it started for them, and starts a sync for at most 20 of them, oldest first. The interval is set per provider by `backgroundSyncMinutes` in `packages/api/src/providers/`:
+
+| Provider | Interval | Why |
+| --- | --- | --- |
+| Powens | 60 minutes | Freenary reads the data Powens already holds, so a sync sends no request to the bank. Powens refreshes each connection with the bank on its own schedule. |
+| Enable Banking | 8 hours | Every request goes to the bank, without the member present. PSD2 lets a bank cap such requests at 4 a day per account; three background syncs a day leave room for one the member starts. |
+| Mock | 15 minutes | Development only. |
+| Manual accounts | none | Nothing to fetch. |
+
+A background sync is the same run as the one **Sync transactions** starts for that connection: it imports, categorises, then raises the notifications. It starts only when the member has no sync or categorisation run in progress, and a sync the member starts resets the interval. A connection whose sync fails is tried again after a full interval, and an `EXPIRED` connection is skipped until the member reconnects it. Freenary uses no webhook from either provider, so the server needs no public address for it.
+
+> **TODO (unverified):** how often Powens refreshes a connection with the bank by default, and the delay between a card payment and its appearance at Powens and at Enable Banking.
+
 ### Shutdown
 
-On `SIGTERM`, which `docker compose stop` sends, or `SIGINT`, the server stops accepting requests and stops its scheduled checks. From then on it starts no new bank sync or categorisation run, including the categorisation that normally follows a sync. It waits up to 8 seconds for the requests, bank syncs and categorisation runs in progress. A sync or a run that takes longer is interrupted and recorded as failed, so the next one can start right away. The server then closes its database connections and exits. Compose kills a container that is still running 10 seconds after `SIGTERM`.
+On `SIGTERM`, which `docker compose stop` sends, or `SIGINT`, the server stops accepting requests and stops its scheduled checks, including the background sync. From then on it starts no new bank sync or categorisation run, including the categorisation that normally follows a sync. It waits up to 8 seconds for the requests, bank syncs and categorisation runs in progress. A sync or a run that takes longer is interrupted and recorded as failed, so the next one can start right away. The server then closes its database connections and exits. Compose kills a container that is still running 10 seconds after `SIGTERM`.
 
 ### Update notice
 

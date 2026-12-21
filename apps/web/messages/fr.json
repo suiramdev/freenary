@@ -1304,6 +1304,38 @@
   "notifications_income_many_title": "Paiements reçus : {count}",
   "notifications_income_title": "{payer} vous a versé {amount}",
   "notifications_loading": "Chargement des notifications",
+  "notifications_payment_bundle": "Autres paiements effectués : {count}",
+  "notifications_payment_line_left": "Il reste {amount} en {line} ce mois-ci",
+  "notifications_payment_line_over": "{amount} de dépassement en {line} ce mois-ci",
+  "notifications_payment_many_title": [
+    {
+      "declarations": [
+        "input count",
+        "input amount",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} paiement, {amount}",
+        "countPlural=other": "{count} paiements, {amount}"
+      }
+    }
+  ],
+  "notifications_payment_many_title_currencies": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} paiement effectué",
+        "countPlural=other": "{count} paiements effectués"
+      }
+    }
+  ],
+  "notifications_payment_month_left": "Il reste {amount} sur votre budget du mois",
+  "notifications_payment_month_over": "{amount} de dépassement sur votre budget du mois",
+  "notifications_payment_more_lines": "{lines} · et {count} de plus",
+  "notifications_payment_no_budget": "Aucun budget mensuel prévu pour l’instant",
+  "notifications_payment_title": "Vous avez dépensé {amount} chez {merchant}",
   "notifications_retry": "Réessayer",
   "notifications_title": "Notifications",
   "notifications_to_check_body": "Freenary n’est pas sûr de leur catégorie.",
@@ -1723,6 +1755,9 @@
   "settings_notifications_income_description": "Me prévenir quand une synchronisation importe de l’argent versé sur un compte courant. Les virements entre mes comptes et les transactions exclues ne comptent jamais.",
   "settings_notifications_income_label": "Me prévenir des revenus reçus",
   "settings_notifications_income_title": "Revenus reçus",
+  "settings_notifications_payment_description": "Après chaque paiement depuis un compte courant, le montant et ce qu’il reste sur sa ligne de budget, ou sur votre budget du mois. Freenary synchronise vos banques en arrière-plan, sans que vous lanciez de synchronisation. Les virements entre vos comptes et les transactions exclues ne comptent jamais.",
+  "settings_notifications_payment_label": "Me prévenir des paiements effectués",
+  "settings_notifications_payment_title": "Paiements effectués",
   "settings_operator_assistant_description": "Un modèle que ce serveur propose à chaque membre, en plus de ses propres abonnements.",
   "settings_operator_assistant_title": "Modèle du serveur",
   "settings_operator_banking_description": "Le service qui connecte les banques de tout le monde sur ce serveur.",

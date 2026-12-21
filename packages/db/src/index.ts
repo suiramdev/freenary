@@ -50,6 +50,9 @@ const createPrismaClient = () => {
         unrealisedGainMinor: asOptionalNumber("unrealisedGainMinor"),
         valuationMinor: asNumber("valuationMinor"),
       },
+      notificationTransaction: {
+        budgetLeftMinor: asOptionalNumber("budgetLeftMinor"),
+      },
       savingsGoal: { targetMinor: asNumber("targetMinor") },
       transaction: {
         amount: asNumber("amount"),

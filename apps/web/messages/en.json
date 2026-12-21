@@ -1295,6 +1295,38 @@
   "notifications_income_many_title": "Payments received: {count}",
   "notifications_income_title": "{payer} paid you {amount}",
   "notifications_loading": "Loading notifications",
+  "notifications_payment_bundle": "More payments made: {count}",
+  "notifications_payment_line_left": "{amount} left in {line} this month",
+  "notifications_payment_line_over": "{amount} over in {line} this month",
+  "notifications_payment_many_title": [
+    {
+      "declarations": [
+        "input count",
+        "input amount",
+        "local countPlural = count: plural"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} payment, {amount}",
+        "countPlural=other": "{count} payments, {amount}"
+      }
+    }
+  ],
+  "notifications_payment_many_title_currencies": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} payment made",
+        "countPlural=other": "{count} payments made"
+      }
+    }
+  ],
+  "notifications_payment_month_left": "{amount} left on your monthly budget",
+  "notifications_payment_month_over": "{amount} over your monthly budget",
+  "notifications_payment_more_lines": "{lines} · and {count} more",
+  "notifications_payment_no_budget": "No monthly budget planned yet",
+  "notifications_payment_title": "You spent {amount} at {merchant}",
   "notifications_retry": "Retry",
   "notifications_title": "Notifications",
   "notifications_to_check_body": "Freenary isn’t sure how to categorise them.",
@@ -1714,6 +1746,9 @@
   "settings_notifications_income_description": "When a sync imports money paid into a current account. Transfers between your own accounts and excluded transactions never count.",
   "settings_notifications_income_label": "Notify me of income received",
   "settings_notifications_income_title": "Income received",
+  "settings_notifications_payment_description": "After each payment from a current account, the amount and what is left on its budget line, or on your monthly budget. Freenary syncs your banks in the background, so it can tell you without you starting a sync. Transfers between your own accounts and excluded transactions never count.",
+  "settings_notifications_payment_label": "Notify me of payments made",
+  "settings_notifications_payment_title": "Payments made",
   "settings_operator_assistant_description": "A model this server offers to every member, on top of their own subscriptions.",
   "settings_operator_assistant_title": "Server model",
   "settings_operator_banking_description": "The service that connects banks for everyone on this server.",

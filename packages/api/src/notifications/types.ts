@@ -1,5 +1,6 @@
 export const NOTIFICATION_TYPES = {
   incomeReceived: "income_received",
+  paymentMade: "payment_made",
   transactionsToCheck: "transactions_to_check",
 } as const;
 
@@ -11,6 +12,7 @@ export const isNotificationType = (value: string): value is NotificationType =>
 
 export const OPT_IN_NOTIFICATION_TYPES = [
   NOTIFICATION_TYPES.incomeReceived,
+  NOTIFICATION_TYPES.paymentMade,
 ] as const;
 
 export type OptInNotificationType = (typeof OPT_IN_NOTIFICATION_TYPES)[number];

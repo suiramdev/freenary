@@ -180,6 +180,7 @@ const startConnection = Effect.fn("enableBanking.startConnection")(
 );
 
 export const enableBankingProvider: BankingProvider = {
+  backgroundSyncMinutes: 480,
   callbackPath: "/callback/enable-banking",
   closeConnection: (request) => Effect.runPromise(closeConnection(request)),
   completeConnection: (request) =>

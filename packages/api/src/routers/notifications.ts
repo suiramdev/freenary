@@ -4,6 +4,8 @@ import { Temporal } from "temporal-polyfill";
 import { z } from "zod";
 
 import { protectedProcedure } from "../index";
+import { isSpendingCategory } from "../lib/taxonomy";
+import type { SpendingCategory } from "../lib/taxonomy";
 import { dateFromInstant } from "../lib/temporal";
 import {
   effectiveCategory,
@@ -130,6 +132,126 @@ const incomeSummaries = async (
   );
 };
 
+export interface BudgetLeftSummary {
+  category: SpendingCategory | null;
+  currency: string;
+  leftMinor: number;
+}
+
+export interface PaymentSummary {
+  amount: number | null;
+  budgets: BudgetLeftSummary[];
+  currency: string | null;
+  merchant: string | null;
+  transactionId: string | null;
+}
+
+interface PaymentLink {
+  budgetCategory: string | null;
+  budgetCurrency: string | null;
+  budgetLeftMinor: number | null;
+  transaction: {
+    amount: number;
+    counterpartyName: string | null;
+    currency: string;
+    description: string;
+    id: string;
+  };
+}
+
+const budgetsOf = (links: readonly PaymentLink[]): BudgetLeftSummary[] => {
+  const byLine = new Map<string, BudgetLeftSummary>();
+
+  for (const link of links) {
+    const { budgetCategory, budgetCurrency, budgetLeftMinor } = link;
+
+    if (budgetCurrency === null || budgetLeftMinor === null) {
+      continue;
+    }
+
+    const category =
+      budgetCategory !== null && isSpendingCategory(budgetCategory)
+        ? budgetCategory
+        : null;
+
+    byLine.set(category ?? "", {
+      category,
+      currency: budgetCurrency,
+      leftMinor: budgetLeftMinor,
+    });
+  }
+
+  return [...byLine.values()];
+};
+
+export const paymentSummaryOf = (
+  links: readonly PaymentLink[]
+): PaymentSummary => {
+  const [first] = links;
+  const currencies = new Set(links.map((link) => link.transaction.currency));
+  const sameCurrency = first !== undefined && currencies.size === 1;
+  const spent = links.reduce(
+    (sum, link) => sum + Math.abs(link.transaction.amount),
+    0
+  );
+
+  const single = links.length === 1 ? first : undefined;
+
+  return {
+    amount: sameCurrency ? spent : null,
+    budgets: budgetsOf(links),
+    currency: sameCurrency ? (first?.transaction.currency ?? null) : null,
+    merchant:
+      single === undefined
+        ? null
+        : (single.transaction.counterpartyName ??
+          single.transaction.description),
+    transactionId: single?.transaction.id ?? null,
+  };
+};
+
+const paymentSummaries = async (
+  notificationIds: readonly string[]
+): Promise<Map<string, { count: number; payment: PaymentSummary }>> => {
+  if (notificationIds.length === 0) {
+    return new Map();
+  }
+
+  const links = await prisma.notificationTransaction.findMany({
+    orderBy: { transaction: { date: "asc" } },
+    select: {
+      budgetCategory: true,
+      budgetCurrency: true,
+      budgetLeftMinor: true,
+      notificationId: true,
+      transaction: {
+        select: {
+          amount: true,
+          counterpartyName: true,
+          currency: true,
+          description: true,
+          id: true,
+        },
+      },
+    },
+    where: { notificationId: { in: [...notificationIds] } },
+  });
+
+  return new Map(
+    notificationIds.map((id) => {
+      const ofNotification = links.filter((link) => link.notificationId === id);
+
+      return [
+        id,
+        {
+          count: ofNotification.length,
+          payment: paymentSummaryOf(ofNotification),
+        },
+      ];
+    })
+  );
+};
+
 const toCheckNotifications = (userId: string) => ({
   dismissedAt: null,
   type: NOTIFICATION_TYPES.transactionsToCheck,
@@ -186,9 +308,16 @@ const listed = async (userId: string) => {
     where: { dismissedAt: null, userId },
   });
 
+  const payments = await paymentSummaries(
+    rows.flatMap((row) =>
+      row.type === NOTIFICATION_TYPES.paymentMade ? [row.id] : []
+    )
+  );
+
   const settled = rows.flatMap((row) =>
-    row.type === NOTIFICATION_TYPES.transactionsToCheck &&
-    row._count.transactions === 0
+    (row.type === NOTIFICATION_TYPES.transactionsToCheck &&
+      row._count.transactions === 0) ||
+    payments.get(row.id)?.count === 0
       ? [row.id]
       : []
   );
@@ -211,14 +340,16 @@ const listed = async (userId: string) => {
     }
 
     const income = incomes.get(row.id);
+    const payment = payments.get(row.id);
 
     return [
       {
-        count: income?.count ?? row._count.transactions,
+        count: income?.count ?? payment?.count ?? row._count.transactions,
         createdAt: row.createdAt.toISOString(),
         id: row.id,
         income: income?.income ?? null,
         isRead: row.readAt !== null,
+        payment: payment?.payment ?? null,
         type: row.type,
       },
     ];

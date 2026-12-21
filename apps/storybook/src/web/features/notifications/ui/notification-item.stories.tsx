@@ -8,7 +8,16 @@ import {
 } from "@/features/notifications/ui/notification-item";
 import { useNow } from "@/shared/lib/calendar-day";
 
-import { olderIncome, refund, salary, toCheck } from "../fixtures";
+import {
+  groceries,
+  olderIncome,
+  overBudget,
+  paymentWithoutBudget,
+  refund,
+  salary,
+  severalPayments,
+  toCheck,
+} from "../fixtures";
 
 const Item = ({
   notification,
@@ -57,6 +66,20 @@ const meta = preview.meta({
 export const TransactionsToCheck = meta.story({});
 
 export const IncomeReceived = meta.story({ args: { notification: salary } });
+
+export const PaymentMade = meta.story({ args: { notification: groceries } });
+
+export const PaymentOverBudget = meta.story({
+  args: { notification: overBudget },
+});
+
+export const SeveralPaymentsMade = meta.story({
+  args: { notification: severalPayments },
+});
+
+export const PaymentWithoutBudget = meta.story({
+  args: { notification: paymentWithoutBudget },
+});
 
 export const Read = meta.story({ args: { notification: refund } });
 

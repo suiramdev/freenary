@@ -8,10 +8,12 @@ export const NotificationsPaneView = ({
   browserBlocked,
   browserSwitch,
   incomeSwitch,
+  paymentSwitch,
 }: {
   browserBlocked: ReactNode;
   browserSwitch: ReactNode;
   incomeSwitch: ReactNode;
+  paymentSwitch: ReactNode;
 }) => (
   <SettingsPane
     description={m.settings_tab_notifications_description()}
@@ -21,6 +23,12 @@ export const NotificationsPaneView = ({
       action={incomeSwitch}
       description={m.settings_notifications_income_description()}
       title={m.settings_notifications_income_title()}
+    />
+
+    <SettingsSection
+      action={paymentSwitch}
+      description={m.settings_notifications_payment_description()}
+      title={m.settings_notifications_payment_title()}
     />
 
     <SettingsSection

@@ -156,7 +156,7 @@ The Access column comes from the middleware of each procedure in `packages/api/s
 | `notifications.markRead` | `POST /api-reference/notifications/markRead` | Signed in | `id` string, required |
 | `notifications.preferences` | `POST /api-reference/notifications/preferences` | Signed in | none |
 | `notifications.restore` | `POST /api-reference/notifications/restore` | Signed in | `id` string, required |
-| `notifications.setPreference` | `POST /api-reference/notifications/setPreference` | Signed in | `enabled` boolean, required; `type` `"income_received"`, required |
+| `notifications.setPreference` | `POST /api-reference/notifications/setPreference` | Signed in | `enabled` boolean, required; `type` `"income_received"` or `"payment_made"`, required |
 | `notifications.transactionsToCheck` | `POST /api-reference/notifications/transactionsToCheck` | Signed in | none |
 
 ## onboarding

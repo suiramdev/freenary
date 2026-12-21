@@ -12,6 +12,7 @@ const entry = (
   id,
   income: null,
   isRead: false,
+  payment: null,
   type: "transactions_to_check",
   ...overrides,
 });
