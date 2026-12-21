@@ -58,7 +58,7 @@
     "@freenary/env": "workspace:*",
     "@freenary/instance-config": "workspace:*",
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
-    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@openuidev/lang-core": "0.2.17",
     "@orpc/client": "catalog:",
     "@orpc/openapi": "catalog:",
