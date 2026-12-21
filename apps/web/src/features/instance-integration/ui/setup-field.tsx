@@ -43,7 +43,7 @@ const inputType = (kind: string): string => {
     return "password";
   }
 
-  return kind === "port" ? "number" : "text";
+  return kind === "port" || kind === "minutes" ? "number" : "text";
 };
 
 export const SetupField = ({

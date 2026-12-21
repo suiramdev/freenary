@@ -9,6 +9,7 @@ export type IntegrationFieldKind =
   | "secret"
   | "secret-block"
   | "port"
+  | "minutes"
   | "toggle";
 
 export interface IntegrationField {
@@ -68,6 +69,11 @@ const bankingIntegration: Integration = {
         { key: "POWENS_CLIENT_ID", kind: "text", required: true },
         { key: "POWENS_CLIENT_SECRET", kind: "secret", required: true },
         { key: "POWENS_CONFIG_TOKEN", kind: "secret", required: false },
+        {
+          key: "POWENS_BACKGROUND_SYNC_MINUTES",
+          kind: "minutes",
+          required: false,
+        },
       ],
       id: "powens",
       recommended: true,
@@ -80,6 +86,11 @@ const bankingIntegration: Integration = {
           key: "ENABLE_BANKING_PRIVATE_KEY",
           kind: "secret-block",
           required: true,
+        },
+        {
+          key: "ENABLE_BANKING_BACKGROUND_SYNC_MINUTES",
+          kind: "minutes",
+          required: false,
         },
       ],
       id: "enable-banking",

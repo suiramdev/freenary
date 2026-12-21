@@ -36,9 +36,9 @@ const unscheduledProvider = () => ({
   isConfigured: () => true,
 });
 
-const scheduledProvider = (backgroundSyncMinutes: number) => ({
+const scheduledProvider = (minutes: number) => ({
   ...unscheduledProvider(),
-  backgroundSyncMinutes,
+  backgroundSyncMinutes: () => minutes,
 });
 
 const minutesAgo = (minutes: number | null) =>
@@ -144,8 +144,9 @@ describe("startDueSyncs", () => {
     expect(await backgroundSyncedAt(connectionId)).toBeNull();
   });
 
-  it("starts nothing for a provider without an interval or not configured, nor while closing", async () => {
+  it("starts nothing for a provider without an interval, turned off, or not configured, nor while closing", async () => {
     const manual = unscheduledProvider();
+    const turnedOff = scheduledProvider(0);
     const unconfigured = {
       ...scheduledProvider(60),
       isConfigured: () => false,
@@ -154,12 +155,20 @@ describe("startDueSyncs", () => {
     const closing = scheduledProvider(60);
 
     await connectionOf(manual.id);
+    await connectionOf(turnedOff.id);
     await connectionOf(unconfigured.id);
     await connectionOf(closing.id);
 
-    expect(dueConnectionsWhere([manual, unconfigured], NOW)).toBeNull();
     expect(
-      await startDueSyncs(heldJobs().jobs, [manual, unconfigured], NOW)
+      dueConnectionsWhere([manual, turnedOff, unconfigured], NOW)
+    ).toBeNull();
+
+    expect(
+      await startDueSyncs(
+        heldJobs().jobs,
+        [manual, turnedOff, unconfigured],
+        NOW
+      )
     ).toBe(0);
 
     expect(await startDueSyncs(heldJobs(true).jobs, [closing], NOW)).toBe(0);

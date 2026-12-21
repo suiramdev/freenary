@@ -57,14 +57,16 @@ At startup it checks its environment against the schema in `packages/env/src/sch
 
 ### Background sync
 
-Besides the syncs a member starts, with **Sync transactions**, by connecting a bank or through the `sync_accounts` MCP tool, the server syncs each active bank connection on its own. Every 5 minutes it looks for the connections whose provider's interval has passed both since their last successful sync and since the last background sync it started for them, and starts a sync for at most 20 of them, oldest first. The interval is set per provider by `backgroundSyncMinutes` in `packages/api/src/providers/`:
+Besides the syncs a member starts, with **Sync transactions**, by connecting a bank or through the `sync_accounts` MCP tool, the server syncs each active bank connection on its own. Every 5 minutes it looks for the connections whose provider's interval has passed both since their last successful sync and since the last background sync it started for them, and starts a sync for at most 20 of them, oldest first. The operator sets the interval per provider, in **Bank provider** on the setup screen or in **Settings** › **Server**, or in `.env`. `0` turns the background sync off for that provider:
 
-| Provider | Interval | Why |
-| --- | --- | --- |
-| Powens | 60 minutes | Freenary reads the data Powens already holds, so a sync sends no request to the bank. Powens refreshes each connection with the bank on its own schedule. |
-| Enable Banking | 8 hours | Every request goes to the bank, without the member present. PSD2 lets a bank cap such requests at 4 a day per account; three background syncs a day leave room for one the member starts. |
-| Mock | 15 minutes | Development only. |
-| Manual accounts | none | Nothing to fetch. |
+| Provider | Setting | Default | Allowed | Why |
+| --- | --- | --- | --- | --- |
+| Powens | `POWENS_BACKGROUND_SYNC_MINUTES` | 60 | `0`, or 15 to 10080 | Freenary reads the data Powens already holds, so a sync sends no request to the bank. Powens refreshes each connection with the bank on its own schedule. |
+| Enable Banking | `ENABLE_BANKING_BACKGROUND_SYNC_MINUTES` | 480 | `0`, or 360 to 10080 | Every request goes to the bank, without the member present. PSD2 lets a bank cap such requests at 4 a day per account; the default of three background syncs a day leaves room for one the member starts. |
+| Mock | none | 15 |  | Development only. |
+| Manual accounts | none | never |  | Nothing to fetch. |
+
+Like every saved setting, a changed interval takes effect after the server restarts ([Where settings come from](settings-sources.md)).
 
 A background sync is the same run as the one **Sync transactions** starts for that connection: it imports, categorises, then raises the notifications. It starts only when the member has no sync or categorisation run in progress, and a sync the member starts resets the interval. A connection whose sync fails is tried again after a full interval, and an `EXPIRED` connection is skipped until the member reconnects it. Freenary uses no webhook from either provider, so the server needs no public address for it.
 

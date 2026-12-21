@@ -26,6 +26,7 @@ const SEQUENCES: Readonly<Record<string, readonly CredentialStep[]>> = {
     fieldStep("ENABLE_BANKING_APP_ID"),
     REDIRECT_STEP,
     fieldStep("ENABLE_BANKING_PRIVATE_KEY"),
+    fieldStep("ENABLE_BANKING_BACKGROUND_SYNC_MINUTES"),
   ],
   powens: [
     fieldStep("POWENS_DOMAIN"),
@@ -33,6 +34,7 @@ const SEQUENCES: Readonly<Record<string, readonly CredentialStep[]>> = {
     fieldStep("POWENS_CLIENT_ID"),
     fieldStep("POWENS_CLIENT_SECRET"),
     fieldStep("POWENS_CONFIG_TOKEN"),
+    fieldStep("POWENS_BACKGROUND_SYNC_MINUTES"),
   ],
 };
 

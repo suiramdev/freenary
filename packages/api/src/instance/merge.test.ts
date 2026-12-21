@@ -258,7 +258,8 @@ describe("environment ownership", () => {
       "POWENS_DOMAIN",
       "POWENS_CLIENT_ID",
       "POWENS_CLIENT_SECRET",
-      "POWENS_CONFIG_TOKEN"
+      "POWENS_CONFIG_TOKEN",
+      "POWENS_BACKGROUND_SYNC_MINUTES"
     );
 
     expect(isWhollyOwnedByEnvironment(banking, powens, owned)).toBe(true);

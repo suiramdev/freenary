@@ -16,7 +16,10 @@ const FIELD_LABELS = {
   AI_MODEL: m.setup_field_ai_model,
   EMAIL_FROM: m.setup_field_email_from,
   ENABLE_BANKING_APP_ID: m.setup_field_enable_banking_app_id,
+  ENABLE_BANKING_BACKGROUND_SYNC_MINUTES:
+    m.setup_field_enable_banking_background_sync_minutes,
   ENABLE_BANKING_PRIVATE_KEY: m.setup_field_enable_banking_private_key,
+  POWENS_BACKGROUND_SYNC_MINUTES: m.setup_field_powens_background_sync_minutes,
   POWENS_CLIENT_ID: m.setup_field_powens_client_id,
   POWENS_CLIENT_SECRET: m.setup_field_powens_client_secret,
   POWENS_CONFIG_TOKEN: m.setup_field_powens_config_token,
@@ -43,8 +46,16 @@ const FIELD_HELP: Readonly<Record<string, () => MessagePart[]>> = {
         ENABLE_BANKING_PANEL_URL
       ),
     }),
+  ENABLE_BANKING_BACKGROUND_SYNC_MINUTES: () =>
+    messageParts(m.setup_field_enable_banking_background_sync_minutes_help, {
+      off: code("0"),
+    }),
   ENABLE_BANKING_PRIVATE_KEY: () =>
     messageParts(m.setup_field_enable_banking_private_key_help, {}),
+  POWENS_BACKGROUND_SYNC_MINUTES: () =>
+    messageParts(m.setup_field_powens_background_sync_minutes_help, {
+      off: code("0"),
+    }),
   POWENS_CLIENT_ID: () => messageParts(m.setup_field_powens_client_help, {}),
   POWENS_CLIENT_SECRET: () =>
     messageParts(m.setup_field_powens_client_secret_help, {}),
@@ -69,6 +80,10 @@ const REDIRECT_HELP: Readonly<Record<string, () => MessagePart[]>> = {
 const FIELD_PROBLEMS = {
   "domain-has-scheme": m.setup_field_powens_domain_has_scheme,
   empty: m.setup_field_empty,
+  "enable-banking-background-sync-minutes":
+    m.setup_field_enable_banking_background_sync_minutes_invalid,
+  "powens-background-sync-minutes":
+    m.setup_field_powens_background_sync_minutes_invalid,
 } satisfies Record<FieldProblem, Label>;
 
 const INTEGRATION_TITLES = {

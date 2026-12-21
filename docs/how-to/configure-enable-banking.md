@@ -19,12 +19,13 @@ This page connects Freenary to Enable Banking, the other bank provider Freenary 
 
 1. Open the setup screen. It opens on its own after the first sign-in, on the **Bank** step. On an instance that is already set up, open **Settings** › **Server** instead, find **Bank provider**, and select **Set up** or **Change**.
 2. Select **Enable Banking**, then select **Continue**.
-3. On **Step 1 of 3**, enter the ID of your application in **Application ID**. Select **Next**.
-4. On **Step 2 of 3**, select **Copy** next to **Redirect URL**, and add this redirect URL to your application in the Enable Banking control panel. Select **Next**.
-5. On **Step 3 of 3**, paste your application's private key in **Private key (PEM)**, the `BEGIN` and `END` lines included.
-6. Select **Save and continue** on the setup screen, or **Save** in **Settings**. Freenary first tests the credentials, then saves them.
-7. If members already connected banks through Powens, **Settings** asks **Switch the bank provider?** Their bank connections can no longer sync, and each owner has to remove the bank and connect it again. Select **Switch provider** to go on.
-8. Apply the change. On the setup screen, go on to the **Done** step and select **Finish setup**. In **Settings**, select **Apply now** in the **Restart to apply your changes** notice. The page shows **Applying your settings…** while the server restarts.
+3. On **Step 1 of 4**, enter the ID of your application in **Application ID**. Select **Next**.
+4. On **Step 2 of 4**, select **Copy** next to **Redirect URL**, and add this redirect URL to your application in the Enable Banking control panel. Select **Next**.
+5. On **Step 3 of 4**, paste your application's private key in **Private key (PEM)**, the `BEGIN` and `END` lines included. Select **Next**.
+6. On **Step 4 of 4**, enter in **Background sync, in minutes (optional)** how often Freenary syncs each Enable Banking connection on its own, from `360` up, or `0` to turn the background sync off. Leave it empty to sync every 480 minutes. Each sync reaches the bank without the member present, which a bank may cap at 4 a day per account. [Background sync](../explanation/architecture.md#background-sync) explains what it does.
+7. Select **Save and continue** on the setup screen, or **Save** in **Settings**. Freenary first tests the credentials, then saves them.
+8. If members already connected banks through Powens, **Settings** asks **Switch the bank provider?** Their bank connections can no longer sync, and each owner has to remove the bank and connect it again. Select **Switch provider** to go on.
+9. Apply the change. On the setup screen, go on to the **Done** step and select **Finish setup**. In **Settings**, select **Apply now** in the **Restart to apply your changes** notice. The page shows **Applying your settings…** while the server restarts.
 
 ### In `.env`
 
@@ -37,7 +38,7 @@ This page connects Freenary to Enable Banking, the other bank provider Freenary 
    ENABLE_BANKING_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIEvQ...\n-----END PRIVATE KEY-----"
    ```
 
-   See [Configuration](../reference/configuration.md#bank-providers).
+   To change how often each connection syncs in the background, add `ENABLE_BANKING_BACKGROUND_SYNC_MINUTES`, for example `ENABLE_BANKING_BACKGROUND_SYNC_MINUTES=720`, or `0` to turn it off. See [Configuration](../reference/configuration.md#bank-providers).
 
 3. Recreate the server container so it reads the new values:
 

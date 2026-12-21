@@ -43,9 +43,9 @@ export const dueConnectionsWhere = (
   now: Temporal.Instant
 ): Prisma.BankConnectionWhereInput | null => {
   const scheduled = providers.flatMap((provider) => {
-    const minutes = provider.backgroundSyncMinutes;
+    const minutes = provider.backgroundSyncMinutes?.() ?? 0;
 
-    if (minutes === undefined || !provider.isConfigured()) {
+    if (minutes <= 0 || !provider.isConfigured()) {
       return [];
     }
 

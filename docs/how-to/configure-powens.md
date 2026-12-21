@@ -17,16 +17,17 @@ This page connects Freenary to Powens, the bank provider that links members' ban
 
 1. Open the setup screen. It opens on its own after the first sign-in, on the **Bank** step. On an instance that is already set up, open **Settings** › **Server** instead, find **Bank provider**, and select **Set up** or **Change**.
 2. Select **Powens** (marked **Recommended**), then select **Continue**.
-3. On **Step 1 of 5**, create a free account in the Powens console, then a domain, and enter the domain name in **Powens domain**, for example `acme-sandbox`. Enter the name alone, without `https://`. Select **Next**.
-4. On **Step 2 of 5**, select **Copy** next to **Redirect URL**. In the Powens console, open your domain, select **Applications**, then **Add an application**. Enter a **Name**, paste the URL into **Redirect URIs**, select **Save**, then **Exit**. Then select **Connectors** and select **Activate** next to each bank your members use: Freenary only lists the connectors you activate, as [Choose which banks members can connect with Powens](choose-powens-banks.md) explains. Select **Next** in Freenary. [Connect your first bank](../tutorials/connect-your-first-bank.md#3-enter-the-powens-details) shows each console screen.
+3. On **Step 1 of 6**, create a free account in the Powens console, then a domain, and enter the domain name in **Powens domain**, for example `acme-sandbox`. Enter the name alone, without `https://`. Select **Next**.
+4. On **Step 2 of 6**, select **Copy** next to **Redirect URL**. In the Powens console, open your domain, select **Applications**, then **Add an application**. Enter a **Name**, paste the URL into **Redirect URIs**, select **Save**, then **Exit**. Then select **Connectors** and select **Activate** next to each bank your members use: Freenary only lists the connectors you activate, as [Choose which banks members can connect with Powens](choose-powens-banks.md) explains. Select **Next** in Freenary. [Connect your first bank](../tutorials/connect-your-first-bank.md#3-enter-the-powens-details) shows each console screen.
 
-   ![Connect Powens, Step 2 of 5: the Redirect URL with a Copy button](../images/04-powens-redirect-url.png)
+   ![Connect Powens, Step 2 of 6: the Redirect URL with a Copy button](../images/04-powens-redirect-url.png)
 
-5. On **Step 3 of 5**, paste the **Client ID** of the application you just added into **Client ID**. Select **Next**.
-6. On **Step 4 of 5**, paste the **Client secret** of the same application (select **Show** in the console to see it) into **Client secret**. Select **Next**.
-7. On **Step 5 of 5**, paste the configuration token of the domain into **Configuration token (optional)** to activate banks from Freenary, as [Choose which banks members can connect with Powens](choose-powens-banks.md#from-freenary) explains. Leave it empty to activate them in the Powens console only.
-8. Select **Save and continue** on the setup screen, or **Save** in **Settings**. Freenary first tests the credentials, then saves them.
-9. Apply the change. On the setup screen, go on to the **Done** step and select **Finish setup**. In **Settings**, select **Apply now** in the **Restart to apply your changes** notice. The page shows **Applying your settings…** while the server restarts.
+5. On **Step 3 of 6**, paste the **Client ID** of the application you just added into **Client ID**. Select **Next**.
+6. On **Step 4 of 6**, paste the **Client secret** of the same application (select **Show** in the console to see it) into **Client secret**. Select **Next**.
+7. On **Step 5 of 6**, paste the configuration token of the domain into **Configuration token (optional)** to activate banks from Freenary, as [Choose which banks members can connect with Powens](choose-powens-banks.md#from-freenary) explains. Leave it empty to activate them in the Powens console only. Select **Next**.
+8. On **Step 6 of 6**, enter in **Background sync, in minutes (optional)** how often Freenary syncs each Powens connection on its own, from `15` up, or `0` to turn the background sync off. Leave it empty to sync every 60 minutes. [Background sync](../explanation/architecture.md#background-sync) explains what it does.
+9. Select **Save and continue** on the setup screen, or **Save** in **Settings**. Freenary first tests the credentials, then saves them.
+10. Apply the change. On the setup screen, go on to the **Done** step and select **Finish setup**. In **Settings**, select **Apply now** in the **Restart to apply your changes** notice. The page shows **Applying your settings…** while the server restarts.
 
 ### In `.env`
 
@@ -39,7 +40,7 @@ This page connects Freenary to Powens, the bank provider that links members' ban
    POWENS_CLIENT_SECRET=paste-the-client-secret-here
    ```
 
-   To activate banks from Freenary, also add the configuration token of the domain: `POWENS_CONFIG_TOKEN=paste-the-config-token-here`.
+   To activate banks from Freenary, also add the configuration token of the domain: `POWENS_CONFIG_TOKEN=paste-the-config-token-here`. To change how often each connection syncs in the background, add `POWENS_BACKGROUND_SYNC_MINUTES`, for example `POWENS_BACKGROUND_SYNC_MINUTES=30`, or `0` to turn it off.
 
    `BANKING_PROVIDER` defaults to `powens`, so you can leave it out. `POWENS_DOMAIN` also accepts a value that ends with `.biapi.pro`. See [Configuration](../reference/configuration.md#bank-providers).
 

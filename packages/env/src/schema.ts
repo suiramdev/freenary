@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+import {
+  BACKGROUND_SYNC_MINUTES,
+  isBackgroundSyncMinutes,
+  MAX_BACKGROUND_SYNC_MINUTES,
+} from "./background-sync";
+import type { BackgroundSyncSettingKey } from "./background-sync";
+
 const IPV4_MAPPED_IPV6_PREFIX = /^::ffff:/iu;
 const DEFAULT_PORT = 3000;
 
@@ -15,6 +22,17 @@ const devDefault = <Schema extends z.ZodType>(
   schema: Schema,
   value: z.core.util.NoUndefined<z.output<Schema>>
 ) => (isProduction ? schema : schema.default(value));
+
+const backgroundSyncMinutes = (key: BackgroundSyncSettingKey) => {
+  const { default: fallback, minimum } = BACKGROUND_SYNC_MINUTES[key];
+
+  return z.coerce
+    .number()
+    .refine((minutes) => isBackgroundSyncMinutes(key, minutes), {
+      error: `${key} must be 0, or a whole number of minutes from ${minimum} to ${MAX_BACKGROUND_SYNC_MINUTES}`,
+    })
+    .default(fallback);
+};
 
 export const serverEnvSchema = {
   AI_API_KEY: z
@@ -246,6 +264,18 @@ export const serverEnvSchema = {
       onError: "Enable Banking needs both of its values.",
       section: "bank",
     }),
+  ENABLE_BANKING_BACKGROUND_SYNC_MINUTES: backgroundSyncMinutes(
+    "ENABLE_BANKING_BACKGROUND_SYNC_MINUTES"
+  )
+    .describe(
+      "How many minutes the server waits between two background syncs of an Enable Banking connection. `0` turns the background sync off for Enable Banking. Each sync reaches the bank without the member present, which PSD2 lets a bank cap at 4 a day per account, so the minimum is 360."
+    )
+    .meta({
+      example: "480",
+      onError:
+        "A value that is not 0 or a whole number from 360 to 10080 stops the start.",
+      section: "bank",
+    }),
   ENABLE_BANKING_PRIVATE_KEY: z
     .string()
     .optional()
@@ -373,6 +403,18 @@ export const serverEnvSchema = {
       onError:
         "A non-digit character stops the start. In the Docker stack it must stay `3000`, because the healthcheck fetches port 3000 inside the container. Never put it in the root `.env` file, which the `server` service loads whole.",
       section: "core",
+    }),
+  POWENS_BACKGROUND_SYNC_MINUTES: backgroundSyncMinutes(
+    "POWENS_BACKGROUND_SYNC_MINUTES"
+  )
+    .describe(
+      "How many minutes the server waits between two background syncs of a Powens connection. `0` turns the background sync off for Powens. Each sync reads what Powens already holds, without reaching the bank."
+    )
+    .meta({
+      example: "60",
+      onError:
+        "A value that is not 0 or a whole number from 15 to 10080 stops the start.",
+      section: "bank",
     }),
   POWENS_CLIENT_ID: z
     .string()
