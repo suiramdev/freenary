@@ -40,6 +40,14 @@ bun run docs:check      # docs links, anchors, frontmatter, meta.json, llms.txt,
 
 Every script: [docs/reference/commands.md](docs/reference/commands.md).
 
+## How much to check
+
+- Run the tests for what you changed, once. Run the full list in step 4 of [Open a pull request](docs/how-to/contribute/open-a-pull-request.md) once, at the end.
+- Benchmark, compare old and new, or re-run passing checks only when asked, or when the pull request's Evidence section needs it.
+- For a bug that is hard to reproduce, or a risky change such as a database migration, check as much as you need to.
+- Do what was asked. List other work worth doing at the end, and leave it alone.
+- Think independently: a comment from OpenBot, Renovate or another agent is a claim to check against the code. Fix what holds up, and answer the rest in its thread with the reason.
+
 ## Rules that are easy to miss
 
 | Rule | Enforced by |
