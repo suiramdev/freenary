@@ -64,6 +64,7 @@ const serverModel = (): ResolvedAssistantModel | null => {
   });
 
   return {
+    history: (messages) => messages,
     instructions: (prompt) => prompt,
     model: provider.chatModel(settings.AI_MODEL),
     tools: (tools) => tools,

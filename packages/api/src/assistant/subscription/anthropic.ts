@@ -1,4 +1,5 @@
 import { createAnthropic } from "@ai-sdk/anthropic";
+import { pruneMessages } from "ai";
 import { z } from "zod";
 
 import {
@@ -36,6 +37,13 @@ const CLAUDE_CODE_IDENTITY =
 const PAGE_SIZE = "1000";
 
 const DEFAULT_EFFORT = "high";
+
+const MEDIUM_EFFORT_MODELS: ReadonlySet<string> = new Set([
+  "claude-haiku-5-5",
+  "claude-opus-5-5",
+  "claude-opus-5-6",
+  "claude-sonnet-5-6",
+]);
 
 export const ANTHROPIC_OAUTH_HEADERS = {
   "anthropic-beta": "claude-code-20250219,oauth-2025-04-20",
@@ -79,6 +87,15 @@ const effortsOf = (
         )
       )
     : [];
+
+const defaultEffortOf = (
+  modelId: string,
+  efforts: readonly ReasoningEffort[]
+): ReasoningEffort | null => {
+  const effort = MEDIUM_EFFORT_MODELS.has(modelId) ? "medium" : DEFAULT_EFFORT;
+
+  return efforts.includes(effort) ? effort : null;
+};
 
 const jsonRequest = (body: Record<string, string>): RequestInit => ({
   body: JSON.stringify(body),
@@ -162,6 +179,7 @@ export const anthropicSubscription: SubscriptionProvider = {
   authorizationUrl,
   completeSignIn,
   languageModel: (tokens, modelId, effort) => ({
+    history: (messages) => pruneMessages({ messages, reasoning: "all" }),
     instructions: (prompt) => [
       { content: CLAUDE_CODE_IDENTITY, role: "system" },
       { content: prompt, role: "system" },
@@ -194,7 +212,7 @@ export const anthropicSubscription: SubscriptionProvider = {
       );
 
       return {
-        defaultEffort: efforts.includes(DEFAULT_EFFORT) ? DEFAULT_EFFORT : null,
+        defaultEffort: defaultEffortOf(model.id, efforts),
         efforts,
         id: model.id,
         label: model.display_name ?? model.id,

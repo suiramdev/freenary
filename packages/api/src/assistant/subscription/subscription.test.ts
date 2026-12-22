@@ -6,6 +6,7 @@ import { startTestDatabase } from "@freenary/db/testing";
 import { safe } from "@orpc/client";
 import type { RouterClient } from "@orpc/server";
 import { createRouterClient } from "@orpc/server";
+import type { ModelMessage } from "ai";
 import { Effect } from "effect";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { Temporal } from "temporal-polyfill";
@@ -631,6 +632,16 @@ describe("reasoning effort", () => {
           },
           {
             capabilities: {
+              effort: {
+                high: { supported: true },
+                medium: { supported: true },
+                supported: true,
+              },
+            },
+            id: "claude-opus-5-6",
+          },
+          {
+            capabilities: {
               effort: { low: { supported: true }, supported: false },
             },
             display_name: "Claude Plain",
@@ -649,6 +660,12 @@ describe("reasoning effort", () => {
         efforts: ["low", "high"],
         id: "claude-effort",
         label: "claude-effort",
+      },
+      {
+        defaultEffort: "medium",
+        efforts: ["medium", "high"],
+        id: "claude-opus-5-6",
+        label: "claude-opus-5-6",
       },
       {
         defaultEffort: null,
@@ -724,6 +741,76 @@ describe("reasoning effort", () => {
     ).toBe("object");
 
     expect(chosen).toEqual(["high"]);
+  });
+});
+
+describe("earlier turns", () => {
+  const question: ModelMessage = { content: "And today?", role: "user" };
+  const lookup: ModelMessage = {
+    content: [
+      {
+        providerOptions: { anthropic: { signature: "signed" } },
+        text: "",
+        type: "reasoning",
+      },
+      {
+        input: {},
+        toolCallId: "call-1",
+        toolName: "get_accounts",
+        type: "tool-call",
+      },
+    ],
+    role: "assistant",
+  };
+
+  const found: ModelMessage = {
+    content: [
+      {
+        output: { type: "text", value: "10 EUR" },
+        toolCallId: "call-1",
+        toolName: "get_accounts",
+        type: "tool-result",
+      },
+    ],
+    role: "tool",
+  };
+
+  it("go to Claude without their thinking, which a new system prompt invalidates", () => {
+    const { history } = anthropicSubscription.languageModel(
+      tokensOf(HOUR_MS),
+      "claude-opus-5-6",
+      null
+    );
+
+    expect(history([lookup, found, question])).toEqual([
+      {
+        content: [
+          {
+            input: {},
+            toolCallId: "call-1",
+            toolName: "get_accounts",
+            type: "tool-call",
+          },
+        ],
+        role: "assistant",
+      },
+      found,
+      question,
+    ]);
+  });
+
+  it("go to OpenAI unchanged", () => {
+    const { history } = openaiSubscription.languageModel(
+      tokensOf(HOUR_MS),
+      "gpt-reasoning",
+      null
+    );
+
+    expect(history([lookup, found, question])).toEqual([
+      lookup,
+      found,
+      question,
+    ]);
   });
 });
 

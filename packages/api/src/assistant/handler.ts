@@ -301,7 +301,7 @@ export const handleAssistantChat = async ({
         dashboards
       )
     ),
-    messages: await convertToModelMessages(originalMessages),
+    messages: resolved.history(await convertToModelMessages(originalMessages)),
     model: ai.wrap(resolved.model),
     providerOptions: resolved.providerOptions,
     stopWhen: stepCountIs(MAX_STEPS),
