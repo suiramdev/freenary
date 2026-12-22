@@ -1,4 +1,10 @@
-import type { LanguageModel, streamText, Instructions, ToolSet } from "ai";
+import type {
+  Instructions,
+  LanguageModel,
+  ModelMessage,
+  streamText,
+  ToolSet,
+} from "ai";
 import { Data } from "effect";
 import type { Temporal } from "temporal-polyfill";
 
@@ -47,6 +53,7 @@ export const knownEfforts = (levels: readonly string[]): ReasoningEffort[] =>
 type StreamCall = Parameters<typeof streamText>[0];
 
 export interface ResolvedAssistantModel {
+  readonly history: (messages: ModelMessage[]) => ModelMessage[];
   readonly instructions: (prompt: string) => Instructions;
   readonly model: LanguageModel;
   readonly providerOptions?: StreamCall["providerOptions"];

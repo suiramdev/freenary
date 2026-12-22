@@ -265,6 +265,7 @@ export const openaiSubscription: SubscriptionProvider = {
   authorizationUrl: openaiAuthorizationUrl,
   completeSignIn,
   languageModel: (tokens, modelId, effort) => ({
+    history: (messages) => messages,
     instructions: (prompt) => prompt,
     model: createOpenAI({
       apiKey: tokens.accessToken,
