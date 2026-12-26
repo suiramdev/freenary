@@ -121,3 +121,42 @@ jobs:
           grep -v 'exclude_from_hc' deploy/coolify.yml > "$RUNNER_TEMP/coolify.yml"
           SERVICE_PASSWORD_POSTGRES=x SERVICE_HEX_64_AUTHSECRET=y SERVICE_URL_WEB=https://freenary.example.com \
             docker compose -f "$RUNNER_TEMP/coolify.yml" config --quiet
+
+  migrations:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: freenary
+          POSTGRES_PASSWORD: freenary
+          POSTGRES_DB: freenary
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U freenary -d freenary"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://freenary:freenary@localhost:5432/freenary
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      # A migration created today must not sort before a migration that is
+      # already on dev: Prisma applies migrations in folder order, so a new
+      # folder dated before the newest one on dev can break `migrate deploy`
+      # on a fresh database.
+      - name: Check migration order
+        run: bun scripts/check-migration-order.ts origin/dev
+      # Apply every migration to an empty database, exactly as a fresh
+      # install does, so an out-of-order or broken migration fails here.
+      - name: Apply migrations to an empty database
+        run: bun run db:migrate:deploy
+        working-directory: packages/db
