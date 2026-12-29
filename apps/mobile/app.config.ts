@@ -4,6 +4,8 @@ import path from "node:path";
 import type { ExpoConfig } from "expo/config";
 import {
   AndroidConfig,
+  withAndroidColors,
+  withAndroidColorsNight,
   withAndroidStyles,
   withAppDelegate,
   withDangerousMod,
@@ -23,21 +25,100 @@ const FONTS = [
 ];
 
 const TINT = "#db2777";
+const TINT_ON_DARK = "#fb64b6";
+const TINT_COLOR = "tint";
+
+const ALERT = "Alert";
+const ALERT_BUTTON = "AlertButton";
+const ALERT_SHAPE = "alert_shape";
+
+const ALERT_SHAPE_XML = `<?xml version="1.0" encoding="utf-8"?>
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:inset="16dp">
+  <shape android:shape="rectangle">
+    <corners android:radius="28dp" />
+    <solid android:color="?android:attr/colorBackgroundFloating" />
+  </shape>
+</inset>
+`;
+
+const ALERT_STYLES = [
+  {
+    items: {
+      "android:letterSpacing": "0",
+      "android:textAllCaps": "false",
+      "android:textColor": `@color/${TINT_COLOR}`,
+      "android:textSize": "15sp",
+    },
+    parent: {
+      name: ALERT_BUTTON,
+      parent: "Widget.AppCompat.Button.ButtonBar.AlertDialog",
+    },
+  },
+  {
+    items: {
+      "android:windowBackground": `@drawable/${ALERT_SHAPE}`,
+      buttonBarButtonStyle: `@style/${ALERT_BUTTON}`,
+    },
+    parent: { name: ALERT, parent: "ThemeOverlay.AppCompat.Dialog.Alert" },
+  },
+  {
+    items: {
+      alertDialogTheme: `@style/${ALERT}`,
+      colorAccent: `@color/${TINT_COLOR}`,
+    },
+    parent: AndroidConfig.Styles.getAppThemeGroup(),
+  },
+];
 
 const withAndroidTint: ConfigPlugin = (app) =>
   withAndroidStyles(app, (styles) => {
-    styles.modResults = AndroidConfig.Styles.assignStylesValue(
-      styles.modResults,
-      {
-        add: true,
-        name: "colorAccent",
-        parent: AndroidConfig.Styles.getAppThemeGroup(),
-        value: TINT,
+    for (const { items, parent } of ALERT_STYLES) {
+      for (const [name, value] of Object.entries(items)) {
+        styles.modResults = AndroidConfig.Styles.assignStylesValue(
+          styles.modResults,
+          { add: true, name, parent, value }
+        );
       }
-    );
+    }
 
     return styles;
   });
+
+const withAndroidTintColor: ConfigPlugin = (app) =>
+  withAndroidColorsNight(
+    withAndroidColors(app, (colors) => {
+      colors.modResults = AndroidConfig.Colors.assignColorValue(
+        colors.modResults,
+        { name: TINT_COLOR, value: TINT }
+      );
+
+      return colors;
+    }),
+    (colors) => {
+      colors.modResults = AndroidConfig.Colors.assignColorValue(
+        colors.modResults,
+        { name: TINT_COLOR, value: TINT_ON_DARK }
+      );
+
+      return colors;
+    }
+  );
+
+const withAndroidAlertShape: ConfigPlugin = (app) =>
+  withDangerousMod(app, [
+    "android",
+    async (project) => {
+      const folder = path.join(
+        project.modRequest.platformProjectRoot,
+        "app/src/main/res/drawable"
+      );
+
+      await mkdir(folder, { recursive: true });
+      await writeFile(path.join(folder, `${ALERT_SHAPE}.xml`), ALERT_SHAPE_XML);
+
+      return project;
+    },
+  ]);
 
 const ACCENT_COLOR = "AccentColor";
 
@@ -163,4 +244,10 @@ const config: ExpoConfig = {
   version: manifest.version,
 };
 
-export default withoutIosUrlCache(withIosTint(withAndroidTint(config)));
+const withIosNative: ConfigPlugin = (app) =>
+  withoutIosUrlCache(withIosTint(app));
+
+const withAndroidNative: ConfigPlugin = (app) =>
+  withAndroidAlertShape(withAndroidTintColor(withAndroidTint(app)));
+
+export default withAndroidNative(withIosNative(config));
