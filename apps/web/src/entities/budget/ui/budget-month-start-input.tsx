@@ -1,19 +1,18 @@
+import { budgetMonthExample } from "@freenary/app-model/budget-month-label";
 import {
   budgetMonthOfDay,
   budgetMonthRuleOf,
   budgetMonthStartDaySchema,
   DEFAULT_BUDGET_MONTH_START_DAY,
   MAX_BUDGET_MONTH_START_DAY,
-} from "@freenary/api/lib/budget-month";
-import type { BudgetMonthSetting } from "@freenary/api/lib/budget-month";
+} from "@freenary/domain/budget-month";
+import type { BudgetMonthSetting } from "@freenary/domain/budget-month";
 import { Input } from "@freenary/ui/components/input";
 import { useId, useState } from "react";
 
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { useNow } from "@/shared/lib/calendar-day";
-
-import { budgetMonthExample } from "../model/budget-month-label";
 
 interface BudgetMonthStartInputProps {
   disabled?: boolean;

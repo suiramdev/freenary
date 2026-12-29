@@ -1,8 +1,8 @@
-import { MAX_MANUAL_CSV_LENGTH } from "@freenary/api/lib/manual-transaction";
+import { MAX_MANUAL_CSV_LENGTH } from "@freenary/domain/manual-transaction";
 import type {
   ManualCsvError,
   ManualCsvProblem,
-} from "@freenary/api/lib/manual-transaction";
+} from "@freenary/domain/manual-transaction";
 import { Button } from "@freenary/ui/components/button";
 import {
   Dialog,

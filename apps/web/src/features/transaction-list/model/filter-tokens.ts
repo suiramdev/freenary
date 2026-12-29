@@ -1,6 +1,5 @@
-import { isCategoryGroup } from "@freenary/api/lib/taxonomy";
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
-import { MAX_TRANSACTION_FILTERS } from "@freenary/api/lib/transaction-filters";
+import { isCategoryGroup } from "@freenary/domain/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import type {
   AmountFilterOperator,
   CategoryFilterValue,
@@ -8,7 +7,7 @@ import type {
   ListFilterOperator,
   TransactionFilter,
   TransactionFilterField,
-} from "@freenary/api/lib/transaction-filters";
+} from "@freenary/domain/transaction-filters";
 
 import { categoryGroupLabel, categoryLabel } from "@/entities/category";
 import type { CategorySelection } from "@/entities/category";
@@ -142,15 +141,6 @@ export const filterTokenSentence = (
   return m.budget_filter_token_sentence({ field, operator, value });
 };
 
-export const canAddFilter = (filters: readonly TransactionFilter[]) =>
-  filters.length < MAX_TRANSACTION_FILTERS;
-
-export const withoutFilterAt = (
-  filters: readonly TransactionFilter[],
-  index: number
-): TransactionFilter[] =>
-  filters.filter((_filter, position) => position !== index);
-
 const isInclusiveCategoryFilter = (
   filter: TransactionFilter
 ): filter is Extract<TransactionFilter, { field: "category" }> =>
@@ -218,19 +208,3 @@ export const selectChartCategory = (
         },
       ];
 };
-
-const canonicalFilter = (filter: TransactionFilter) =>
-  filter.field === "amount"
-    ? filter
-    : { ...filter, values: [...filter.values].toSorted() };
-
-export const searchKey = (
-  filters: readonly TransactionFilter[],
-  search: string
-): string =>
-  JSON.stringify({
-    filters: filters
-      .map((filter) => JSON.stringify(canonicalFilter(filter)))
-      .toSorted(),
-    search: search.trim(),
-  });

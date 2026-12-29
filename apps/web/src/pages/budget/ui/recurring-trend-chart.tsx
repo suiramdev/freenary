@@ -1,3 +1,5 @@
+import { monthKeyLabel } from "@freenary/app-model/recurring";
+import type { RecurringMonth } from "@freenary/app-model/recurring";
 import { Bar } from "@freenary/ui/components/charts/bar";
 import { BarChart } from "@freenary/ui/components/charts/bar-chart";
 import { BarXAxis } from "@freenary/ui/components/charts/bar-x-axis";
@@ -12,9 +14,6 @@ import {
   formatCompactCurrency,
   formatCurrency,
 } from "@/shared/lib/format-currency";
-
-import { monthKeyLabel } from "../model/recurring";
-import type { RecurringMonth } from "../model/recurring";
 
 interface RecurringTrendChartProps {
   currency: string;

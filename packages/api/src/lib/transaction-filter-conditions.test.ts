@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
 
+import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 import { z } from "zod";
 
 import { transactionFilterConditions } from "./transaction-filter-conditions";
-import type { TransactionFilter } from "./transaction-filters";
 
 const ROW_COLUMNS = [
   "accountId",

@@ -111,6 +111,8 @@ export const NOT_RATE_LIMITED: Record<string, string> = {
   "instance.save": "operator-only write of one integration's settings",
   "instance.status": "reads the public setup status",
   "instance.update": "reads the cached update-check status",
+  "instance.version":
+    "returns the build version and the oldest mobile app it supports",
   "notifications.clearTransactionsToCheck":
     "deletes the caller's to-check notifications",
   "notifications.dismiss": "dismisses one notification the caller owns",

@@ -1,8 +1,14 @@
 import {
+  RECURRENCE_CONFIDENCES,
+  RECURRENCE_FREQUENCIES,
+  RECURRENCE_KINDS,
+} from "@freenary/app-model/recurring";
+import { RECURRING_SORT_MODES } from "@freenary/app-model/recurring-filters";
+import {
   CATEGORY_GROUPS,
   SPENDING_CATEGORIES,
-} from "@freenary/api/lib/taxonomy";
-import { MAX_SEARCH_TEXT_LENGTH } from "@freenary/api/lib/transaction-filters";
+} from "@freenary/domain/taxonomy";
+import { MAX_SEARCH_TEXT_LENGTH } from "@freenary/domain/transaction-filters";
 import { z } from "zod";
 
 import {
@@ -18,11 +24,6 @@ import {
 } from "@/shared/routing";
 
 import { AGGREGATION_MODES, TIME_RANGES } from "./period";
-import {
-  RECURRENCE_CONFIDENCES,
-  RECURRENCE_FREQUENCIES,
-  RECURRENCE_KINDS,
-} from "./recurring";
 
 export type PrimaryView = (typeof PRIMARY_VIEWS)[number];
 
@@ -31,8 +32,6 @@ export type CompanionView = (typeof COMPANION_VIEWS)[number];
 export type RecurringView = (typeof RECURRING_VIEWS)[number];
 
 export type RecurringCompanionView = (typeof RECURRING_COMPANION_VIEWS)[number];
-
-export type RecurringSortMode = (typeof RECURRING_SORT_MODES)[number];
 
 export type BudgetSearch = z.infer<typeof budgetSearchSchema>;
 
@@ -47,8 +46,6 @@ export const RECURRING_COMPANION_VIEWS = [
   "frequency",
   "split",
 ] as const;
-
-export const RECURRING_SORT_MODES = ["next", "cost"] as const;
 
 const EARLIEST_PLAUSIBLE_YEAR = 1970;
 const LATEST_PLAUSIBLE_YEAR = 2999;

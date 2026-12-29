@@ -1,4 +1,4 @@
-import { GOAL_ACCOUNT_TYPES } from "@freenary/api/lib/savings-goals";
+import { GOAL_ACCOUNT_TYPES } from "@freenary/domain/savings-goals";
 import { useQuery } from "@tanstack/react-query";
 
 import type { SavingsGoal } from "@/entities/savings-goal";

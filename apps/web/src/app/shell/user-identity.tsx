@@ -1,7 +1,6 @@
+import { userInitials } from "@freenary/app-model/user-initials";
 import { Avatar, AvatarFallback } from "@freenary/ui/components/avatar";
 import { Skeleton } from "@freenary/ui/components/skeleton";
-
-import { userInitials } from "@/shared/lib/user-initials";
 
 interface UserIdentityProps {
   email: string | undefined;

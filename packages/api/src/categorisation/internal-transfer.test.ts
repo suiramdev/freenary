@@ -1,13 +1,13 @@
 import { describe, expect, it } from "bun:test";
 
-import { Temporal } from "temporal-polyfill";
-
-import { rateBookOf } from "../fx/rate-book";
 import {
   dateFromIsoString,
   instantOfPlainDate,
   plainDateOfInstant,
-} from "../lib/temporal";
+} from "@freenary/domain/temporal";
+import { Temporal } from "temporal-polyfill";
+
+import { rateBookOf } from "../fx/rate-book";
 import {
   generateAccounts,
   generateTransactions,

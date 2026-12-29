@@ -1,4 +1,4 @@
-import { predefinedCategoryGroups } from "@freenary/api/lib/categories";
+import { predefinedCategoryGroups } from "@freenary/domain/categories";
 
 import type { EditorLine } from "@/features/budget-profile/model/use-budget-profile-editor";
 import { CategoryPickerView } from "@/features/budget-profile/ui/category-picker-view";

@@ -39,7 +39,7 @@ jobs:
         run: bun run check-types
 
       # The layer, slice and public-API rules of Feature-Sliced Design in
-      # `apps/web` and `apps/fumadocs`. Nothing else catches an import that
+      # `apps/web`, `apps/mobile` and `apps/fumadocs`. Nothing else catches an import that
       # reaches up a layer or past a slice's index.
       - name: Architecture
         run: bun run check:fsd
@@ -62,6 +62,10 @@ jobs:
       - name: API tests
         run: bun test
         working-directory: packages/api
+
+      # The logic the server, the web app and the phone app share.
+      - name: Shared logic tests
+        run: bun test packages/domain packages/app-model
 
       - name: Build
         run: bun run build
@@ -89,6 +93,30 @@ jobs:
       - name: Story tests
         run: bun run test
         working-directory: apps/storybook
+
+  # Tests the phone app and bundles its JavaScript for iOS and Android, which
+  # catches an import Metro cannot resolve. It builds no native app: that needs
+  # Xcode and the Android SDK. The `ci` job lints and type-checks it.
+  mobile:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      - name: Tests
+        run: bun run test
+        working-directory: apps/mobile
+
+      - name: Bundle for iOS and Android
+        run: bun run export
+        working-directory: apps/mobile
 
   compose:
     runs-on: ubuntu-latest

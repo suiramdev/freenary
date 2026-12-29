@@ -1,8 +1,8 @@
 import { describe, expect, it } from "bun:test";
 
+import { dateFromInstant } from "@freenary/domain/temporal";
 import { Temporal } from "temporal-polyfill";
 
-import { dateFromInstant } from "../lib/temporal";
 import { assistantSystemPrompt, localDay } from "./prompt";
 import { DAY } from "./tools";
 

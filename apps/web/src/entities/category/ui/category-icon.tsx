@@ -1,9 +1,9 @@
-import type { CategoryAppearance } from "@freenary/api/lib/categories";
+import type { CategoryAppearance } from "@freenary/domain/categories";
 import type {
   CategoryColor,
   CategoryIconName,
   CategoryPaletteSlot,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 import { cn } from "@freenary/ui/lib/utils";
 import {
   ArrowLeftRightIcon,

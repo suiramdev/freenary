@@ -1,4 +1,3 @@
-import { toMinor } from "@freenary/api/lib/money";
 import { Input } from "@freenary/ui/components/input";
 import type { InputProps } from "@freenary/ui/components/input";
 import { cn } from "@freenary/ui/lib/utils";
@@ -28,16 +27,4 @@ export const AmountInput = ({
       {align === "inline-end" && affix}
     </div>
   );
-};
-
-export const minorAmountOf = (input: string, currency: string): number => {
-  const trimmed = input.trim().replaceAll(/\s/gu, "");
-
-  if (trimmed === "") {
-    return Number.NaN;
-  }
-
-  const major = Number(trimmed.replace(",", "."));
-
-  return Number.isFinite(major) ? toMinor(major, currency) : Number.NaN;
 };

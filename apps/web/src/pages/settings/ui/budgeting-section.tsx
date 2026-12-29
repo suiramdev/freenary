@@ -1,4 +1,4 @@
-import type { CategoryEntry } from "@freenary/api/lib/categories";
+import type { CategoryEntry } from "@freenary/domain/categories";
 import { Skeleton } from "@freenary/ui/components/skeleton";
 import { useSize } from "@freenary/ui/lib/size-context";
 import { cn } from "@freenary/ui/lib/utils";

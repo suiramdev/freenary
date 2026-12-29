@@ -1,8 +1,9 @@
+import type { RecurringCategoryRow } from "@freenary/app-model/recurring";
+
 import { categoryChartColor, categoryLabel } from "@/entities/category";
 import { m } from "@/paraglide/messages.js";
 import { formatCurrency } from "@/shared/lib/format-currency";
 
-import type { RecurringCategoryRow } from "../model/recurring";
 import { RankedBarChart } from "./ranked-bar-chart";
 import type { RankedBar } from "./ranked-bar-chart";
 

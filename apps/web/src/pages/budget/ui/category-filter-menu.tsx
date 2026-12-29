@@ -1,12 +1,12 @@
 import {
   categoryGroupAppearance,
   predefinedCategoryAppearance,
-} from "@freenary/api/lib/categories";
-import { CATEGORY_GROUPS, categoriesInGroup } from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/categories";
+import { CATEGORY_GROUPS, categoriesInGroup } from "@freenary/domain/taxonomy";
 import type {
   CategoryGroup,
   SpendingCategory,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 import { Badge } from "@freenary/ui/components/badge";
 import { Button } from "@freenary/ui/components/button";
 import { FilterIcon } from "kubai-icons-react/line";

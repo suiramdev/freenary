@@ -1,7 +1,10 @@
+import {
+  accountTypeRule,
+  signedBalanceOf,
+} from "@freenary/domain/account-types";
 import { Temporal } from "temporal-polyfill";
 
 import type { Converter } from "../fx/converter";
-import { accountTypeRule, signedBalanceOf } from "./account-types";
 import { balancesOf } from "./accounts-summary";
 import type { HeldBalance } from "./accounts-summary";
 

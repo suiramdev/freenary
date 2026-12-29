@@ -1,3 +1,5 @@
+import { MINIMUM_APP_VERSION } from "@freenary/domain/mobile-app";
+import type { ServerVersion } from "@freenary/domain/mobile-app";
 import type {
   HeldValue,
   Integration,
@@ -352,7 +354,6 @@ export const instanceRouter = {
 
       return { outcome: "verified" as const };
     }),
-
   claim: protectedProcedure
     .input(z.object({ token: z.string().max(SETUP_TOKEN_MAX_LENGTH) }))
     .handler(async ({ context, input }) => {
@@ -373,7 +374,6 @@ export const instanceRouter = {
         outcome: taken ? ("claimed" as const) : ("already-claimed" as const),
       };
     }),
-
   complete: operatorProcedure.handler(async () => {
     const stored = await readCurrentSettings();
     await Effect.runPromise(markSetupComplete());
@@ -386,7 +386,6 @@ export const instanceRouter = {
 
     return { completed: true as const, restarting };
   }),
-
   describe: operatorProcedure.handler(async () => {
     const stored = await readCurrentSettings();
 
@@ -401,7 +400,6 @@ export const instanceRouter = {
       restartRequired: hasUnappliedChange(stored),
     };
   }),
-
   save: operatorProcedure
     .input(integrationInput)
     .handler(async ({ context, input }) => {
@@ -431,7 +429,6 @@ export const instanceRouter = {
 
       return { outcome: "saved" as const, restartRequired: true };
     }),
-
   status: publicProcedure.handler(async ({ context }) => {
     const state = await Effect.runPromise(readSetupState());
     const userId = context.session?.user.id;
@@ -444,8 +441,11 @@ export const instanceRouter = {
       settings.SETUP_TOKEN !== undefined
     );
   }),
-
   update: protectedProcedure.handler(async ({ context }) =>
     visibleTo(updateCheck.status(), await isOperator(context.session.user.id))
   ),
+  version: publicProcedure.handler((): ServerVersion => ({
+    minimumAppVersion: MINIMUM_APP_VERSION,
+    version: updateCheck.status().current,
+  })),
 };

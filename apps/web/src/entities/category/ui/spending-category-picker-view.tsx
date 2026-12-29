@@ -1,8 +1,8 @@
-import { predefinedCategoryAppearance } from "@freenary/api/lib/categories";
+import { predefinedCategoryAppearance } from "@freenary/domain/categories";
 import type {
   SpendingCategory,
   TransactionDirection,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 import { Button } from "@freenary/ui/components/button";
 import { ChevronsUpDownIcon } from "kubai-icons-react/line";
 import { useMemo } from "react";

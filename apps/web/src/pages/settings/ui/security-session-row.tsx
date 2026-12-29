@@ -1,3 +1,6 @@
+import { formatInstant } from "@freenary/app-model/date-boundary";
+import type { DeviceSlug } from "@freenary/app-model/user-agent-device";
+import { deviceSlugFromUserAgent } from "@freenary/app-model/user-agent-device";
 import { Badge } from "@freenary/ui/components/badge";
 import { Button } from "@freenary/ui/components/button";
 import {
@@ -11,11 +14,8 @@ import { useRegisterFluidHoverItem } from "@freenary/ui/hooks/use-fluid-hover";
 import { useRef } from "react";
 
 import { m } from "@/paraglide/messages.js";
-import { formatInstant } from "@/shared/lib/date-boundary";
 
 import type { UserSession } from "../api/auth-queries";
-import type { DeviceSlug } from "../model/user-agent-device";
-import { deviceSlugFromUserAgent } from "../model/user-agent-device";
 
 interface SecuritySessionRowProps {
   formatter: Intl.DateTimeFormat;

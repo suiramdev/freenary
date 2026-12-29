@@ -1,6 +1,6 @@
-import { categoryGroupAppearance } from "@freenary/api/lib/categories";
-import type { CategoryEntry } from "@freenary/api/lib/categories";
-import { COUNTED_CATEGORY_GROUPS } from "@freenary/api/lib/taxonomy";
+import { categoryGroupAppearance } from "@freenary/domain/categories";
+import type { CategoryEntry } from "@freenary/domain/categories";
+import { COUNTED_CATEGORY_GROUPS } from "@freenary/domain/taxonomy";
 
 import { categoryEntryLabel, categoryGroupLabel } from "@/entities/category";
 

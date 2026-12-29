@@ -1,4 +1,10 @@
 import { AI_CHAT_RATE_LIMIT } from "@freenary/auth/policy";
+import {
+  answerableParts,
+  hasContent,
+  MAX_QUESTION_CHARS,
+  regeneratedTurnIds,
+} from "@freenary/domain/assistant-turn";
 import { ORPCError } from "@orpc/server";
 import type { UIMessage } from "ai";
 import { Match } from "effect";
@@ -27,12 +33,6 @@ import {
   SUBSCRIPTION_PROVIDERS,
 } from "../assistant/subscription/types";
 import type { SubscriptionFailure } from "../assistant/subscription/types";
-import {
-  answerableParts,
-  hasContent,
-  MAX_QUESTION_CHARS,
-  regeneratedTurnIds,
-} from "../assistant/turn";
 import type { Context } from "../context";
 import { protectedProcedure } from "../index";
 import { consumeRateLimit } from "../lib/rate-limit";

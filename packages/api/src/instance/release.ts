@@ -1,8 +1,8 @@
+import { isNewer, parseVersion } from "@freenary/domain/version";
+import type { Version } from "@freenary/domain/version";
 import { Data, Effect, Option, Schema } from "effect";
 
 import { background } from "../lib/background";
-import { isNewer, parseVersion } from "../lib/version";
-import type { Version } from "../lib/version";
 
 export const RELEASES_URL =
   "https://api.github.com/repos/suiramdev/freenary/releases?per_page=100";

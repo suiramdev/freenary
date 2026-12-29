@@ -1,4 +1,6 @@
-import { numberFormat } from "@freenary/api/lib/number-format";
+import { UPCOMING_HORIZON_DAYS } from "@freenary/app-model/recurring";
+import type { RecurringSummary } from "@freenary/app-model/recurring";
+import { numberFormat } from "@freenary/domain/number-format";
 import { Skeleton } from "@freenary/ui/components/skeleton";
 import { useSize } from "@freenary/ui/lib/size-context";
 import { cn } from "@freenary/ui/lib/utils";
@@ -6,9 +8,6 @@ import { cn } from "@freenary/ui/lib/utils";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { formatCurrency } from "@/shared/lib/format-currency";
-
-import { UPCOMING_HORIZON_DAYS } from "../model/recurring";
-import type { RecurringSummary } from "../model/recurring";
 
 interface RecurringKpiStripProps {
   currency: string;

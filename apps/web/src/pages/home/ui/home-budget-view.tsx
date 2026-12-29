@@ -1,3 +1,4 @@
+import { budgetTotalsOf } from "@freenary/app-model/home-hero";
 import { Skeleton } from "@freenary/ui/components/skeleton";
 import { cn } from "@freenary/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
@@ -15,8 +16,6 @@ import {
   WidgetLoading,
 } from "@/widgets/dashboard";
 import type { BudgetLine, MonthBudget, WidgetQuery } from "@/widgets/dashboard";
-
-import { budgetTotalsOf } from "../model/home-hero";
 
 const MOBILE_ROWS = 5;
 

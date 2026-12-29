@@ -1,4 +1,4 @@
-import type { DashboardWidgetType } from "@freenary/api/dashboards/widgets";
+import type { DashboardWidgetType } from "@freenary/domain/dashboard-widgets";
 import { cn } from "@freenary/ui/lib/utils";
 
 const THUMBNAIL_SPANS = {

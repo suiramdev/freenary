@@ -1,5 +1,6 @@
 import prisma from "@freenary/db";
 import type { Prisma } from "@freenary/db";
+import { dateFromInstant } from "@freenary/domain/temporal";
 import { Data, Effect } from "effect";
 import { Temporal } from "temporal-polyfill";
 
@@ -9,7 +10,6 @@ import { background } from "./background";
 import type { Background } from "./background";
 import { startAccountSync } from "./bank-sync";
 import { sequentially } from "./sequentially";
-import { dateFromInstant } from "./temporal";
 
 export const BACKGROUND_SYNC_TICK = "5 minutes";
 

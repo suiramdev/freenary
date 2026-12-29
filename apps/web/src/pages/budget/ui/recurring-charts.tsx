@@ -1,3 +1,12 @@
+import { localDayOfDate } from "@freenary/app-model/date-boundary";
+import {
+  forecastSeries,
+  frequencyCostPoints,
+  purchaseFrequency,
+  recurringByCategory,
+  spendSplit,
+} from "@freenary/app-model/recurring";
+import type { RecurringData } from "@freenary/app-model/upcoming-payments";
 import {
   Card,
   CardAction,
@@ -18,19 +27,10 @@ import { motion } from "motion/react";
 import type { ComponentProps } from "react";
 import { useMemo } from "react";
 
-import type { RecurringData } from "@/entities/recurring";
 import { m } from "@/paraglide/messages.js";
-import { localDayOfDate } from "@/shared/lib/date-boundary";
 import { PRESS_MOTION } from "@/shared/ui/list-controls";
 import { ValueTabs } from "@/shared/ui/value-tabs";
 
-import {
-  forecastSeries,
-  frequencyCostPoints,
-  purchaseFrequency,
-  recurringByCategory,
-  spendSplit,
-} from "../model/recurring";
 import { RECURRING_COMPANION_VIEWS, RECURRING_VIEWS } from "../model/search";
 import type { RecurringCompanionView, RecurringView } from "../model/search";
 import { FrequencyCostChart } from "./frequency-cost-chart";

@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 
 import prisma from "@freenary/db";
 import { startTestDatabase } from "@freenary/db/testing";
+import { dateFromInstant } from "@freenary/domain/temporal";
 import { Deferred, Effect } from "effect";
 import type { Temporal } from "temporal-polyfill";
 
@@ -11,7 +12,6 @@ import { createBackground } from "./background";
 import type { Background } from "./background";
 import { startAccountSync } from "./bank-sync";
 import { claimSyncRun, createSyncReporter } from "./sync-progress";
-import { dateFromInstant } from "./temporal";
 
 beforeAll(async () => {
   await startTestDatabase();

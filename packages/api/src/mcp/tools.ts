@@ -1,3 +1,27 @@
+import { MAX_ACCOUNT_NAME_LENGTH } from "@freenary/domain/account-name";
+import { budgetMonthSettingInput } from "@freenary/domain/budget-month";
+import {
+  MAX_BUDGET_LINE_LABEL_LENGTH,
+  MAX_BUDGET_LINES,
+} from "@freenary/domain/budget-profile";
+import { parseCategoryKey } from "@freenary/domain/categories";
+import { MAX_EXCLUSION_REASON_LENGTH } from "@freenary/domain/exclusion-scope";
+import { fromMinor, toMinor } from "@freenary/domain/money";
+import {
+  CATEGORY_COLOR_VALUES,
+  CATEGORY_ICON_NAMES,
+  SPENDING_CATEGORIES,
+  TRANSACTION_DIRECTIONS,
+} from "@freenary/domain/taxonomy";
+import { dateFromInstant, dateFromIsoString } from "@freenary/domain/temporal";
+import {
+  MAX_FILTER_AMOUNT_MINOR_UNITS,
+  MAX_SAVED_FILTER_NAME_LENGTH,
+  MAX_SEARCH_TEXT_LENGTH,
+  MAX_TRANSACTION_FILTERS,
+  transactionFilterSchemaWith,
+} from "@freenary/domain/transaction-filters";
+import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 import type { ToolAnnotations } from "@modelcontextprotocol/sdk/types.js";
 import { Temporal } from "temporal-polyfill";
 import { z } from "zod";
@@ -18,31 +42,7 @@ import type {
   AssistantToolDefinition,
   JsonTool,
 } from "../assistant/tools";
-import { MAX_ACCOUNT_NAME_LENGTH } from "../lib/account-name";
-import { budgetMonthSettingInput } from "../lib/budget-month";
-import {
-  MAX_BUDGET_LINE_LABEL_LENGTH,
-  MAX_BUDGET_LINES,
-} from "../lib/budget-profile";
-import { parseCategoryKey } from "../lib/categories";
 import { isoAlpha2CountryCode } from "../lib/country-code";
-import { MAX_EXCLUSION_REASON_LENGTH } from "../lib/exclusion-scope";
-import { fromMinor, toMinor } from "../lib/money";
-import {
-  CATEGORY_COLOR_VALUES,
-  CATEGORY_ICON_NAMES,
-  SPENDING_CATEGORIES,
-  TRANSACTION_DIRECTIONS,
-} from "../lib/taxonomy";
-import { dateFromInstant, dateFromIsoString } from "../lib/temporal";
-import {
-  MAX_FILTER_AMOUNT_MINOR_UNITS,
-  MAX_SAVED_FILTER_NAME_LENGTH,
-  MAX_SEARCH_TEXT_LENGTH,
-  MAX_TRANSACTION_FILTERS,
-  transactionFilterSchemaWith,
-} from "../lib/transaction-filters";
-import type { TransactionFilter } from "../lib/transaction-filters";
 import { OPT_IN_NOTIFICATION_TYPES } from "../notifications/types";
 import type { AppRouterClient } from "../routers/index";
 

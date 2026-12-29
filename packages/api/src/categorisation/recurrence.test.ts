@@ -1,10 +1,10 @@
 import { describe, expect, it } from "bun:test";
 
+import { plainDateOfInstant } from "@freenary/domain/temporal";
 import { Temporal } from "temporal-polyfill";
 
 import { converterOf } from "../fx/converter";
 import { rateBookOf } from "../fx/rate-book";
-import { plainDateOfInstant } from "../lib/temporal";
 import type { RecurrenceTransaction, RecurringExpense } from "./recurrence";
 import {
   REGULAR_INTERVAL_SPREAD,

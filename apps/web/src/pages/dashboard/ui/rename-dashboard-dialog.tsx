@@ -1,4 +1,4 @@
-import { DASHBOARD_TITLE_CHARS } from "@freenary/api/dashboards/widgets";
+import { DASHBOARD_TITLE_CHARS } from "@freenary/domain/dashboard-widgets";
 import { Button } from "@freenary/ui/components/button";
 import {
   Dialog,

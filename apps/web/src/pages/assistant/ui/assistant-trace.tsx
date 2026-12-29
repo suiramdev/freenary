@@ -1,3 +1,8 @@
+import type {
+  ExecutionStep,
+  ExecutionTrace,
+} from "@freenary/app-model/assistant-execution";
+import { toolStatusOf } from "@freenary/app-model/assistant-execution";
 import { Button } from "@freenary/ui/components/button";
 import {
   ThinkingStep,
@@ -14,8 +19,6 @@ import { useState } from "react";
 import { m } from "@/paraglide/messages.js";
 
 import { formatDuration } from "../lib/format-duration";
-import type { ExecutionStep, ExecutionTrace } from "../model/execution";
-import { toolStatusOf } from "../model/execution";
 import { useAutoFold } from "../model/use-auto-fold";
 import {
   durationOf,

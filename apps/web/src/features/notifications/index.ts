@@ -2,7 +2,7 @@ export {
   notificationsQueryKey,
   notificationsQueryOptions,
 } from "./api/notifications-query";
-export type { NotificationEntry } from "./model/notification-groups";
+export type { NotificationEntry } from "@freenary/app-model/notification-groups";
 export { useNotificationCenter } from "./model/use-notification-center";
 export type { NotificationCenterState } from "./model/use-notification-center";
 export {

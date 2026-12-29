@@ -4,9 +4,9 @@ import { randomUUID } from "node:crypto";
 import prisma from "@freenary/db";
 import type { Prisma } from "@freenary/db";
 import { startTestDatabase } from "@freenary/db/testing";
+import { dateFromIsoString } from "@freenary/domain/temporal";
 import { createRouterClient } from "@orpc/server";
 
-import { dateFromIsoString } from "../lib/temporal";
 import { appRouter } from "../routers/index";
 import { contextOf } from "../testing";
 

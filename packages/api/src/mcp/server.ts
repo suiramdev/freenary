@@ -1,3 +1,8 @@
+import {
+  CODEMODE_TOOL_NAME,
+  isAssistantToolName,
+} from "@freenary/domain/assistant-tool-names";
+import type { AssistantToolName } from "@freenary/domain/assistant-tool-names";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { ToolAnnotations } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
@@ -5,13 +10,10 @@ import { z } from "zod";
 import { codemodeToolDefinition } from "../assistant/codemode";
 import type { CodemodeToolOptions } from "../assistant/codemode";
 import {
-  CODEMODE_TOOL_NAME,
   assistantJsonTools,
   assistantToolDefinitions,
-  isAssistantToolName,
   jsonTool,
 } from "../assistant/tools";
-import type { AssistantToolName } from "../assistant/tools";
 import {
   READS_THE_FINANCIAL_MODEL,
   REMOVES_OR_REPLACES_DATA,

@@ -1,7 +1,7 @@
 import prisma from "@freenary/db";
 import type { TransactionClient } from "@freenary/db";
+import { INTERNAL_TRANSFER_CATEGORY } from "@freenary/domain/taxonomy";
 
-import { INTERNAL_TRANSFER_CATEGORY } from "../lib/taxonomy";
 import type { ResolutionStage } from "./types";
 
 export const OWN_COUNTERPARTY_STAGE =

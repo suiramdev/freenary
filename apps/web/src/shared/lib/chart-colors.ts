@@ -1,4 +1,4 @@
-import type { CategoryColor } from "@freenary/api/lib/taxonomy";
+import type { CategoryColor } from "@freenary/domain/taxonomy";
 
 export const CHART_COLOR_VARS = {
   blue: "var(--chart-blue)",

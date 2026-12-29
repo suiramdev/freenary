@@ -1,4 +1,4 @@
-import type { CategoryEntry } from "@freenary/api/lib/categories";
+import type { CategoryEntry } from "@freenary/domain/categories";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect } from "react";

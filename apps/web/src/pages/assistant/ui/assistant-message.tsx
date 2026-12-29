@@ -1,3 +1,6 @@
+import type { AnswerSegment } from "@freenary/app-model/answer-segments";
+import { activityOf, traceOf } from "@freenary/app-model/assistant-execution";
+import type { ChatStatus } from "@freenary/app-model/assistant-execution";
 import { Button } from "@freenary/ui/components/button";
 import { Tooltip } from "@freenary/ui/components/tooltip";
 import type { BrandAvatarState } from "@freenary/ui/lib/brand-avatar/states";
@@ -20,9 +23,6 @@ import { m } from "@/paraglide/messages.js";
 import { AiUpdateScope } from "@/shared/ui/ai-update-scope";
 import type { AiUpdateScopeHandle } from "@/shared/ui/ai-update-scope";
 
-import type { AnswerSegment } from "../model/answer-segments";
-import { activityOf, traceOf } from "../model/execution";
-import type { ChatStatus } from "../model/execution";
 import { useExecutionTimings } from "../model/use-execution-timings";
 import { AssistantActivity } from "./assistant-activity";
 import { AssistantAvatar } from "./assistant-avatar";

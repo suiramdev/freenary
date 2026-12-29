@@ -1,6 +1,6 @@
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import { Data, Effect, Match, Schema } from "effect";
 
-import type { SpendingCategory } from "../../../lib/taxonomy";
 import {
   ACCEPT_CONFIDENCE,
   concentration,

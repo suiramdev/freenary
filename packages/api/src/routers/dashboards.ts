@@ -1,16 +1,16 @@
 import prisma from "@freenary/db";
 import type { Prisma } from "@freenary/db";
-import { ORPCError } from "@orpc/server";
-import { z } from "zod";
-
-import { ownedConversation } from "../assistant/conversation";
 import {
   dashboardTitleSchema,
   dashboardWidgetsSchema,
   dashboardWidgetSchema,
   MAX_DASHBOARDS,
-} from "../dashboards/widgets";
-import type { DashboardWidget } from "../dashboards/widgets";
+} from "@freenary/domain/dashboard-widgets";
+import type { DashboardWidget } from "@freenary/domain/dashboard-widgets";
+import { ORPCError } from "@orpc/server";
+import { z } from "zod";
+
+import { ownedConversation } from "../assistant/conversation";
 import { protectedProcedure } from "../index";
 
 const dashboardInput = z.object({ dashboardId: z.string().max(64) });

@@ -4,9 +4,9 @@ import path from "node:path";
 import { createInterface } from "node:readline";
 import { createGunzip } from "node:zlib";
 
+import { resolveCategorySlug } from "@freenary/domain/taxonomy";
 import { Option } from "effect";
 
-import { resolveCategorySlug } from "../lib/taxonomy";
 import { isInCountryScope } from "./merchant-scope";
 import type { DictionaryEntry, Iso3166Alpha2Country } from "./types";
 import { isVerificationConfigured, verifySignature } from "./verify";

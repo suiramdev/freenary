@@ -1,25 +1,23 @@
 import {
-  CODEMODE_TOOL_NAME,
-  isAssistantChatToolName,
-} from "@freenary/api/assistant/tools";
+  assistantToolNameOf,
+  toolInputSchema,
+  toolOutputSchema,
+} from "@freenary/app-model/assistant-tool-payload";
+import type {
+  ToolInput,
+  ToolOutput,
+} from "@freenary/app-model/assistant-tool-payload";
+import { CODEMODE_TOOL_NAME } from "@freenary/domain/assistant-tool-names";
 import type {
   AssistantChatToolName,
   AssistantToolName,
-} from "@freenary/api/assistant/tools";
-import { AGGREGATION_MODES } from "@freenary/api/lib/aggregation";
-import {
-  CATEGORY_GROUPS,
-  SPENDING_CATEGORIES,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/assistant-tool-names";
 import type { ToolUIPart } from "ai";
 import { Temporal } from "temporal-polyfill";
-import { z } from "zod";
 
 import { categoryGroupLabel, categoryLabel } from "@/entities/category";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-
-import { TOOL_PART_TYPE_PREFIX } from "./execution";
 
 export interface ToolParameter {
   label: string;
@@ -37,30 +35,6 @@ const TOOL_PURPOSES = {
   save_dashboard: m.assistant_tool_dashboard_purpose,
   search_transactions: m.assistant_tool_transactions_purpose,
 } satisfies Record<AssistantChatToolName, () => string>;
-
-const toolInputSchema = z.looseObject({
-  aggregation: z.enum(AGGREGATION_MODES).optional(),
-  categories: z.array(z.enum(SPENDING_CATEGORIES)).optional(),
-  direction: z.enum(["incoming", "outgoing"]).optional(),
-  from: z.string().optional(),
-  groups: z.array(z.enum(CATEGORY_GROUPS)).optional(),
-  limit: z.number().optional(),
-  search: z.string().optional(),
-  sort: z.enum(["date", "amount"]).optional(),
-  to: z.string().optional(),
-});
-
-type ToolInput = z.infer<typeof toolInputSchema>;
-
-const toolOutputSchema = z.looseObject({
-  accounts: z.array(z.unknown()).optional(),
-  categories: z.array(z.unknown()).optional(),
-  expenses: z.array(z.unknown()).optional(),
-  periods: z.array(z.unknown()).optional(),
-  transactions: z.array(z.unknown()).optional(),
-});
-
-type ToolOutput = z.infer<typeof toolOutputSchema>;
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/u;
 
@@ -108,16 +82,6 @@ const RESULT_SUMMARIES = {
   AssistantToolName,
   (output: ToolOutput) => string | undefined
 >;
-
-export const assistantToolNameOf = (
-  partType: string
-): AssistantChatToolName | null => {
-  const name = partType.startsWith(TOOL_PART_TYPE_PREFIX)
-    ? partType.slice(TOOL_PART_TYPE_PREFIX.length)
-    : partType;
-
-  return isAssistantChatToolName(name) ? name : null;
-};
 
 export const assistantToolPurpose = (partType: string): string | undefined => {
   const name = assistantToolNameOf(partType);

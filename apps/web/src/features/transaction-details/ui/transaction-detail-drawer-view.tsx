@@ -1,6 +1,6 @@
-import { predefinedCategoryAppearance } from "@freenary/api/lib/categories";
-import { numberFormat } from "@freenary/api/lib/number-format";
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
+import { predefinedCategoryAppearance } from "@freenary/domain/categories";
+import { numberFormat } from "@freenary/domain/number-format";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import { Button } from "@freenary/ui/components/button";
 import {
   Drawer,

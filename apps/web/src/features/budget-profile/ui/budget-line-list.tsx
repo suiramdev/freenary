@@ -1,4 +1,4 @@
-import type { CategoryEntry } from "@freenary/api/lib/categories";
+import type { CategoryEntry } from "@freenary/domain/categories";
 import { Button } from "@freenary/ui/components/button";
 import { useIcon } from "@freenary/ui/lib/icon-context";
 import { Reorder } from "motion/react";

@@ -16,7 +16,7 @@ export {
   spendingPace,
   type BudgetLine,
   type SpendingPace,
-} from "./model/finance";
+} from "@freenary/app-model/dashboard-finance";
 export { mapQuery, widgetQuery, type WidgetQuery } from "./model/widget-query";
 export type {
   BalanceHistory,
@@ -24,7 +24,7 @@ export type {
   MonthCashFlow,
   MonthSankey,
   Overview,
-} from "./model/outputs";
+} from "@freenary/app-model/dashboard-outputs";
 export {
   useBalanceHistory,
   useBudgetMonth,

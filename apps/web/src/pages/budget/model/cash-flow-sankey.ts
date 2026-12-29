@@ -1,13 +1,17 @@
 import {
+  foldIncomeSources,
+  incomeColorOfCounterpartyName,
+} from "@freenary/app-model/income-sources";
+import type { IncomeSource } from "@freenary/app-model/income-sources";
+import {
   CATEGORY_GROUP_COLORS,
   isCategoryGroup,
   isSpendingCategory,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 import type {
-  CategoryColor,
   CategoryGroup,
   SpendingCategory,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 
 import {
   categoryChartColor,
@@ -20,10 +24,8 @@ import { CHART_COLOR_VARS } from "@/shared/lib/chart-colors";
 import { apportion } from "@/shared/lib/sankey";
 import type { SankeyFlow, SankeyLink, SankeyNode } from "@/shared/lib/sankey";
 
-export interface IncomeSource {
-  name: string | null;
-  value: number;
-}
+export { foldIncomeSources } from "@freenary/app-model/income-sources";
+export type { IncomeSource } from "@freenary/app-model/income-sources";
 
 export interface ExpenseCategory {
   category: SpendingCategory;
@@ -52,37 +54,8 @@ const OTHER_INCOME_ID = "other-income";
 const FOLDED_INCOME_ID = `${REST_PREFIX}income`;
 
 export const MAX_CATEGORY_NODES = 7;
-export const MAX_INCOME_NODES = 5;
 
 export type UnfoldedNodes = ReadonlySet<string> | "all";
-
-const DIVIDEND = /dividend|divi/u;
-const INTEREST = /interest|ränta/u;
-const REFUND = /refund|return/u;
-
-const DEFAULT_INCOME_COLOR: CategoryColor = "green";
-
-const incomeColorOfCounterpartyName = (name: string | null): CategoryColor => {
-  if (name === null) {
-    return DEFAULT_INCOME_COLOR;
-  }
-
-  const lower = name.toLowerCase();
-
-  if (DIVIDEND.test(lower)) {
-    return "purple";
-  }
-
-  if (INTEREST.test(lower)) {
-    return "blue";
-  }
-
-  if (REFUND.test(lower)) {
-    return "orange";
-  }
-
-  return DEFAULT_INCOME_COLOR;
-};
 
 const incomeNodeId = (name: string | null) =>
   name === null ? OTHER_INCOME_ID : `${INCOME_PREFIX}${name}`;
@@ -124,30 +97,6 @@ const shownCategories = (groups: ExpenseGroup[]): Set<SpendingCategory> =>
       .slice(0, MAX_CATEGORY_NODES)
       .map((category) => category.category)
   );
-
-export const foldIncomeSources = (sources: IncomeSource[]): IncomeSource[] => {
-  const named = sources
-    .filter((source) => source.name !== null)
-    .toSorted(byValueDescending);
-
-  const shownNamed = named.slice(0, MAX_INCOME_NODES - 1);
-  const folded = [
-    ...named.slice(MAX_INCOME_NODES - 1),
-    ...sources.filter((source) => source.name === null),
-  ];
-
-  if (named.length < MAX_INCOME_NODES || folded.length === 1) {
-    return sources;
-  }
-
-  return [
-    ...shownNamed,
-    {
-      name: null,
-      value: folded.reduce((sum, source) => sum + source.value, 0),
-    },
-  ];
-};
 
 export const toCashFlowSankey = (
   { groups, incomeNodes: allIncomeNodes, moneyLeft }: CashFlowData,

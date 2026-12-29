@@ -1,7 +1,9 @@
 import prisma from "@freenary/db";
-
-import { budgetMonthRuleOf } from "./budget-month";
-import type { BudgetMonthRule, BudgetMonthSetting } from "./budget-month";
+import { budgetMonthRuleOf } from "@freenary/domain/budget-month";
+import type {
+  BudgetMonthRule,
+  BudgetMonthSetting,
+} from "@freenary/domain/budget-month";
 
 export const userBudgetMonthSetting = async (
   userId: string

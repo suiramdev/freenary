@@ -1,3 +1,8 @@
+import {
+  countriesFor,
+  countryMatches,
+  isFullySupportedCountry,
+} from "@freenary/app-model/countries";
 import { Button } from "@freenary/ui/components/button";
 import {
   Combobox,
@@ -13,11 +18,6 @@ import { useMemo } from "react";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { GITHUB_REPO_URL } from "@/shared/config";
-import {
-  countriesFor,
-  countryMatches,
-  isFullySupportedCountry,
-} from "@/shared/lib/countries";
 import { WizardStepHeader } from "@/shared/ui/wizard";
 
 interface CountrySelectionStepProps {

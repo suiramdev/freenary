@@ -1,4 +1,4 @@
-import { CALENDAR_BUDGET_MONTH } from "@freenary/api/lib/budget-month";
+import { CALENDAR_BUDGET_MONTH } from "@freenary/domain/budget-month";
 
 import preview from "#.storybook/preview";
 import { recurring } from "#src/web/pages/budget/fixtures";

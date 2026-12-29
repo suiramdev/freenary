@@ -19,6 +19,7 @@ const PUBLIC_PROCEDURES = [
   "auth.viewer",
   "healthCheck",
   "instance.status",
+  "instance.version",
 ];
 
 const OPERATOR_PROCEDURES = [

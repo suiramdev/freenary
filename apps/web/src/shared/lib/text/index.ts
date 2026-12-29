@@ -2,6 +2,6 @@ export {
   type AmountRange,
   EMPTY_AMOUNT_RANGE,
   parseAmountBound,
-} from "./amount-bound";
-export { merchantName, readableName } from "./merchant-name";
-export { foldForSearch } from "./search-text";
+} from "@freenary/app-model/amount-bound";
+export { merchantName, readableName } from "@freenary/app-model/merchant-name";
+export { foldForSearch } from "@freenary/app-model/search-text";

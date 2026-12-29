@@ -1,5 +1,6 @@
-import { MAX_SAVED_FILTER_NAME_LENGTH } from "@freenary/api/lib/transaction-filters";
-import type { TransactionFilter } from "@freenary/api/lib/transaction-filters";
+import { searchKey } from "@freenary/app-model/transaction-filter-list";
+import { MAX_SAVED_FILTER_NAME_LENGTH } from "@freenary/domain/transaction-filters";
+import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 import { Button } from "@freenary/ui/components/button";
 import { Input } from "@freenary/ui/components/input";
 import {
@@ -15,7 +16,6 @@ import type { FormEvent } from "react";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
-import { searchKey } from "../model/filter-tokens";
 import type { SavedFilter, SavedFilterDraft } from "../model/use-saved-filters";
 
 interface SavedFiltersMenuViewProps {

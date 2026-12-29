@@ -1,4 +1,7 @@
-import { isFailedAnswer } from "@freenary/api/assistant/turn";
+import { assistantAvatarState } from "@freenary/app-model/assistant-avatar-state";
+import { isToolPart } from "@freenary/app-model/assistant-execution";
+import { livenessOf } from "@freenary/app-model/assistant-liveness";
+import { isFailedAnswer } from "@freenary/domain/assistant-turn";
 import type { UIMessage } from "ai";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -8,9 +11,6 @@ import {
 } from "@/features/assistant-chat";
 import { m } from "@/paraglide/messages.js";
 
-import { assistantAvatarState } from "../model/avatar-state";
-import { isToolPart } from "../model/execution";
-import { livenessOf } from "../model/liveness";
 import { AssistantChatView } from "./assistant-chat-view";
 import { AssistantComposer } from "./assistant-composer";
 

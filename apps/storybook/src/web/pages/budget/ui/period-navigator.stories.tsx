@@ -1,9 +1,9 @@
-import type { AggregationMode } from "@freenary/api/lib/aggregation";
+import type { AggregationMode } from "@freenary/domain/aggregation";
 import {
   budgetMonthOfDay,
   budgetMonthRuleOf,
-} from "@freenary/api/lib/budget-month";
-import type { BudgetMonth } from "@freenary/api/lib/budget-month";
+} from "@freenary/domain/budget-month";
+import type { BudgetMonth } from "@freenary/domain/budget-month";
 import { useState } from "react";
 import { fn } from "storybook/test";
 

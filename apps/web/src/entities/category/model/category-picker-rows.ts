@@ -1,14 +1,14 @@
+import type { CategoryRow } from "@freenary/app-model/category-search";
+import { categoryRowMatches } from "@freenary/app-model/category-search";
 import {
   CATEGORY_GROUP_OF,
   categoriesForDirection,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 import type {
   SpendingCategory,
   TransactionDirection,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 
-import type { CategoryRow } from "./category-search";
-import { categoryRowMatches } from "./category-search";
 import { categoryGroupLabel, categoryLabel } from "./taxonomy-labels";
 
 const MATCH_PREFIX = "match:";

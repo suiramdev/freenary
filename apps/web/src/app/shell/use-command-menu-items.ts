@@ -1,8 +1,10 @@
-import { predefinedCategoryAppearance } from "@freenary/api/lib/categories";
+import { dateOf, instantOf } from "@freenary/app-model/date-boundary";
+import { merchantLabel } from "@freenary/app-model/upcoming-payments";
+import { predefinedCategoryAppearance } from "@freenary/domain/categories";
 import {
   CATEGORY_GROUP_OF,
   SPENDING_CATEGORIES,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 import type { CommandMenuItemData } from "@freenary/ui/components/command-menu";
 import { useQuery } from "@tanstack/react-query";
 import { MessagesSparkle } from "kubai-icons-react";
@@ -29,13 +31,11 @@ import { transactionTitle } from "@/entities/budget";
 import { categoryLabel, categoryMenuIcon } from "@/entities/category";
 import { conversationsQueryOptions } from "@/entities/conversation";
 import { dashboardsQueryOptions } from "@/entities/dashboard";
-import { merchantLabel } from "@/entities/recurring";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { client, orpc } from "@/shared/api";
 import { OPERATOR_SETTINGS_SECTIONS, SETTINGS_SECTIONS } from "@/shared/config";
 import { CHART_COLOR_VARS } from "@/shared/lib/chart-colors";
-import { dateOf, instantOf } from "@/shared/lib/date-boundary";
 import { formatCurrency } from "@/shared/lib/format-currency";
 import { kubaiIcon } from "@/shared/lib/kubai-icon";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";

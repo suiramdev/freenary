@@ -1,3 +1,4 @@
+import type { ToolStatus } from "@freenary/app-model/assistant-execution";
 import {
   Accordion,
   AccordionContent,
@@ -24,7 +25,6 @@ import type { ReactNode } from "react";
 import { m } from "@/paraglide/messages.js";
 
 import { formatDuration } from "../lib/format-duration";
-import type { ToolStatus } from "../model/execution";
 import {
   assistantToolPurpose,
   toolParametersOf,

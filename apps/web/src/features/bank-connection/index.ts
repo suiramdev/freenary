@@ -1,4 +1,4 @@
-export type { BankLinking } from "./model/bank-linking";
+export type { BankLinking } from "@freenary/app-model/bank-linking";
 export { rememberLeftOutAccounts } from "./model/left-out-accounts";
 export { type BankInstitution } from "./model/use-bank-connections";
 export { useBankLinking } from "./model/use-bank-linking";

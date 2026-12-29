@@ -1,10 +1,10 @@
 import { afterAll, afterEach, expect, it, setSystemTime } from "bun:test";
 
-import { CALENDAR_BUDGET_MONTH } from "@freenary/api/lib/budget-month";
+import { instantOf } from "@freenary/app-model/date-boundary";
+import { CALENDAR_BUDGET_MONTH } from "@freenary/domain/budget-month";
 import { Temporal } from "temporal-polyfill";
 
 import { bankDayOf, utcDayRangeOf } from "@/shared/lib/calendar-day";
-import { instantOf } from "@/shared/lib/date-boundary";
 
 import { computeDateRange, formatPeriodLabel } from "./period";
 

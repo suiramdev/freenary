@@ -11,7 +11,7 @@ export {
   SYNC_POLL_INTERVAL_MS,
   syncAccountsToEnd,
 } from "./api/sync-accounts";
-export { formatBudgetMonthSpan } from "./model/budget-month-label";
+export { formatBudgetMonthSpan } from "@freenary/app-model/budget-month-label";
 export {
   countsInListTotals,
   exchangeRateOf,
@@ -20,7 +20,7 @@ export {
   originalAmountOf,
   type Transaction,
   transactionTitle,
-} from "./model/transaction";
+} from "@freenary/app-model/transaction";
 export { BudgetMonthField } from "./ui/budget-month-field";
 export { BudgetMonthExample } from "./ui/budget-month-start-input";
 export { CATEGORY_MEDIA_BOX } from "./ui/category-media-box";

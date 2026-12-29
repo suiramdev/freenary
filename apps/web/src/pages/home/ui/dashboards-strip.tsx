@@ -1,3 +1,4 @@
+import { localDayOfDate } from "@freenary/app-model/date-boundary";
 import { Button } from "@freenary/ui/components/button";
 import { Skeleton } from "@freenary/ui/components/skeleton";
 import { Link } from "@tanstack/react-router";
@@ -8,7 +9,6 @@ import type { DashboardSummary } from "@/entities/dashboard";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { recentDateLabel } from "@/shared/lib/calendar-day";
-import { localDayOfDate } from "@/shared/lib/date-boundary";
 import { DashboardThumbnail } from "@/widgets/dashboard";
 
 interface DashboardsStripProps {

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "bun:test";
 
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
+
 import { categoryFromMcc } from "./mcc-categories";
-import type { SpendingCategory } from "./taxonomy";
 
 describe("categoryFromMcc", () => {
   it("reads a listed code", () => {

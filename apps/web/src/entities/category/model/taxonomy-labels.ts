@@ -1,11 +1,8 @@
-import {
-  isCategoryGroup,
-  isSpendingCategory,
-} from "@freenary/api/lib/taxonomy";
+import { isCategoryGroup, isSpendingCategory } from "@freenary/domain/taxonomy";
 import type {
   CategoryGroup,
   SpendingCategory,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 
 import { m } from "@/paraglide/messages.js";
 

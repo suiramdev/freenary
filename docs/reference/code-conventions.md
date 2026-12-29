@@ -38,7 +38,7 @@ Effect is a dependency of the root, `packages/api`, `packages/auth`, `packages/e
   - `systomic/prefer-temporal` with `source: "temporal-polyfill"`: code imports `Temporal` from `temporal-polyfill` rather than reading the global.
   - `systomic/letter-spacing` with `trackings: { tight: "-0.02em" }`, the value `packages/ui/src/styles/globals.css` gives `--tracking-tight`.
 - `settings.systomic` names `@freenary/ui` as the design-system package and lists the stylesheets the class-reading rules load: `src/app/styles/*.css` and `../../packages/ui/src/styles/globals.css`, relative to each package.
-- In `apps/web/**`, `no-restricted-imports` refuses `@freenary/api` imports except `import type` and these modules: `assistant/prompt`, `assistant/tools`, `assistant/turn`, `assistant/ui`, `dashboards/widgets`, `lib/aggregation`, `lib/budget-month`, `lib/budget-profile`, `lib/categories`, `lib/exclusion-scope`, `lib/manual-transaction`, `lib/money`, `lib/public-holidays`, `lib/taxonomy`, `lib/transaction-filters`. The message is: "The web runs this code in the browser: import only the isomorphic @freenary/api modules, or `import type` anything else."
+- In `apps/web/**`, `no-restricted-imports` refuses `@freenary/api` imports except `import type` and two modules: `assistant/prompt` and `assistant/tools`. The message is: "The web runs this code in the browser: take shared logic from @freenary/domain, and `import type` anything from @freenary/api."
 - In `**/*.test.ts` and `**/*.test.tsx`, `oxslop/require-safety-comment-for-type-assertion` is off.
 
 `apps/fumadocs/.oxlintrc.json` is a separate config. It extends `oxslop/presets/all.json` with the same two rule options.
@@ -70,11 +70,12 @@ Spreads the `ultracite/oxfmt` config and adds the agent folders to its `ignorePa
 
 ## Architecture: Feature-Sliced Design
 
-`apps/web` and `apps/fumadocs` each have a `steiger.config.ts` that applies `fsd.configs.recommended` from `@feature-sliced/steiger-plugin`. Their `lint:fsd` script runs `steiger src --fail-on-warnings`; `bun run check:fsd` runs both through Turbo.
+`apps/web`, `apps/mobile` and `apps/fumadocs` each have a `steiger.config.ts` that applies `fsd.configs.recommended` from `@feature-sliced/steiger-plugin`. Their `lint:fsd` script runs `steiger src --fail-on-warnings`; `bun run check:fsd` runs them through Turbo.
 
 | App | Layers in `src/` |
 | --- | --- |
 | `apps/web` | `app`, `pages`, `widgets`, `features`, `entities`, `shared` |
+| `apps/mobile` | `app`, `pages`, `widgets`, `features`, `entities`, `shared` |
 | `apps/fumadocs` | `app`, `pages`, `shared` |
 
 `apps/web/src` also holds generated and framework files outside the layers: `routeTree.gen.ts`, `paraglide/` and `server.ts`. `apps/fumadocs/src` holds `routeTree.gen.ts`.
@@ -85,6 +86,7 @@ Spreads the `ultracite/oxfmt` config and adds the agent folders to its `ignorePa
 | --------------- | ---------------- | ------------------------- |
 | `apps/web`      | `@/*`            | `./src/*`                 |
 | `apps/web`      | `@freenary/ui/*` | `../../packages/ui/src/*` |
+| `apps/mobile`   | `@/*`            | `./src/*`                 |
 | `apps/fumadocs` | `@/*`            | `./src/*`                 |
 | `apps/server`   | `@/*`            | `./src/*`                 |
 | `packages/ui`   | `@freenary/ui/*` | `./src/*`                 |
@@ -127,6 +129,17 @@ The code has no `Effect.gen`, `Effect.runSync`, `Layer`, `Context` services, `Ef
   - `__root.tsx` returns `instance` and `viewer`. On the server it reads them through the server functions `getInstanceSetup` and `getViewer` (`createServerFn` in `apps/web/src/app/api/`), which call `client` with the request's cookie.
   - `login.tsx`, `setup.tsx`, `onboarding.tsx` and `_auth/route.tsx` redirect from those values.
   - `callback/$provider.tsx` (`ssr: false`) exchanges the bank callback through `exchangeCallback`.
+
+## The mobile app
+
+- `apps/mobile/src/app/routes` holds one file per route, read by Expo Router. Each re-exports a page of `src/pages`, so `oxslop/no-reexport-only-modules` is off there. `src/app/navigation/root-layout.tsx` lists the screens and how each opens. A page under `(tabs)/(home,wealth,more)` opens inside the current tab, with the tab bar. A page under `(over)` covers the tab bar. The same page is in both when a dashboard or a conversation can open it.
+- In `apps/mobile/**`, `no-restricted-imports` refuses every `@freenary/api` import except `import type`. Shared logic comes from `@freenary/domain` and `@freenary/app-model`.
+- `systomic/no-hardcoded-values` is off: React Native has no CSS variables. Colours come from `useColors()` in `@/shared/theme`, built from `src/shared/config/tokens.ts`.
+- `src/app/polyfills` adds what Hermes, the JavaScript engine, lacks: most of `Intl` (English and French only), `crypto.randomUUID`, `Array.prototype.toSorted` and `Intl.DateTimeFormat.prototype.formatRange`.
+- A file ending in `.ios.tsx` replaces the file of the same name on iOS.
+- A function passed as `headerLeft` or `headerRight` has a lower-case name, such as `renderEditButton`. The navigator calls it as a function, and React Compiler would treat a capitalised one as a component.
+- A query keeps its last answer on the phone unless it sets `meta: { keepOffline: false }`. `accountPreferences` in `@/shared/lib/preferences` holds the choices that sign-out erases.
+- The mobile app has no Storybook: Storybook renders in a browser and the components are native.
 
 ## Shared UI
 

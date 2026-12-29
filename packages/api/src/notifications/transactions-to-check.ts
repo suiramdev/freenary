@@ -1,5 +1,7 @@
 import prisma from "@freenary/db";
 import type { Prisma } from "@freenary/db";
+import { CASH_FLOW_ACCOUNT_TYPES } from "@freenary/domain/account-types";
+import { dateFromInstant, instantFromDate } from "@freenary/domain/temporal";
 import { Effect } from "effect";
 import { Temporal } from "temporal-polyfill";
 
@@ -9,8 +11,6 @@ import type {
   ResolutionResult,
   ResolutionStage,
 } from "../categorisation/types";
-import { CASH_FLOW_ACCOUNT_TYPES } from "../lib/account-types";
-import { dateFromInstant, instantFromDate } from "../lib/temporal";
 import { NOTIFICATION_TYPES } from "./types";
 
 const CLASSIFIER_STAGES = [

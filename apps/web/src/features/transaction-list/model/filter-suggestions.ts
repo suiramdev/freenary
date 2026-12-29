@@ -1,26 +1,3 @@
-import { CATEGORY_GROUPS, categoriesInGroup } from "@freenary/api/lib/taxonomy";
-import {
-  AMOUNT_FILTER_OPERATORS,
-  EXCLUSION_FILTER_VALUES,
-  LIST_FILTER_OPERATORS,
-  MAX_FILTER_AMOUNT_MINOR_UNITS,
-  MAX_TRANSACTION_FILTERS,
-  TRANSACTION_FILTER_FIELDS,
-} from "@freenary/api/lib/transaction-filters";
-import type {
-  AmountFilterOperator,
-  CategoryFilterValue,
-  ExclusionFilterValue,
-  ListFilterOperator,
-  TransactionFilter,
-  TransactionFilterField,
-} from "@freenary/api/lib/transaction-filters";
-
-import { categoryRowMatches } from "@/entities/category";
-import { m } from "@/paraglide/messages.js";
-import { formatCurrency } from "@/shared/lib/format-currency";
-import { foldForSearch } from "@/shared/lib/text";
-
 import type {
   AccountDraft,
   AmountDraft,
@@ -28,11 +5,34 @@ import type {
   CompanyDraft,
   ExclusionDraft,
   FilterDraft,
-} from "./filter-draft";
+} from "@freenary/app-model/filter-draft";
+import { canAddFilter } from "@freenary/app-model/transaction-filter-list";
+import { CATEGORY_GROUPS, categoriesInGroup } from "@freenary/domain/taxonomy";
+import {
+  AMOUNT_FILTER_OPERATORS,
+  EXCLUSION_FILTER_VALUES,
+  LIST_FILTER_OPERATORS,
+  MAX_FILTER_AMOUNT_MINOR_UNITS,
+  MAX_TRANSACTION_FILTERS,
+  TRANSACTION_FILTER_FIELDS,
+} from "@freenary/domain/transaction-filters";
+import type {
+  AmountFilterOperator,
+  CategoryFilterValue,
+  ExclusionFilterValue,
+  ListFilterOperator,
+  TransactionFilter,
+  TransactionFilterField,
+} from "@freenary/domain/transaction-filters";
+
+import { categoryRowMatches } from "@/entities/category";
+import { m } from "@/paraglide/messages.js";
+import { formatCurrency } from "@/shared/lib/format-currency";
+import { foldForSearch } from "@/shared/lib/text";
+
 import {
   AMOUNT_OPERATOR_LABELS,
   AMOUNT_OPERATOR_SYMBOLS,
-  canAddFilter,
   categoryValueLabel,
   exclusionValueLabel,
   FILTER_FIELD_LABELS,

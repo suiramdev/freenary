@@ -1,4 +1,12 @@
-import type { BudgetMonthRule } from "@freenary/api/lib/budget-month";
+import { localDateOf } from "@freenary/app-model/date-boundary";
+import { budgetTotalsOf } from "@freenary/app-model/home-hero";
+import { monthTrendOf } from "@freenary/app-model/month-trend";
+import {
+  investedMinorOf,
+  PROJECTION_MONTHS,
+  projectNetWorth,
+} from "@freenary/app-model/net-worth-projection";
+import type { BudgetMonthRule } from "@freenary/domain/budget-month";
 import { Area, AreaChart } from "@freenary/ui/components/charts/area-chart";
 import { Band } from "@freenary/ui/components/charts/band";
 import { Grid } from "@freenary/ui/components/charts/grid";
@@ -12,12 +20,10 @@ import type { Temporal } from "temporal-polyfill";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { CHART_COLOR_VARS } from "@/shared/lib/chart-colors";
-import { localDateOf } from "@/shared/lib/date-boundary";
 import { formatCurrency } from "@/shared/lib/format-currency";
 import { ValueTabs } from "@/shared/ui/value-tabs";
 import {
   HeadlineAmount,
-  spendingPace,
   WidgetCard,
   WidgetEmpty,
   WidgetError,
@@ -30,12 +36,6 @@ import type {
   Overview,
   WidgetQuery,
 } from "@/widgets/dashboard";
-
-import { accountKindOf, budgetTotalsOf } from "../model/home-hero";
-import {
-  PROJECTION_MONTHS,
-  projectNetWorth,
-} from "../model/net-worth-projection";
 
 type TrendView = "month" | "next";
 
@@ -105,42 +105,28 @@ export const ThisMonthView = ({
     return null;
   }
 
-  const pace = spendingPace(
-    current.data.periods,
-    previous.data.periods,
+  const { end, projectedMinor, rows, start, todayIndex } = monthTrendOf({
+    current: current.data,
+    previous: previous.data,
+    rule,
     today,
-    rule
-  );
+  });
 
   const { currency } = current.data;
-  const elapsed = pace.points.length;
-  const dailyRate = elapsed > 0 ? pace.currentToDateMinor / elapsed : 0;
-  const projectedMinor = Math.round(dailyRate * pace.monthDays);
   const plannedMinor = budget.data
     ? budgetTotalsOf(budget.data.categories)?.plannedMinor
     : undefined;
 
-  const start = today.subtract({ days: elapsed - 1 });
-  const end = start.add({ days: pace.monthDays - 1 });
-  const rows = pace.previousByDay.map((previousMinor, index) => {
-    const day = start.add({ days: index });
+  const chartRows = rows.map(({ currentMinor, date, previousMinor }) => ({
+    budgetMinor: plannedMinor ?? 0,
+    currentMinor,
+    date: localDateOf(date),
+    previousMinor,
+  }));
 
-    return {
-      budgetMinor: plannedMinor ?? 0,
-      currentMinor:
-        index < elapsed
-          ? (pace.points[index]?.currentMinor ?? 0)
-          : Math.round(
-              pace.currentToDateMinor + dailyRate * (index + 1 - elapsed)
-            ),
-      date: localDateOf(day),
-      previousMinor,
-    };
-  });
-
-  const labels = rows.map((_row, index) =>
-    index === 0 || index === elapsed - 1 || index === rows.length - 1
-      ? start.add({ days: index }).toLocaleString(getLocale(), DAY_LABEL)
+  const labels = rows.map(({ date }, index) =>
+    index === 0 || index === todayIndex || index === rows.length - 1
+      ? date.toLocaleString(getLocale(), DAY_LABEL)
       : ""
   );
 
@@ -163,12 +149,12 @@ export const ThisMonthView = ({
         <AreaChart
           aspectRatio="auto"
           className="h-56 w-full"
-          data={rows}
+          data={chartRows}
           margin={CHART_MARGIN}
         >
           <Grid horizontal />
           <Area
-            dashFromIndex={elapsed - 1}
+            dashFromIndex={todayIndex}
             dataKey="currentMinor"
             fill={CURRENT_COLOR}
             fillOpacity={0.12}
@@ -254,21 +240,7 @@ export const NextMonthsView = ({
   }
 
   const completed = cashFlow.data.periods.slice(0, -1);
-  const investedMinor = overview.data.accounts
-    .filter(
-      (account) => !account.excluded && accountKindOf(account) === "invest"
-    )
-    .reduce(
-      (sum, account) =>
-        sum +
-        account.balances.reduce(
-          (total, held) => total + (held.convertedBalanceMinor ?? 0),
-          0
-        ) +
-        (account.balances.length === 0 ? (account.balanceMinor ?? 0) : 0),
-      0
-    );
-
+  const investedMinor = investedMinorOf(overview.data.accounts);
   const projection = projectNetWorth({
     history: history.data.points,
     investedMinor,

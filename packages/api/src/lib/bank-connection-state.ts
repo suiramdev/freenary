@@ -1,5 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
+import { BANK_CONNECTION_RETURN_TARGETS } from "@freenary/domain/bank-connection";
+import type { BankConnectionReturnTarget } from "@freenary/domain/bank-connection";
 import { z } from "zod";
 
 import type { ProviderInstitution } from "../providers/types";
@@ -14,11 +16,6 @@ export interface BankConnectionStateInput {
   readonly secret: string;
   readonly userId: string;
 }
-
-export const BANK_CONNECTION_RETURN_TARGETS = [
-  "onboarding",
-  "settings",
-] as const;
 
 const bankConnectionStateSchema = z.object({
   connectionId: z.string().optional(),
@@ -35,9 +32,6 @@ const bankConnectionStateSchema = z.object({
 });
 
 export type BankConnectionState = z.infer<typeof bankConnectionStateSchema>;
-
-export type BankConnectionReturnTarget =
-  (typeof BANK_CONNECTION_RETURN_TARGETS)[number];
 
 const computeHmac = (payload: string, userId: string, secret: string): string =>
   createHmac("sha256", secret).update(`${userId}:${payload}`).digest("hex");

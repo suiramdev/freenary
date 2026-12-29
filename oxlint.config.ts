@@ -44,6 +44,9 @@ export default defineConfig(
         ".windsurf/**",
         "packages/ui/**",
         "apps/web/src/paraglide/**",
+        "apps/mobile/src/paraglide/**",
+        "apps/mobile/ios/**",
+        "apps/mobile/android/**",
         "lint/plugins/**",
       ],
       jsPlugins: [
@@ -70,7 +73,13 @@ export default defineConfig(
       ],
       overrides: [
         {
-          files: ["apps/web/src/**", "packages/api/src/**"],
+          files: [
+            "apps/web/src/**",
+            "packages/api/src/**",
+            "packages/app-model/src/**",
+            "packages/domain/src/**",
+            "apps/mobile/src/**",
+          ],
           rules: {
             "freenary/no-local-calendar-math": [
               "error",
@@ -83,7 +92,7 @@ export default defineConfig(
             "**/*.test.ts",
             "**/*.test.tsx",
             "apps/web/src/shared/lib/calendar-day/**",
-            "packages/api/src/lib/budget-month.ts",
+            "packages/domain/src/budget-month.ts",
           ],
           rules: {
             "freenary/no-local-calendar-math": "off",
@@ -122,6 +131,32 @@ export default defineConfig(
           },
         },
         {
+          files: ["apps/mobile/src/app/routes/**"],
+          rules: {
+            "oxslop/no-reexport-only-modules": "off",
+          },
+        },
+        {
+          files: ["apps/mobile/**"],
+          rules: {
+            "no-restricted-imports": [
+              "error",
+              {
+                patterns: [
+                  {
+                    allowTypeImports: true,
+                    group: ["@freenary/api", "@freenary/api/**"],
+                    message:
+                      "The app runs on a phone: take shared logic from @freenary/domain, and `import type` anything from @freenary/api.",
+                  },
+                ],
+              },
+            ],
+            "react/style-prop-object": ["error", { allow: ["StatusBar"] }],
+            "systomic/no-hardcoded-values": "off",
+          },
+        },
+        {
           files: ["apps/web/**"],
           rules: {
             "no-restricted-imports": [
@@ -134,28 +169,10 @@ export default defineConfig(
                       "@freenary/api",
                       "@freenary/api/**",
                       "!@freenary/api/assistant/prompt",
-                      "!@freenary/api/assistant/subscription/providers",
                       "!@freenary/api/assistant/tools",
-                      "!@freenary/api/assistant/turn",
-                      "!@freenary/api/assistant/ui",
-                      "!@freenary/api/dashboards/widgets",
-                      "!@freenary/api/lib/account-name",
-                      "!@freenary/api/lib/aggregation",
-                      "!@freenary/api/lib/budget-month",
-                      "!@freenary/api/lib/budget-profile",
-                      "!@freenary/api/lib/categories",
-                      "!@freenary/api/lib/exclusion-scope",
-                      "!@freenary/api/lib/manual-transaction",
-                      "!@freenary/api/lib/money",
-                      "!@freenary/api/lib/number-format",
-                      "!@freenary/api/lib/public-holidays",
-                      "!@freenary/api/lib/savings-goals",
-                      "!@freenary/api/lib/taxonomy",
-                      "!@freenary/api/lib/transaction-filters",
-                      "!@freenary/api/lib/version",
                     ],
                     message:
-                      "The web runs this code in the browser: import only the isomorphic @freenary/api modules, or `import type` anything else.",
+                      "The web runs this code in the browser: take shared logic from @freenary/domain, and `import type` anything from @freenary/api.",
                   },
                 ],
               },
@@ -170,7 +187,7 @@ export default defineConfig(
         },
         {
           files: [
-            "packages/api/src/lib/number-format.ts",
+            "packages/domain/src/number-format.ts",
             "**/*.test.ts",
             "**/*.test.tsx",
           ],

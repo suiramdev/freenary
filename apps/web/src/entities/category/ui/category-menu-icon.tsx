@@ -1,4 +1,4 @@
-import type { CategoryAppearance } from "@freenary/api/lib/categories";
+import type { CategoryAppearance } from "@freenary/domain/categories";
 import type { IconComponent } from "@freenary/ui/lib/icon-context";
 import { cn } from "@freenary/ui/lib/utils";
 

@@ -1,5 +1,5 @@
 const MESSAGE =
-  "Use numberFormat from @freenary/api/lib/number-format: it caches one Intl.NumberFormat per locale and options instead of rebuilding it on every call.";
+  "Use numberFormat from @freenary/domain/number-format: it caches one Intl.NumberFormat per locale and options instead of rebuilding it on every call.";
 
 const isIntlNumberFormat = (callee) =>
   callee.type === "MemberExpression" &&

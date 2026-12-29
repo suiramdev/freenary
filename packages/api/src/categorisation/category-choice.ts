@@ -1,7 +1,7 @@
 import type { Prisma, TransactionClient } from "@freenary/db";
+import { INTERNAL_TRANSFER_CATEGORY } from "@freenary/domain/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 
-import { INTERNAL_TRANSFER_CATEGORY } from "../lib/taxonomy";
-import type { SpendingCategory } from "../lib/taxonomy";
 import {
   rememberCounterpartyFor,
   releaseInferredSiblings,

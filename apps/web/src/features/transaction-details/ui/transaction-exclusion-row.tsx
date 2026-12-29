@@ -1,4 +1,4 @@
-import { INTERNAL_TRANSFER_CATEGORY } from "@freenary/api/lib/taxonomy";
+import { INTERNAL_TRANSFER_CATEGORY } from "@freenary/domain/taxonomy";
 import { Button } from "@freenary/ui/components/button";
 import {
   DropdownContent,

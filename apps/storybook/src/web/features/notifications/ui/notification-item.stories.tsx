@@ -1,7 +1,7 @@
+import type { NotificationEntry } from "@freenary/app-model/notification-groups";
 import { fn } from "storybook/test";
 
 import preview from "#.storybook/preview";
-import type { NotificationEntry } from "@/features/notifications/model/notification-groups";
 import {
   NotificationBundle,
   NotificationItem,

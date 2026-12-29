@@ -1,4 +1,4 @@
-import type { BudgetMonthSetting } from "@freenary/api/lib/budget-month";
+import type { BudgetMonthSetting } from "@freenary/domain/budget-month";
 import { Skeleton } from "@freenary/ui/components/skeleton";
 
 import { BudgetMonthExample, BudgetMonthField } from "@/entities/budget";

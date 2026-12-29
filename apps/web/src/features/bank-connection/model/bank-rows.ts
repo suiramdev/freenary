@@ -1,7 +1,8 @@
+import { countryName } from "@freenary/app-model/countries";
+
 import { ACCOUNT_TYPE_LABELS } from "@/entities/account";
 import { m } from "@/paraglide/messages.js";
 import type { Locale } from "@/paraglide/runtime.js";
-import { countryName } from "@/shared/lib/countries";
 
 import type { BankConnection, BankInstitution } from "./use-bank-connections";
 

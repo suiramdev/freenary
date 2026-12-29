@@ -1,4 +1,4 @@
-import { numberFormat } from "@freenary/api/lib/number-format";
+import { numberFormat } from "@freenary/domain/number-format";
 import { PieChart } from "@freenary/ui/components/charts/pie-chart";
 import { PieSlice } from "@freenary/ui/components/charts/pie-slice";
 import { cn } from "@freenary/ui/lib/utils";

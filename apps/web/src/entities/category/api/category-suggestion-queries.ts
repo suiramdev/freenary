@@ -1,4 +1,4 @@
-import type { TransactionDirection } from "@freenary/api/lib/taxonomy";
+import type { TransactionDirection } from "@freenary/domain/taxonomy";
 
 import { orpc } from "@/shared/api";
 

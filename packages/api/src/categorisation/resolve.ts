@@ -1,12 +1,12 @@
-import { Data, Effect, Match, Option } from "effect";
-import { Temporal } from "temporal-polyfill";
-
-import type { SpendingCategory } from "../lib/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import {
   categoryDirection,
   INTERNAL_TRANSFER_CATEGORY,
   isSpendingCategory,
-} from "../lib/taxonomy";
+} from "@freenary/domain/taxonomy";
+import { Data, Effect, Match, Option } from "effect";
+import { Temporal } from "temporal-polyfill";
+
 import { classificationInputFrom } from "./classifier/payload";
 import {
   classificationSignature,

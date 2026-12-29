@@ -1,9 +1,8 @@
+import { bankLinkingOf } from "@freenary/app-model/bank-linking";
+import type { BankLinking } from "@freenary/app-model/bank-linking";
 import { useQuery } from "@tanstack/react-query";
 
 import { orpc } from "@/shared/api";
-
-import { bankLinkingOf } from "./bank-linking";
-import type { BankLinking } from "./bank-linking";
 
 export const useBankLinking = (): BankLinking => {
   const availability = useQuery(

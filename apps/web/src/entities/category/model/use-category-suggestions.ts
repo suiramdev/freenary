@@ -1,7 +1,7 @@
 import type {
   SpendingCategory,
   TransactionDirection,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 import { useQuery } from "@tanstack/react-query";
 
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";

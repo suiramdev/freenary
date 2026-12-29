@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
-import type { SpendingCategory } from "../lib/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
+
 import { deterministicCategory, wrongDirection } from "./deterministic";
 import type { CategoriseInput } from "./types";
 

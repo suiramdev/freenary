@@ -1,9 +1,10 @@
-import { isCalendarBudgetMonth } from "@freenary/api/lib/budget-month";
+import { localDateOf, localDayOfDate } from "@freenary/app-model/date-boundary";
+import { isCalendarBudgetMonth } from "@freenary/domain/budget-month";
 import type {
   BudgetMonth,
   BudgetMonthRange,
   BudgetMonthRule,
-} from "@freenary/api/lib/budget-month";
+} from "@freenary/domain/budget-month";
 import { Button } from "@freenary/ui/components/button";
 import { DatePicker } from "@freenary/ui/components/date-picker";
 import {
@@ -19,7 +20,6 @@ import { Temporal } from "temporal-polyfill";
 import { formatBudgetMonthSpan } from "@/entities/budget";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-import { localDateOf, localDayOfDate } from "@/shared/lib/date-boundary";
 import { useHoverIntent } from "@/shared/ui/list-controls";
 import { ValueTabs } from "@/shared/ui/value-tabs";
 

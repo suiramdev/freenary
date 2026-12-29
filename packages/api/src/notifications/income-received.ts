@@ -1,10 +1,10 @@
 import prisma from "@freenary/db";
 import type { Prisma } from "@freenary/db";
+import { CASH_FLOW_ACCOUNT_TYPES } from "@freenary/domain/account-types";
+import { dateFromInstant } from "@freenary/domain/temporal";
 import { Effect } from "effect";
 import type { Temporal } from "temporal-polyfill";
 
-import { CASH_FLOW_ACCOUNT_TYPES } from "../lib/account-types";
-import { dateFromInstant } from "../lib/temporal";
 import { NOTIFICATION_TYPES } from "./types";
 
 export const incomeReceivedWhere = (

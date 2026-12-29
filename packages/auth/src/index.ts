@@ -1,6 +1,8 @@
 import { apiKey } from "@better-auth/api-key";
+import { expo } from "@better-auth/expo";
 import { passkey } from "@better-auth/passkey";
 import prisma from "@freenary/db";
+import { MOBILE_APP_ORIGIN } from "@freenary/domain/mobile-app";
 import { isEmailEnabled } from "@freenary/email";
 import { env } from "@freenary/env/server";
 import { claimForFirstSession } from "@freenary/instance-config";
@@ -90,6 +92,7 @@ const buildPlugins = (): BetterAuthPlugin[] => {
       requireName: true,
     }),
     reauth(),
+    expo(),
   ];
 
   if (isEmailEnabled) {
@@ -254,7 +257,11 @@ export const createAuth = () =>
 
     socialProviders,
 
-    trustedOrigins: [env.CORS_ORIGIN, ...appleTrustedOrigins],
+    trustedOrigins: [
+      env.CORS_ORIGIN,
+      MOBILE_APP_ORIGIN,
+      ...appleTrustedOrigins,
+    ],
 
     user: {
       additionalFields: USER_ADDITIONAL_FIELDS,

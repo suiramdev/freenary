@@ -1,7 +1,8 @@
+import type { SpendSplit } from "@freenary/app-model/recurring";
+
 import { m } from "@/paraglide/messages.js";
 import { CHART_COLOR_VARS } from "@/shared/lib/chart-colors";
 
-import type { SpendSplit } from "../model/recurring";
 import { SplitDonutChart } from "./split-donut-chart";
 
 interface RecurringSplitChartProps {

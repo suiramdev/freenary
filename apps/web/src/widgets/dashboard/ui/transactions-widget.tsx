@@ -1,4 +1,4 @@
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import { useState } from "react";
 import type { Temporal } from "temporal-polyfill";
 

@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import { Temporal } from "temporal-polyfill";
 
-import type { SpendingCategory } from "../lib/taxonomy";
 import type {
   CachedClassification,
   ClassificationRecord,

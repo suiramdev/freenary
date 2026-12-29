@@ -1,4 +1,4 @@
-import type { SpendingCategory } from "../../src/lib/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 
 export const OSM_TAG_TO_CATEGORY = {
   "amenity=atm": "cash-withdrawal",

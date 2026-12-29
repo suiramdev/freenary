@@ -1,6 +1,5 @@
+import { fromMinor, toMinor } from "@freenary/domain/money";
 import { Temporal } from "temporal-polyfill";
-
-import { fromMinor, toMinor } from "../lib/money";
 
 export const REFERENCE_CURRENCY = "EUR";
 

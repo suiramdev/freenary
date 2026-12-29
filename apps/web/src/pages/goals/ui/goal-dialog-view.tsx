@@ -1,4 +1,4 @@
-import { SAVING_CATEGORIES } from "@freenary/api/lib/savings-goals";
+import { SAVING_CATEGORIES } from "@freenary/domain/account-types";
 import { Button } from "@freenary/ui/components/button";
 import { Checkbox } from "@freenary/ui/components/checkbox";
 import {

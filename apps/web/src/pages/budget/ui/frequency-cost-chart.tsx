@@ -1,3 +1,4 @@
+import type { FrequencyRow } from "@freenary/app-model/recurring";
 import { Bar } from "@freenary/ui/components/charts/bar";
 import { BarChart } from "@freenary/ui/components/charts/bar-chart";
 import { BarYAxis } from "@freenary/ui/components/charts/bar-y-axis";
@@ -8,8 +9,6 @@ import { z } from "zod";
 import { m } from "@/paraglide/messages.js";
 import { CHART_COLOR_VARS } from "@/shared/lib/chart-colors";
 import { formatCurrency } from "@/shared/lib/format-currency";
-
-import type { FrequencyRow } from "../model/recurring";
 
 interface FrequencyCostChartProps {
   currency: string;

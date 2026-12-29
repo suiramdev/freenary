@@ -119,6 +119,19 @@
       automerge: false,
     },
     {
+      description: "Expo fixes the version of React Native and of every native module for an SDK, and CI builds no native app, so these wait for a review and `expo install --check`",
+      groupName: "expo",
+      matchFileNames: ["apps/mobile/package.json"],
+      matchPackageNames: [
+        "expo",
+        "expo-**",
+        "@expo/**",
+        "react-native",
+        "react-native-**",
+      ],
+      automerge: false,
+    },
+    {
       description: "The workflow actions move together",
       matchManagers: ["github-actions"],
       groupName: "github actions",

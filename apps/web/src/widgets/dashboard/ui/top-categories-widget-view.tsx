@@ -1,7 +1,12 @@
-import { predefinedCategoryAppearance } from "@freenary/api/lib/categories";
-import { numberFormat } from "@freenary/api/lib/number-format";
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
-import type { TransactionFilter } from "@freenary/api/lib/transaction-filters";
+import {
+  topCategories,
+  unsortedSpendMinor,
+} from "@freenary/app-model/dashboard-finance";
+import type { CategoryShare } from "@freenary/app-model/dashboard-finance";
+import { predefinedCategoryAppearance } from "@freenary/domain/categories";
+import { numberFormat } from "@freenary/domain/number-format";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
+import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 import { Skeleton } from "@freenary/ui/components/skeleton";
 import { Link } from "@tanstack/react-router";
 
@@ -15,8 +20,6 @@ import { getLocale } from "@/paraglide/runtime.js";
 import { formatCurrency } from "@/shared/lib/format-currency";
 import { UnconvertedNote } from "@/shared/ui/unconverted-note";
 
-import { topCategories, unsortedSpendMinor } from "../model/finance";
-import type { CategoryShare } from "../model/finance";
 import type { WidgetQuery } from "../model/widget-query";
 import {
   WidgetAction,

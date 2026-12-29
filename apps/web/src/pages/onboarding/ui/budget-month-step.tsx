@@ -1,4 +1,4 @@
-import type { BudgetMonthSetting } from "@freenary/api/lib/budget-month";
+import type { BudgetMonthSetting } from "@freenary/domain/budget-month";
 import { Button } from "@freenary/ui/components/button";
 import { useIcon } from "@freenary/ui/lib/icon-context";
 import { ArrowRightIcon } from "kubai-icons-react/line";

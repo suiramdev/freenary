@@ -1,5 +1,6 @@
+import { recurringInsights } from "@freenary/app-model/recurring";
+
 import preview from "#.storybook/preview";
-import { recurringInsights } from "@/pages/budget/model/recurring";
 import { RecurringInsights } from "@/pages/budget/ui/recurring-insights";
 
 import { recurring, today } from "../fixtures";

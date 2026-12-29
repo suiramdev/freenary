@@ -1,13 +1,13 @@
-import { Temporal } from "temporal-polyfill";
-
-import type { Converter } from "../fx/converter";
-import type { ProviderAccountType } from "../providers/types";
-import type { AssetClass } from "./account-types";
+import type { AssetClass } from "@freenary/domain/account-types";
 import {
   ASSET_CLASSES,
   accountTypeRule,
   signedBalanceOf,
-} from "./account-types";
+} from "@freenary/domain/account-types";
+import type { ProviderAccountType } from "@freenary/domain/provider-account-types";
+import { Temporal } from "temporal-polyfill";
+
+import type { Converter } from "../fx/converter";
 import { accountsSummary, balancesOf } from "./accounts-summary";
 import type { HeldBalance } from "./accounts-summary";
 

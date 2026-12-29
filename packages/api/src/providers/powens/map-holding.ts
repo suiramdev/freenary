@@ -1,4 +1,5 @@
-import { toMinor } from "../../lib/money";
+import { toMinor } from "@freenary/domain/money";
+
 import type { ProviderHolding } from "../types";
 import type { PowensInvestment } from "./client";
 import { isReported } from "./client";

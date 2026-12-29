@@ -1,4 +1,10 @@
-import { numberFormat } from "@freenary/api/lib/number-format";
+import type {
+  SyncPhase,
+  SyncProgress,
+  SyncProgressDetail,
+} from "@freenary/app-model/sync-progress";
+import { syncProgressShape } from "@freenary/app-model/sync-progress";
+import { numberFormat } from "@freenary/domain/number-format";
 import { Progress } from "@freenary/ui/components/progress";
 import { useEffect } from "react";
 import { toast } from "sonner";
@@ -6,12 +12,6 @@ import { toast } from "sonner";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
-import type {
-  SyncPhase,
-  SyncProgress,
-  SyncProgressDetail,
-} from "./sync-progress";
-import { syncProgressShape } from "./sync-progress";
 import { useAccountSync } from "./use-account-sync";
 
 const SYNC_TOAST_ID = "account-sync-progress";

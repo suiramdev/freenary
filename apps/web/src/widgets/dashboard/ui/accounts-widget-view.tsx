@@ -1,3 +1,4 @@
+import type { Overview } from "@freenary/app-model/dashboard-outputs";
 import { Skeleton } from "@freenary/ui/components/skeleton";
 import { Link } from "@tanstack/react-router";
 
@@ -8,7 +9,6 @@ import {
 } from "@/entities/account";
 import { m } from "@/paraglide/messages.js";
 
-import type { Overview } from "../model/outputs";
 import type { WidgetQuery } from "../model/widget-query";
 import {
   WidgetCard,

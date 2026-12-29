@@ -1,4 +1,12 @@
 import {
+  annualCostMinor,
+  monthlyEquivalentMinor,
+  UPCOMING_HORIZON_DAYS,
+} from "@freenary/app-model/recurring";
+import type { RecurrenceKind } from "@freenary/app-model/recurring";
+import { merchantLabel } from "@freenary/app-model/upcoming-payments";
+import type { RecurringItem } from "@freenary/app-model/upcoming-payments";
+import {
   Empty,
   EmptyDescription,
   EmptyHeader,
@@ -20,8 +28,6 @@ import { RepeatIcon } from "kubai-icons-react/line";
 import type { Temporal } from "temporal-polyfill";
 
 import { categoryLabel } from "@/entities/category";
-import { merchantLabel } from "@/entities/recurring";
-import type { RecurringItem } from "@/entities/recurring";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { bankDayOf, dayDelta } from "@/shared/lib/calendar-day";
@@ -33,12 +39,6 @@ import {
   sectionEmptyLabel,
   sectionLabel,
 } from "../model/recurrence-labels";
-import {
-  annualCostMinor,
-  monthlyEquivalentMinor,
-  UPCOMING_HORIZON_DAYS,
-} from "../model/recurring";
-import type { RecurrenceKind } from "../model/recurring";
 import { ConfidenceBadge } from "./recurrence-badge";
 
 interface RecurringTableProps {

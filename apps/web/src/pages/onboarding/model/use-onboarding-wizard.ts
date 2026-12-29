@@ -1,8 +1,13 @@
 import {
+  defaultHistoryChoice,
+  transactionsFromOf,
+} from "@freenary/app-model/transactions-from";
+import type { HistoryChoice } from "@freenary/app-model/transactions-from";
+import {
   DEFAULT_BUDGET_MONTH_ANCHOR,
   DEFAULT_BUDGET_MONTH_START_DAY,
-} from "@freenary/api/lib/budget-month";
-import type { BudgetMonthSetting } from "@freenary/api/lib/budget-month";
+} from "@freenary/domain/budget-month";
+import type { BudgetMonthSetting } from "@freenary/domain/budget-month";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -27,8 +32,6 @@ import {
   shownStep,
 } from "./steps";
 import type { OnboardingStep } from "./steps";
-import { defaultHistoryChoice, transactionsFromOf } from "./transactions-from";
-import type { HistoryChoice } from "./transactions-from";
 
 export const useOnboardingWizard = (bankLinking: BankLinking) => {
   const navigate = useNavigate();

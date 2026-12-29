@@ -1,9 +1,9 @@
 import {
   MAX_AMOUNT_MINOR_UNITS,
   MAX_BUDGET_LINE_LABEL_LENGTH,
-} from "@freenary/api/lib/budget-profile";
-import type { CategoryEntry } from "@freenary/api/lib/categories";
-import { toMinor } from "@freenary/api/lib/money";
+} from "@freenary/domain/budget-profile";
+import type { CategoryEntry } from "@freenary/domain/categories";
+import { toMinor } from "@freenary/domain/money";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";

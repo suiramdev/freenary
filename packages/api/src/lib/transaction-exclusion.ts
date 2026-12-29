@@ -1,8 +1,13 @@
 import prisma from "@freenary/db";
 import type { Prisma } from "@freenary/db";
-
-import { EXCLUSION_OF_SCOPE, exclusionReasonOf } from "./exclusion-scope";
-import type { ExclusionScope, TransactionExclusion } from "./exclusion-scope";
+import {
+  EXCLUSION_OF_SCOPE,
+  exclusionReasonOf,
+} from "@freenary/domain/exclusion-scope";
+import type {
+  ExclusionScope,
+  TransactionExclusion,
+} from "@freenary/domain/exclusion-scope";
 
 export const exclusionAfter = (
   current: TransactionExclusion | null,

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "bun:test";
 
+import { CODEMODE_TOOL_NAME } from "@freenary/domain/assistant-tool-names";
+import { dateFromIsoString } from "@freenary/domain/temporal";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { z } from "zod";
 
 import type { CodemodeToolOptions } from "../assistant/codemode";
-import { CODEMODE_TOOL_NAME } from "../assistant/tools";
-import { dateFromIsoString } from "../lib/temporal";
 import { createFreenaryMcpServer, MCP_TOOL_ANNOTATIONS } from "./server";
 import type { McpToolApi } from "./tools";
 import { mcpTools } from "./tools";
@@ -169,6 +169,7 @@ const api: McpToolApi = {
         totals: null,
         transactions: [
           {
+            accountId: "account",
             amount: -1250,
             category: "groceries",
             counterpartyName: "Market",
@@ -444,6 +445,7 @@ describe("createFreenaryMcpServer", () => {
       totals: null,
       transactions: [
         {
+          accountId: "account",
           amount: "-12.50",
           exchangeFee: "0.25",
           id: "tx_1",

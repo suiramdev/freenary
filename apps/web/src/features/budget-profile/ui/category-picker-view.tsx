@@ -1,5 +1,5 @@
-import type { CategoryEntry } from "@freenary/api/lib/categories";
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
+import type { CategoryEntry } from "@freenary/domain/categories";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import { Button } from "@freenary/ui/components/button";
 import { useIcon } from "@freenary/ui/lib/icon-context";
 import { cn } from "@freenary/ui/lib/utils";

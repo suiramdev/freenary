@@ -1,9 +1,9 @@
-import { customCategoryKey } from "@freenary/api/lib/categories";
-import type { CategoryEntry } from "@freenary/api/lib/categories";
+import { customCategoryKey } from "@freenary/domain/categories";
+import type { CategoryEntry } from "@freenary/domain/categories";
 import {
   CATEGORY_GROUP_FALLBACKS,
   isCategoryGroup,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 import {
   Accordion,
   AccordionContent,

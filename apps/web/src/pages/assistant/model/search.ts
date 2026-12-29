@@ -1,4 +1,4 @@
-import { MAX_QUESTION_CHARS } from "@freenary/api/assistant/turn";
+import { MAX_QUESTION_CHARS } from "@freenary/domain/assistant-turn";
 import { z } from "zod";
 
 const absentUnlessQuestion = z

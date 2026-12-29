@@ -1,7 +1,17 @@
-import { predefinedCategoryAppearance } from "@freenary/api/lib/categories";
-import { categoriesInGroup } from "@freenary/api/lib/taxonomy";
-import type { CategoryGroup } from "@freenary/api/lib/taxonomy";
-import type { TransactionFilter } from "@freenary/api/lib/transaction-filters";
+import {
+  AMOUNT_PRESETS,
+  pickedExclusionPreset,
+  replacingField,
+  singleValueOf,
+} from "@freenary/app-model/transaction-filter-list";
+import type {
+  AmountPreset,
+  MonthChoice,
+} from "@freenary/app-model/transaction-filter-list";
+import { predefinedCategoryAppearance } from "@freenary/domain/categories";
+import { categoriesInGroup } from "@freenary/domain/taxonomy";
+import type { CategoryGroup } from "@freenary/domain/taxonomy";
+import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 import { Button } from "@freenary/ui/components/button";
 import {
   DropdownContent,
@@ -20,14 +30,7 @@ import {
 import { m } from "@/paraglide/messages.js";
 import { formatCurrency } from "@/shared/lib/format-currency";
 
-import {
-  AMOUNT_PRESETS,
-  EXCLUSION_PRESETS,
-  pickedExclusionPreset,
-  replacingField,
-  singleValueOf,
-} from "../model/filter-menus";
-import type { AmountPreset, MonthChoice } from "../model/filter-menus";
+import { EXCLUSION_PRESETS } from "../model/filter-menus";
 import type { AccountChoice } from "../model/filter-suggestions";
 
 interface FilterMenusProps {

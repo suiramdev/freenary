@@ -1,15 +1,18 @@
-import { CALENDAR_BUDGET_MONTH } from "@freenary/api/lib/budget-month";
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
+import {
+  dashboardMonths,
+  lastMonths,
+} from "@freenary/app-model/dashboard-finance";
+import { dateOf } from "@freenary/app-model/date-boundary";
+import { transactionFiltersOf } from "@freenary/app-model/widget-transaction-filters";
+import { CALENDAR_BUDGET_MONTH } from "@freenary/domain/budget-month";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import { useQuery } from "@tanstack/react-query";
 import type { Temporal } from "temporal-polyfill";
 
 import { TRANSACTIONS_QUERY_KEY, useBudgetMonthRule } from "@/entities/budget";
 import { client, orpc } from "@/shared/api";
 import { endOfLocalDay, utcDayRangeOf } from "@/shared/lib/calendar-day";
-import { dateOf } from "@/shared/lib/date-boundary";
 
-import { dashboardMonths, lastMonths } from "./finance";
-import { transactionFiltersOf } from "./transaction-filters";
 import { widgetQuery } from "./widget-query";
 import type { WidgetQuery } from "./widget-query";
 

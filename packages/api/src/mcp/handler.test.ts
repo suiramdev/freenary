@@ -2,11 +2,11 @@ import { beforeAll, describe, expect, it } from "bun:test";
 
 import prisma from "@freenary/db";
 import { startTestDatabase } from "@freenary/db/testing";
+import { CODEMODE_TOOL_NAME } from "@freenary/domain/assistant-tool-names";
+import { dateFromInstant } from "@freenary/domain/temporal";
 import { Temporal } from "temporal-polyfill";
 import { z } from "zod";
 
-import { CODEMODE_TOOL_NAME } from "../assistant/tools";
-import { dateFromInstant } from "../lib/temporal";
 import { handleMcpRequest, refusalBeforeCredential } from "./handler";
 
 const WEB_APP = "https://freenary.example.test";

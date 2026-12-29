@@ -1,9 +1,9 @@
+import type { Activity } from "@freenary/app-model/assistant-execution";
 import { ThinkingIndicator } from "@freenary/ui/components/thinking-indicator";
 import { Match } from "effect";
 
 import { m } from "@/paraglide/messages.js";
 
-import type { Activity } from "../model/execution";
 import { assistantToolLabel } from "../model/tool-labels";
 
 interface AssistantActivityProps {

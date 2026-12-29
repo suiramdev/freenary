@@ -1,4 +1,4 @@
-import { MAX_EXCLUSION_REASON_LENGTH } from "@freenary/api/lib/exclusion-scope";
+import { MAX_EXCLUSION_REASON_LENGTH } from "@freenary/domain/exclusion-scope";
 import { Button } from "@freenary/ui/components/button";
 import { Input } from "@freenary/ui/components/input";
 import { cn } from "@freenary/ui/lib/utils";

@@ -1,3 +1,9 @@
+import {
+  API_KEY_EXPIRY_CHOICES,
+  DEFAULT_API_KEY_EXPIRY,
+  isApiKeyExpiryChoice,
+} from "@freenary/app-model/api-key-expiry";
+import type { ApiKeyExpiryChoice } from "@freenary/app-model/api-key-expiry";
 import { Button } from "@freenary/ui/components/button";
 import {
   Dialog,
@@ -30,12 +36,6 @@ import { z } from "zod";
 import { m } from "@/paraglide/messages.js";
 import { useValueWhileOpen } from "@/shared/lib/use-value-while-open";
 
-import {
-  API_KEY_EXPIRY_CHOICES,
-  DEFAULT_API_KEY_EXPIRY,
-  isApiKeyExpiryChoice,
-} from "../model/api-key-expiry";
-import type { ApiKeyExpiryChoice } from "../model/api-key-expiry";
 import type { ApiKeyCreateInput } from "../model/use-api-key-actions";
 
 interface SecurityApiKeyCreateDialogProps {

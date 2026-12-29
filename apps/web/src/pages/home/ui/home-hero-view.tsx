@@ -1,3 +1,9 @@
+import {
+  accountKindOf,
+  heroToneOf,
+  reportingBalanceOf,
+} from "@freenary/app-model/home-hero";
+import type { HeroTone } from "@freenary/app-model/home-hero";
 import { Skeleton } from "@freenary/ui/components/skeleton";
 import { cn } from "@freenary/ui/lib/utils";
 import { Link } from "@tanstack/react-router";
@@ -21,13 +27,7 @@ import {
   formatCurrencyParts,
 } from "@/shared/lib/format-currency";
 
-import {
-  accountKindOf,
-  HERO_TONE_CLASS,
-  heroToneOf,
-  reportingBalanceOf,
-} from "../model/home-hero";
-import type { HeroTone } from "../model/home-hero";
+import { HERO_TONE_CLASS } from "../model/hero-tone-class";
 
 const GLASS_ACTION =
   "cursor-pointer select-none bg-hero-glass hover:bg-hero-glass-strong focus-visible:ring-on-hero/60 inline-flex h-9 shrink-0 items-center rounded-lg px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-2 disabled:opacity-60";

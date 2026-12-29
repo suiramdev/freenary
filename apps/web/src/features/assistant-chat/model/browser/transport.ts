@@ -10,7 +10,7 @@ import {
   isStoredPart,
   MAX_QUESTION_CHARS,
   MAX_STEPS,
-} from "@freenary/api/assistant/turn";
+} from "@freenary/domain/assistant-turn";
 import { ORPCError } from "@orpc/client";
 import type { ChatTransport, Tool, UIMessage, UIMessageChunk } from "ai";
 import { convertToModelMessages, stepCountIs, streamText } from "ai";

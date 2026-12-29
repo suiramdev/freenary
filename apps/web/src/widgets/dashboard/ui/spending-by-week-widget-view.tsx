@@ -1,4 +1,10 @@
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
+import {
+  STACKED_CATEGORIES_SHOWN,
+  stackedWeeks,
+} from "@freenary/app-model/dashboard-finance";
+import type { StackedWeeks } from "@freenary/app-model/dashboard-finance";
+import type { SpendingByWeek } from "@freenary/app-model/dashboard-outputs";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import { Bar } from "@freenary/ui/components/charts/bar";
 import { BarChart } from "@freenary/ui/components/charts/bar-chart";
 import { BarXAxis } from "@freenary/ui/components/charts/bar-x-axis";
@@ -15,9 +21,6 @@ import { CHART_COLOR_VARS } from "@/shared/lib/chart-colors";
 import { formatCurrency } from "@/shared/lib/format-currency";
 import { UnconvertedNote } from "@/shared/ui/unconverted-note";
 
-import { STACKED_CATEGORIES_SHOWN, stackedWeeks } from "../model/finance";
-import type { StackedWeeks } from "../model/finance";
-import type { SpendingByWeek } from "../model/outputs";
 import type { WidgetQuery } from "../model/widget-query";
 import {
   WidgetCard,

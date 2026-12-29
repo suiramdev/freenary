@@ -1,7 +1,8 @@
 import { describe, expect, it } from "bun:test";
 
+import type { NotificationEntry } from "@freenary/app-model/notification-groups";
+
 import { rememberShown, toAnnounce } from "./browser-notifications";
-import type { NotificationEntry } from "./notification-groups";
 
 const entry = (id: string, isRead = false): NotificationEntry => ({
   count: 1,

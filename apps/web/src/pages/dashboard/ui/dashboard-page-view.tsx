@@ -1,4 +1,5 @@
 import type { AppRouter } from "@freenary/api/routers/index";
+import { instantOf } from "@freenary/app-model/date-boundary";
 import { Button } from "@freenary/ui/components/button";
 import {
   DropdownContent,
@@ -20,7 +21,6 @@ import type { ReactNode } from "react";
 
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-import { instantOf } from "@/shared/lib/date-boundary";
 import { MissingItem } from "@/shared/ui/missing-item";
 import { SyncButton } from "@/shared/ui/sync-button";
 import type { Overview, WidgetQuery } from "@/widgets/dashboard";

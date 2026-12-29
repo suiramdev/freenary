@@ -1,3 +1,5 @@
+import type { BalanceHistory } from "@freenary/app-model/dashboard-outputs";
+import { localDateOf } from "@freenary/app-model/date-boundary";
 import { Area, AreaChart } from "@freenary/ui/components/charts/area-chart";
 import {
   ChartTooltip,
@@ -11,11 +13,9 @@ import { z } from "zod";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { CHART_COLOR_VARS } from "@/shared/lib/chart-colors";
-import { localDateOf } from "@/shared/lib/date-boundary";
 import { formatCurrency } from "@/shared/lib/format-currency";
 import { UnconvertedNote } from "@/shared/ui/unconverted-note";
 
-import type { BalanceHistory } from "../model/outputs";
 import type { WidgetQuery } from "../model/widget-query";
 import { RangeToggle } from "./range-toggle";
 import {

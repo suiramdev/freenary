@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 
 import prisma, { MAX_SAFE_MINOR_UNITS } from "@freenary/db";
 import { startTestDatabase } from "@freenary/db/testing";
+import { dateFromInstant } from "@freenary/domain/temporal";
 import { createRouterClient } from "@orpc/server";
 import { Effect, Schedule } from "effect";
 import { Temporal } from "temporal-polyfill";
@@ -12,7 +13,6 @@ import {
   removeManualTransaction,
   shiftedBalanceOf,
 } from "../lib/manual-balance";
-import { dateFromInstant } from "../lib/temporal";
 import { codeOf, contextOf } from "../testing";
 import { appRouter } from "./index";
 

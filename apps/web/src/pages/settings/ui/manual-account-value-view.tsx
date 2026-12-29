@@ -1,3 +1,4 @@
+import { minorAmountOf } from "@freenary/app-model/amount-input";
 import { Button } from "@freenary/ui/components/button";
 import {
   Dialog,
@@ -15,7 +16,7 @@ import { accountName } from "@/entities/account";
 import type { PortfolioAccount } from "@/entities/account";
 import { m } from "@/paraglide/messages.js";
 import { formatAmountInput } from "@/shared/lib/format-currency";
-import { AmountInput, minorAmountOf } from "@/shared/ui/amount-input";
+import { AmountInput } from "@/shared/ui/amount-input";
 
 interface ManualAccountValueViewProps {
   account: PortfolioAccount;

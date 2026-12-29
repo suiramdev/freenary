@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
-import type { TransactionFilter } from "@freenary/api/lib/transaction-filters";
+import { searchKey } from "@freenary/app-model/transaction-filter-list";
+import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 
 import {
   companySuggestions,
@@ -16,7 +17,6 @@ import {
   filterTokenSentence,
   filterTokenText,
   highlightedChartCategories,
-  searchKey,
   selectChartCategory,
 } from "./filter-tokens";
 

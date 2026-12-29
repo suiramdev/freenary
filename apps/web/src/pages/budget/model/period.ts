@@ -1,13 +1,13 @@
-import type { AggregationMode } from "@freenary/api/lib/aggregation";
+import type { AggregationMode } from "@freenary/domain/aggregation";
 import {
   budgetMonthsRange,
   shiftBudgetMonth,
-} from "@freenary/api/lib/budget-month";
+} from "@freenary/domain/budget-month";
 import type {
   BudgetMonth,
   BudgetMonthRange,
   BudgetMonthRule,
-} from "@freenary/api/lib/budget-month";
+} from "@freenary/domain/budget-month";
 import { Temporal } from "temporal-polyfill";
 
 import { m } from "@/paraglide/messages.js";
@@ -15,8 +15,8 @@ import type { Locale } from "@/paraglide/runtime.js";
 
 export type TimeRange = "1M" | "3M" | "1Y";
 
-export { AGGREGATION_MODES } from "@freenary/api/lib/aggregation";
-export type { AggregationMode } from "@freenary/api/lib/aggregation";
+export { AGGREGATION_MODES } from "@freenary/domain/aggregation";
+export type { AggregationMode } from "@freenary/domain/aggregation";
 
 const AGGREGATION_LABEL_MESSAGES = {
   average: m.budget_aggregation_average,

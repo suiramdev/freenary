@@ -15,8 +15,10 @@
   },
   "dependencies": {
     "@better-auth/api-key": "1.7.32",
+    "@better-auth/expo": "1.7.32",
     "@better-auth/passkey": "1.7.32",
     "@freenary/db": "workspace:*",
+    "@freenary/domain": "workspace:*",
     "@freenary/email": "workspace:*",
     "@freenary/env": "workspace:*",
     "@freenary/instance-config": "workspace:*",

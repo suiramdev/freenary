@@ -6,9 +6,9 @@ export {
 export {
   type DashboardUpdate,
   publishDashboardUpdate,
-} from "./model/dashboard-updates";
+} from "@freenary/app-model/dashboard-updates";
 export {
   type SavedDashboard,
   savedDashboardsOf,
-} from "./model/saved-dashboards";
+} from "@freenary/app-model/saved-dashboards";
 export { useDashboardUpdates } from "./model/use-dashboard-updates";

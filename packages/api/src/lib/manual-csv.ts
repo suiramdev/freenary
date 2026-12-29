@@ -1,16 +1,18 @@
 import { createHash } from "node:crypto";
 
 import { MAX_SAFE_MINOR_UNITS } from "@freenary/db";
-
 import {
   manualDateInput,
   MAX_MANUAL_CSV_ROWS,
   MAX_MANUAL_TEXT_LENGTH,
-} from "./manual-transaction";
-import type { ManualCsvError, ManualCsvProblem } from "./manual-transaction";
-import { minorUnitDigits } from "./money";
-import { SPENDING_CATEGORIES } from "./taxonomy";
-import type { SpendingCategory } from "./taxonomy";
+} from "@freenary/domain/manual-transaction";
+import type {
+  ManualCsvError,
+  ManualCsvProblem,
+} from "@freenary/domain/manual-transaction";
+import { minorUnitDigits } from "@freenary/domain/money";
+import { SPENDING_CATEGORIES } from "@freenary/domain/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 
 const MAX_COLUMNS = 50;
 

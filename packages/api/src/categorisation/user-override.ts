@@ -1,11 +1,10 @@
 import prisma from "@freenary/db";
 import type { Prisma, TransactionClient } from "@freenary/db";
-
 import {
   INTERNAL_TRANSFER_CATEGORY,
   resolveCategorySlug,
-} from "../lib/taxonomy";
-import type { SpendingCategory } from "../lib/taxonomy";
+} from "@freenary/domain/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 
 interface OverrideClient {
   merchantOverride: {

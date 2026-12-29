@@ -1,7 +1,7 @@
+import type { RecurrenceConfidence } from "@freenary/app-model/recurring";
 import { Badge } from "@freenary/ui/components/badge";
 
 import { confidenceLabel, confidenceVariant } from "../model/recurrence-labels";
-import type { RecurrenceConfidence } from "../model/recurring";
 
 export const ConfidenceBadge = ({
   className,

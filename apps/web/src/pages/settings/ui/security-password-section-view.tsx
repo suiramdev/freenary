@@ -1,3 +1,4 @@
+import { formatInstant } from "@freenary/app-model/date-boundary";
 import { Button } from "@freenary/ui/components/button";
 import { Field, FieldError, FieldLabel } from "@freenary/ui/components/field";
 import { Input } from "@freenary/ui/components/input";
@@ -7,7 +8,6 @@ import type { ReactNode } from "react";
 
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-import { formatInstant } from "@/shared/lib/date-boundary";
 
 import { CREDENTIAL_PROVIDER_ID } from "../api/auth-queries";
 import type { LinkedAccount } from "../api/auth-queries";

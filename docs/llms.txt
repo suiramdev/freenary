@@ -48,6 +48,7 @@ Every page is plain Markdown.
 ## Explanation
 
 - [Architecture](explanation/architecture.md): services, request flow, update notice, packages
+- [How the mobile app works](explanation/mobile-app.md): connecting to an instance, sign-in, bank return, what stays on the phone
 - [First run and the operator](explanation/first-run-and-operator.md): claim, setup screen, onboarding
 - [Where settings come from](explanation/settings-sources.md): environment vs settings saved in the app
 - [How the bank list is built](explanation/bank-list.md): every bank the provider returns, not filtered by country
@@ -62,6 +63,7 @@ Every page is plain Markdown.
 ## Optional
 
 - [Run from source](how-to/contribute/run-from-source.md): development stack
+- [Run the mobile app](how-to/contribute/run-the-mobile-app.md): build apps/mobile for the iOS Simulator or an Android emulator
 - [Test with your own data](how-to/contribute/test-with-your-own-data.md): bun run fixtures:create turns an export into an anonymised fixture the mock bank replays
 - [Run the checks](how-to/contribute/run-checks.md): the CI steps locally
 - [Add an environment variable](how-to/contribute/add-an-environment-variable.md)

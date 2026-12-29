@@ -1,6 +1,6 @@
+import type { FilterDraft } from "@freenary/app-model/filter-draft";
 import { useState } from "react";
 
-import type { FilterDraft } from "../model/filter-draft";
 import type { FilterTokenSearchOptions } from "../model/use-filter-token-search";
 import { useMerchantNames } from "../model/use-merchant-names";
 import { FilterTokenSearchView } from "./filter-token-search-view";

@@ -1,3 +1,5 @@
+import { localDayOfDate } from "@freenary/app-model/date-boundary";
+import type { DateLike } from "@freenary/app-model/date-boundary";
 import { Button } from "@freenary/ui/components/button";
 import { Skeleton } from "@freenary/ui/components/skeleton";
 import { Tabs, TabsItem, TabsPanel } from "@freenary/ui/components/tabs";
@@ -16,8 +18,6 @@ import type { DashboardSummary } from "@/entities/dashboard";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { recentDateLabel } from "@/shared/lib/calendar-day";
-import { localDayOfDate } from "@/shared/lib/date-boundary";
-import type { DateLike } from "@/shared/lib/date-boundary";
 
 export interface ChatSummary {
   id: string;

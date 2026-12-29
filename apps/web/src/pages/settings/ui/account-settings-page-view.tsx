@@ -1,3 +1,4 @@
+import { formatInstant, instantOf } from "@freenary/app-model/date-boundary";
 import {
   Item,
   ItemActions,
@@ -20,7 +21,6 @@ import {
 import type { PortfolioAccount } from "@/entities/account";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-import { formatInstant, instantOf } from "@/shared/lib/date-boundary";
 import { ExclusionReasonField } from "@/shared/ui/exclusion-reason-field";
 
 import {

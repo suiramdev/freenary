@@ -1,7 +1,8 @@
 import { describe, expect, it } from "bun:test";
 
+import { MAX_MANUAL_CSV_ROWS } from "@freenary/domain/manual-transaction";
+
 import { parseManualCsv } from "./manual-csv";
-import { MAX_MANUAL_CSV_ROWS } from "./manual-transaction";
 
 const HEADER = "date,amount,description";
 

@@ -1,3 +1,13 @@
+import { localDayOfDate } from "@freenary/app-model/date-boundary";
+import {
+  recurringInsights,
+  recurringSummary,
+} from "@freenary/app-model/recurring";
+import type {
+  RecurrenceConfidence,
+  RecurrenceFrequency,
+} from "@freenary/app-model/recurring";
+import { groupRecurringItems } from "@freenary/app-model/recurring-filters";
 import {
   Empty,
   EmptyDescription,
@@ -13,16 +23,9 @@ import type { CategoryFilter } from "@/entities/category";
 import { m } from "@/paraglide/messages.js";
 import { orpc } from "@/shared/api";
 import { useNow } from "@/shared/lib/calendar-day";
-import { localDayOfDate } from "@/shared/lib/date-boundary";
 import type { AmountRange } from "@/shared/lib/text";
 import { UnconvertedNote } from "@/shared/ui/unconverted-note";
 
-import { recurringInsights, recurringSummary } from "../model/recurring";
-import type {
-  RecurrenceConfidence,
-  RecurrenceFrequency,
-} from "../model/recurring";
-import { groupRecurringItems } from "../model/recurring-filters";
 import { BUDGET_SEARCH_DEFAULTS } from "../model/search";
 import { useBudgetCurrency } from "../model/use-budget-currency";
 import { useRecurringView } from "../model/use-recurring-view";

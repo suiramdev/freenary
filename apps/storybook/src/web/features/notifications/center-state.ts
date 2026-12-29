@@ -1,6 +1,5 @@
+import type { NotificationEntry } from "@freenary/app-model/notification-groups";
 import { useRef, useState } from "react";
-
-import type { NotificationEntry } from "@/features/notifications/model/notification-groups";
 
 type Load = "error" | "pending" | "ready";
 

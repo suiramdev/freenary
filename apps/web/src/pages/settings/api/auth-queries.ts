@@ -1,9 +1,9 @@
+import { instantOf } from "@freenary/app-model/date-boundary";
 import { queryOptions } from "@tanstack/react-query";
 import type { Temporal } from "temporal-polyfill";
 
 import { m } from "@/paraglide/messages.js";
 import { authClient } from "@/shared/auth";
-import { instantOf } from "@/shared/lib/date-boundary";
 
 export interface UserSession {
   createdAt: Temporal.Instant;

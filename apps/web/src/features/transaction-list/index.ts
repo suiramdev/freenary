@@ -1,8 +1,8 @@
 export { transactionsQueryOptions } from "./api/transactions-query";
 export type { TransactionsInput } from "./api/transactions-query";
 export type { AccountChoice } from "./model/filter-suggestions";
-export { recentMonths } from "./model/filter-menus";
-export type { MonthChoice } from "./model/filter-menus";
+export { recentMonths } from "@freenary/app-model/transaction-filter-list";
+export type { MonthChoice } from "@freenary/app-model/transaction-filter-list";
 export {
   highlightedChartCategories,
   selectChartCategory,

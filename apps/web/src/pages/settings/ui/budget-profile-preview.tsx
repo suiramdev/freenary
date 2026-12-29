@@ -1,5 +1,5 @@
-import { budgetLineKindOfGroup } from "@freenary/api/lib/budget-profile";
-import type { CategoryEntry } from "@freenary/api/lib/categories";
+import { budgetLineKindOfGroup } from "@freenary/domain/budget-profile";
+import type { CategoryEntry } from "@freenary/domain/categories";
 import {
   Empty,
   EmptyDescription,

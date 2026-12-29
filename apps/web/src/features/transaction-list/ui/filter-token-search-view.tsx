@@ -1,10 +1,11 @@
+import type { FilterDraft } from "@freenary/app-model/filter-draft";
 import {
   categoryGroupAppearance,
   predefinedCategoryAppearance,
-} from "@freenary/api/lib/categories";
-import { isCategoryGroup } from "@freenary/api/lib/taxonomy";
-import { MAX_SEARCH_TEXT_LENGTH } from "@freenary/api/lib/transaction-filters";
-import type { CategoryFilterValue } from "@freenary/api/lib/transaction-filters";
+} from "@freenary/domain/categories";
+import { isCategoryGroup } from "@freenary/domain/taxonomy";
+import { MAX_SEARCH_TEXT_LENGTH } from "@freenary/domain/transaction-filters";
+import type { CategoryFilterValue } from "@freenary/domain/transaction-filters";
 import { Button } from "@freenary/ui/components/button";
 import { cn } from "@freenary/ui/lib/utils";
 import { Match } from "effect";
@@ -16,7 +17,6 @@ import { CategoryIcon } from "@/entities/category";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
-import type { FilterDraft } from "../model/filter-draft";
 import type { FilterSuggestion } from "../model/filter-suggestions";
 import {
   AMOUNT_OPERATOR_SYMBOLS,

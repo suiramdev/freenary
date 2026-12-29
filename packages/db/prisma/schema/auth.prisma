@@ -200,7 +200,7 @@ model Apikey {
   @@map("apikey")
 }
 
-/// How a budget month starts; see packages/api/src/lib/budget-month.ts.
+/// How a budget month starts; see packages/domain/src/budget-month.ts.
 enum BudgetMonthAnchor {
   DAY_OF_MONTH
   LAST_DAY

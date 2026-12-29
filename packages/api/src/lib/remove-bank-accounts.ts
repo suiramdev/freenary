@@ -1,5 +1,6 @@
 import prisma from "@freenary/db";
 import type { Prisma, TransactionClient } from "@freenary/db";
+import { instantFromDate } from "@freenary/domain/temporal";
 import { Effect } from "effect";
 import { Temporal } from "temporal-polyfill";
 
@@ -9,7 +10,6 @@ import {
 } from "../categorisation/internal-transfer";
 import type { TransferStage } from "../categorisation/internal-transfer";
 import { startPendingCategorisation } from "../categorisation/run";
-import { instantFromDate } from "./temporal";
 
 const PAIRED_STAGE = "internal-transfer" satisfies TransferStage;
 

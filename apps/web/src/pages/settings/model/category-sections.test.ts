@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
-import { predefinedCategoryGroups } from "@freenary/api/lib/categories";
-import type { CategoryEntry } from "@freenary/api/lib/categories";
+import { predefinedCategoryGroups } from "@freenary/domain/categories";
+import type { CategoryEntry } from "@freenary/domain/categories";
 
 import { editedOf, toCustomCategoryTree } from "./category-sections";
 

@@ -1,3 +1,4 @@
+import { PROJECTION_MONTHS } from "@freenary/app-model/net-worth-projection";
 import type { Temporal } from "temporal-polyfill";
 
 import {
@@ -8,7 +9,6 @@ import {
   useOverview,
 } from "@/widgets/dashboard";
 
-import { PROJECTION_MONTHS } from "../model/net-worth-projection";
 import {
   HomeTrendsView,
   NextMonthsView,

@@ -1,5 +1,28 @@
 import prisma from "@freenary/db";
 import type { TransactionClient } from "@freenary/db";
+import { budgetMonthSettingInput } from "@freenary/domain/budget-month";
+import {
+  MAX_AMOUNT_MINOR_UNITS,
+  MAX_BUDGET_LINE_LABEL_LENGTH,
+  MAX_BUDGET_LINES,
+} from "@freenary/domain/budget-profile";
+import {
+  customCategoryDisplayColor,
+  customCategoryKey,
+  customCategoryPickedColor,
+  parseCategoryKey,
+  predefinedCategoryGroups,
+} from "@freenary/domain/categories";
+import type { CategoryEntry } from "@freenary/domain/categories";
+import {
+  CATEGORY_COLOR_VALUES,
+  CATEGORY_GROUP_FALLBACKS,
+  CATEGORY_ICON_NAMES,
+  isCategoryGroup,
+  resolveCategoryGroup,
+} from "@freenary/domain/taxonomy";
+import type { CategoryIconName } from "@freenary/domain/taxonomy";
+import { ratesAsOfIso } from "@freenary/domain/temporal";
 import { ORPCError } from "@orpc/server";
 import { z } from "zod";
 
@@ -9,20 +32,6 @@ import {
   refreshExchangeRatesNow,
 } from "../fx/rates";
 import { protectedProcedure } from "../index";
-import { budgetMonthSettingInput } from "../lib/budget-month";
-import {
-  MAX_AMOUNT_MINOR_UNITS,
-  MAX_BUDGET_LINE_LABEL_LENGTH,
-  MAX_BUDGET_LINES,
-} from "../lib/budget-profile";
-import {
-  customCategoryDisplayColor,
-  customCategoryKey,
-  customCategoryPickedColor,
-  parseCategoryKey,
-  predefinedCategoryGroups,
-} from "../lib/categories";
-import type { CategoryEntry } from "../lib/categories";
 import {
   isCustomCategoryParentRefused,
   resolveCustomCategoryParent,
@@ -31,15 +40,6 @@ import type {
   CustomCategoryParentRefusal,
   ResolvedCustomCategoryParent,
 } from "../lib/custom-category-parent";
-import {
-  CATEGORY_COLOR_VALUES,
-  CATEGORY_GROUP_FALLBACKS,
-  CATEGORY_ICON_NAMES,
-  isCategoryGroup,
-  resolveCategoryGroup,
-} from "../lib/taxonomy";
-import type { CategoryIconName } from "../lib/taxonomy";
-import { ratesAsOfIso } from "../lib/temporal";
 import { userBudgetMonthSetting } from "../lib/user-budget-month";
 import { userCurrency, userCurrencySetting } from "../lib/user-currency";
 

@@ -1,5 +1,5 @@
-import { EXCLUSION_OF_SCOPE } from "@freenary/api/lib/exclusion-scope";
-import type { TransactionExclusion } from "@freenary/api/lib/exclusion-scope";
+import { EXCLUSION_OF_SCOPE } from "@freenary/domain/exclusion-scope";
+import type { TransactionExclusion } from "@freenary/domain/exclusion-scope";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 

@@ -1,4 +1,4 @@
-import type { CategoryEntry } from "@freenary/api/lib/categories";
+import type { CategoryEntry } from "@freenary/domain/categories";
 import type { ReactNode } from "react";
 
 import { useCustomCategoryActions } from "../model/use-custom-category-actions";

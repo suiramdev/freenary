@@ -727,7 +727,7 @@
                     "pattern": "^[a-z]{2}(?:-[A-Z]{2})?$"
                   },
                   "returnTo": {
-                    "enum": ["onboarding", "settings"],
+                    "enum": ["mobile", "onboarding", "settings"],
                     "type": "string"
                   }
                 },
@@ -777,7 +777,7 @@
                     "pattern": "^[a-z]{2}(?:-[A-Z]{2})?$"
                   },
                   "returnTo": {
-                    "enum": ["onboarding", "settings"],
+                    "enum": ["mobile", "onboarding", "settings"],
                     "type": "string"
                   },
                   "state": {
@@ -3214,6 +3214,28 @@
     "/instance/update": {
       "post": {
         "operationId": "instance.update",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {},
+                    {
+                      "not": {}
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/instance/version": {
+      "post": {
+        "operationId": "instance.version",
         "responses": {
           "200": {
             "description": "OK",

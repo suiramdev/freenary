@@ -1,7 +1,7 @@
 import type {
   CategoryColor,
   CategoryIconName,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 
 import { m } from "@/paraglide/messages.js";
 
