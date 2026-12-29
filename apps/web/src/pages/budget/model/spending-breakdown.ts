@@ -1,5 +1,5 @@
-import { SPENDING_CATEGORIES } from "@freenary/api/lib/taxonomy";
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
+import { SPENDING_CATEGORIES } from "@freenary/domain/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 
 export interface CategoryAmount {
   amount: number;

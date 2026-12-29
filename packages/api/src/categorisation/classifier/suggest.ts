@@ -1,3 +1,4 @@
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import type { HeldValue, ServerSettings } from "@freenary/instance-config";
 import {
   findIntegration,
@@ -8,7 +9,6 @@ import {
 } from "@freenary/instance-config";
 import { Option } from "effect";
 
-import type { SpendingCategory } from "../../lib/taxonomy";
 import { normaliseDescriptor } from "../normalise/normalise-descriptor";
 import { CATEGORISATION_INTEGRATION } from "./probe";
 import { suggestSystemOneCategories } from "./providers/system-one";

@@ -1,10 +1,10 @@
 import prisma from "@freenary/db";
 import type { Prisma } from "@freenary/db";
+import { dateFromInstant } from "@freenary/domain/temporal";
 import type { UIMessage } from "ai";
 import { Temporal } from "temporal-polyfill";
 import { z } from "zod";
 
-import { dateFromInstant } from "../lib/temporal";
 import { conversationTitle, questionText } from "./conversation-title";
 
 export interface AppendTurnOptions {

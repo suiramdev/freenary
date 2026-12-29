@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import type { TransactionFilter } from "@freenary/api/lib/transaction-filters";
+import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 
 import {
   companySuggestions,

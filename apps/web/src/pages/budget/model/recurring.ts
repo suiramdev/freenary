@@ -1,4 +1,4 @@
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import { Temporal } from "temporal-polyfill";
 
 import {

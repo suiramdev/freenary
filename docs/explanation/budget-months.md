@@ -3,7 +3,7 @@ title: How budget months work
 description: How the rule a budget month starts on decides which month each transaction counts in.
 ---
 
-This page explains how Freenary splits time into budget months, and why a salary paid at the end of a month can count in the next one. The rules live in `packages/api/src/lib/budget-month.ts`, which the server and the web app share.
+This page explains how Freenary splits time into budget months, and why a salary paid at the end of a month can count in the next one. The rules live in `packages/domain/src/budget-month.ts`, which the server and the web app share.
 
 ## The start rule
 

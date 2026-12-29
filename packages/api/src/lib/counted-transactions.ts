@@ -1,12 +1,12 @@
 import type { Prisma } from "@freenary/db";
-
 import {
   cashFlowAccountTypesSql,
   SAVING_CATEGORIES,
   savingCategoriesSql,
-} from "./account-types";
-import { INTERNAL_TRANSFER_CATEGORY } from "./taxonomy";
-import type { SpendingCategory } from "./taxonomy";
+} from "@freenary/domain/account-types";
+import { INTERNAL_TRANSFER_CATEGORY } from "@freenary/domain/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
+
 import { effectiveCategory } from "./transaction-category";
 import {
   categoryIsNoneOf,

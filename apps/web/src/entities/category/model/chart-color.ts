@@ -1,5 +1,5 @@
-import { categoryPaletteSlot } from "@freenary/api/lib/taxonomy";
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
+import { categoryPaletteSlot } from "@freenary/domain/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 
 export const categoryChartColor = (category: SpendingCategory): string =>
   `var(--category-${categoryPaletteSlot(category)})`;

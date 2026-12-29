@@ -1,6 +1,6 @@
-import { parseCategoryKey } from "./categories";
-import { isCategoryGroup, isCountedGroup } from "./taxonomy";
-import type { CategoryGroup } from "./taxonomy";
+import { parseCategoryKey } from "@freenary/domain/categories";
+import { isCategoryGroup, isCountedGroup } from "@freenary/domain/taxonomy";
+import type { CategoryGroup } from "@freenary/domain/taxonomy";
 
 export type ResolvedCustomCategoryParent =
   | { parentId: null; parentSlug: CategoryGroup }

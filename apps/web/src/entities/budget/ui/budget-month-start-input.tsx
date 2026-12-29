@@ -4,8 +4,8 @@ import {
   budgetMonthStartDaySchema,
   DEFAULT_BUDGET_MONTH_START_DAY,
   MAX_BUDGET_MONTH_START_DAY,
-} from "@freenary/api/lib/budget-month";
-import type { BudgetMonthSetting } from "@freenary/api/lib/budget-month";
+} from "@freenary/domain/budget-month";
+import type { BudgetMonthSetting } from "@freenary/domain/budget-month";
 import { Input } from "@freenary/ui/components/input";
 import { useId, useState } from "react";
 

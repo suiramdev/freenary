@@ -1,5 +1,6 @@
-import type { SpendingCategory } from "../../lib/taxonomy";
-import { categoriesForDirection } from "../../lib/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
+import { categoriesForDirection } from "@freenary/domain/taxonomy";
+
 import type { TransactionDirection } from "./types";
 
 interface ChoiceQuestion {

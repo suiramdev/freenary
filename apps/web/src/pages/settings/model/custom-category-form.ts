@@ -1,7 +1,7 @@
 import {
   CATEGORY_COLOR_VALUES,
   CATEGORY_ICON_NAMES,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 import { useForm } from "@tanstack/react-form";
 import { z } from "zod";
 

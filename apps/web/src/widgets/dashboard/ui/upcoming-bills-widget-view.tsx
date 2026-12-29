@@ -1,4 +1,4 @@
-import { predefinedCategoryAppearance } from "@freenary/api/lib/categories";
+import { predefinedCategoryAppearance } from "@freenary/domain/categories";
 import { Skeleton } from "@freenary/ui/components/skeleton";
 import { Link } from "@tanstack/react-router";
 import type { Temporal } from "temporal-polyfill";

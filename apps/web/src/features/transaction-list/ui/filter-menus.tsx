@@ -1,7 +1,7 @@
-import { predefinedCategoryAppearance } from "@freenary/api/lib/categories";
-import { categoriesInGroup } from "@freenary/api/lib/taxonomy";
-import type { CategoryGroup } from "@freenary/api/lib/taxonomy";
-import type { TransactionFilter } from "@freenary/api/lib/transaction-filters";
+import { predefinedCategoryAppearance } from "@freenary/domain/categories";
+import { categoriesInGroup } from "@freenary/domain/taxonomy";
+import type { CategoryGroup } from "@freenary/domain/taxonomy";
+import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 import { Button } from "@freenary/ui/components/button";
 import {
   DropdownContent,

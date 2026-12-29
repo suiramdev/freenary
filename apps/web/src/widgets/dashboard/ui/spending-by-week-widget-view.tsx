@@ -1,4 +1,4 @@
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import { Bar } from "@freenary/ui/components/charts/bar";
 import { BarChart } from "@freenary/ui/components/charts/bar-chart";
 import { BarXAxis } from "@freenary/ui/components/charts/bar-x-axis";

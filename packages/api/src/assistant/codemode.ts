@@ -1,6 +1,7 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { CODEMODE_TOOL_NAME } from "@freenary/domain/assistant-tool-names";
 import type { Tool } from "ai";
 import { tool } from "ai";
 import type { Subprocess } from "bun";
@@ -29,7 +30,6 @@ import type {
   SandboxToolCall,
 } from "./codemode-protocol";
 import {
-  CODEMODE_TOOL_NAME,
   assistantToolDefinitions,
   assistantJsonTools,
   assistantTools,

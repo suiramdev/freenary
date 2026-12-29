@@ -1,7 +1,7 @@
-import { predefinedCategoryAppearance } from "@freenary/api/lib/categories";
-import { numberFormat } from "@freenary/api/lib/number-format";
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
-import type { TransactionFilter } from "@freenary/api/lib/transaction-filters";
+import { predefinedCategoryAppearance } from "@freenary/domain/categories";
+import { numberFormat } from "@freenary/domain/number-format";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
+import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 import { Skeleton } from "@freenary/ui/components/skeleton";
 import { Link } from "@tanstack/react-router";
 

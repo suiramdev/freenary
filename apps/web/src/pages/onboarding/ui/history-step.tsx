@@ -1,4 +1,4 @@
-import type { BudgetMonthSetting } from "@freenary/api/lib/budget-month";
+import type { BudgetMonthSetting } from "@freenary/domain/budget-month";
 import { Button } from "@freenary/ui/components/button";
 import { DatePicker } from "@freenary/ui/components/date-picker";
 import { Input } from "@freenary/ui/components/input";

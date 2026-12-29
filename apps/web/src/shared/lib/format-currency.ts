@@ -1,5 +1,5 @@
-import { fromMinor, minorUnitDigits } from "@freenary/api/lib/money";
-import { numberFormat } from "@freenary/api/lib/number-format";
+import { fromMinor, minorUnitDigits } from "@freenary/domain/money";
+import { numberFormat } from "@freenary/domain/number-format";
 
 import { getLocale } from "@/paraglide/runtime.js";
 

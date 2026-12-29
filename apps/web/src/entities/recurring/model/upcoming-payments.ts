@@ -1,5 +1,5 @@
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
 import type { AppRouter } from "@freenary/api/routers/index";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import type { InferRouterOutputs } from "@orpc/server";
 import { Temporal } from "temporal-polyfill";
 

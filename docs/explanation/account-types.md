@@ -3,7 +3,7 @@ title: How account types change the totals
 description: Which kinds of bank account Freenary counts in each balance, net worth and spending figure.
 ---
 
-This page explains how the kind of each bank account, such as a current account, a Livret A, a PEA or a loan, decides which figures it counts in. The rules live in one table, `ACCOUNT_TYPE_RULES` in `packages/api/src/lib/account-types.ts`.
+This page explains how the kind of each bank account, such as a current account, a Livret A, a PEA or a loan, decides which figures it counts in. The rules live in one table, `ACCOUNT_TYPE_RULES` in `packages/domain/src/account-types.ts`.
 
 ## The account types
 

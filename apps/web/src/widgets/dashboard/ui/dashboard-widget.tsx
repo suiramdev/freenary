@@ -1,7 +1,7 @@
 import type {
   DashboardWidget,
   DashboardWidgetType,
-} from "@freenary/api/dashboards/widgets";
+} from "@freenary/domain/dashboard-widgets";
 import { cn } from "@freenary/ui/lib/utils";
 import { Match } from "effect";
 import type { Temporal } from "temporal-polyfill";

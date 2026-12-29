@@ -1,5 +1,5 @@
-import type { SubscriptionProviderId } from "@freenary/api/assistant/subscription/providers";
-import { SUBSCRIPTION_PROVIDERS } from "@freenary/api/assistant/subscription/providers";
+import type { SubscriptionProviderId } from "@freenary/domain/assistant-subscription";
+import { SUBSCRIPTION_PROVIDERS } from "@freenary/domain/assistant-subscription";
 
 import { m } from "@/paraglide/messages.js";
 

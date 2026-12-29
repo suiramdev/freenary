@@ -1,4 +1,4 @@
-import { isFailedAnswer } from "@freenary/api/assistant/turn";
+import { isFailedAnswer } from "@freenary/domain/assistant-turn";
 import type { UIMessage } from "ai";
 import { useCallback, useEffect, useRef, useState } from "react";
 

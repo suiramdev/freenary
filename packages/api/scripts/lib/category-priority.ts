@@ -1,4 +1,4 @@
-import type { SpendingCategory } from "../../src/lib/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 
 const PRIORITY_LADDER = [
   "no-standalone-intent",

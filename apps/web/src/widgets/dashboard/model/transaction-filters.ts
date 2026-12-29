@@ -1,5 +1,5 @@
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
-import type { TransactionFilter } from "@freenary/api/lib/transaction-filters";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
+import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 
 export const transactionFiltersOf = (
   categories: SpendingCategory[] | undefined

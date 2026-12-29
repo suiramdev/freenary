@@ -1,4 +1,4 @@
-import type { SubscriptionProviderId } from "@freenary/api/assistant/subscription/providers";
+import type { SubscriptionProviderId } from "@freenary/domain/assistant-subscription";
 import { skipToken } from "@tanstack/react-query";
 
 import { orpc } from "@/shared/api";

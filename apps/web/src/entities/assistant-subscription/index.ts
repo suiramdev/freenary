@@ -14,8 +14,8 @@ export type {
   SubscriptionChoice,
   SubscriptionStatus,
 } from "./model/providers";
-export { SUBSCRIPTION_PROVIDERS } from "@freenary/api/assistant/subscription/providers";
+export { SUBSCRIPTION_PROVIDERS } from "@freenary/domain/assistant-subscription";
 export type {
   ReasoningEffort,
   SubscriptionProviderId,
-} from "@freenary/api/assistant/subscription/providers";
+} from "@freenary/domain/assistant-subscription";

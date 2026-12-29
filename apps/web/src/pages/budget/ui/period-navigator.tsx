@@ -1,9 +1,9 @@
-import { isCalendarBudgetMonth } from "@freenary/api/lib/budget-month";
+import { isCalendarBudgetMonth } from "@freenary/domain/budget-month";
 import type {
   BudgetMonth,
   BudgetMonthRange,
   BudgetMonthRule,
-} from "@freenary/api/lib/budget-month";
+} from "@freenary/domain/budget-month";
 import { Button } from "@freenary/ui/components/button";
 import { DatePicker } from "@freenary/ui/components/date-picker";
 import {

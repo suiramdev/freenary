@@ -1,11 +1,11 @@
 import { describe, expect, it } from "bun:test";
 
+import { plainDateOfInstant } from "@freenary/domain/temporal";
 import { Temporal } from "temporal-polyfill";
 
 import { converterOf } from "../fx/converter";
 import { rateBookOf } from "../fx/rate-book";
 import { currentAccountsOf, holdingsSummaryOf, netWorthOf } from "./net-worth";
-import { plainDateOfInstant } from "./temporal";
 
 const MAY_FIRST = Temporal.Instant.from("2026-05-01T08:00:00Z");
 const MAY_SECOND = Temporal.Instant.from("2026-05-02T08:00:00Z");

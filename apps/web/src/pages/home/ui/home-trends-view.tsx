@@ -1,4 +1,4 @@
-import type { BudgetMonthRule } from "@freenary/api/lib/budget-month";
+import type { BudgetMonthRule } from "@freenary/domain/budget-month";
 import { Area, AreaChart } from "@freenary/ui/components/charts/area-chart";
 import { Band } from "@freenary/ui/components/charts/band";
 import { Grid } from "@freenary/ui/components/charts/grid";

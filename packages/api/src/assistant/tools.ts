@@ -1,28 +1,32 @@
-import type { Tool } from "ai";
-import { tool } from "ai";
-import { Temporal } from "temporal-polyfill";
-import { z } from "zod";
-
+import { AGGREGATION_MODES } from "@freenary/domain/aggregation";
+import type { AssistantToolName } from "@freenary/domain/assistant-tool-names";
 import {
   dashboardTitleSchema,
   dashboardWidgetsSchema,
-} from "../dashboards/widgets";
-import type { DashboardWidget } from "../dashboards/widgets";
-import { AGGREGATION_MODES } from "../lib/aggregation";
-import { fromMinor, minorUnitDigits, toMinor } from "../lib/money";
-import { CATEGORY_GROUPS, SPENDING_CATEGORIES } from "../lib/taxonomy";
+} from "@freenary/domain/dashboard-widgets";
+import type { DashboardWidget } from "@freenary/domain/dashboard-widgets";
+import { fromMinor, minorUnitDigits, toMinor } from "@freenary/domain/money";
+import {
+  CATEGORY_GROUPS,
+  SPENDING_CATEGORIES,
+} from "@freenary/domain/taxonomy";
 import {
   dateFromInstant,
   instantFromStoredTimestamp,
   instantOfPlainDate,
   isoStringOfInstant,
   utcDateFromPlainDate,
-} from "../lib/temporal";
-import { MAX_FILTER_AMOUNT_MINOR_UNITS } from "../lib/transaction-filters";
+} from "@freenary/domain/temporal";
+import { MAX_FILTER_AMOUNT_MINOR_UNITS } from "@freenary/domain/transaction-filters";
 import type {
   CategoryFilterValue,
   TransactionFilter,
-} from "../lib/transaction-filters";
+} from "@freenary/domain/transaction-filters";
+import type { Tool } from "ai";
+import { tool } from "ai";
+import { Temporal } from "temporal-polyfill";
+import { z } from "zod";
+
 import type { AppRouterClient } from "../routers/index";
 
 export const DAY = z.iso.date();
@@ -92,19 +96,6 @@ export const searchFilters = (
 
   return filters;
 };
-
-export type AssistantToolName = keyof typeof ASSISTANT_TOOL_NAMES;
-
-const ASSISTANT_TOOL_NAMES = {
-  get_accounts_overview: true,
-  get_budget_vs_actual: true,
-  get_cash_flow: true,
-  get_fixed_vs_variable: true,
-  get_recurring_expenses: true,
-  get_spending_by_group: true,
-  save_dashboard: true,
-  search_transactions: true,
-} as const;
 
 export interface AssistantToolContext {
   readonly conversationId?: string;
@@ -473,21 +464,6 @@ export const assistantTools = (
     search_transactions: tool(definitions.search_transactions),
   } satisfies Record<AssistantToolName, Tool>;
 };
-
-export const isAssistantToolName = (
-  value: string
-): value is AssistantToolName => Object.hasOwn(ASSISTANT_TOOL_NAMES, value);
-
-export const CODEMODE_TOOL_NAME = "run_script";
-
-export type AssistantChatToolName =
-  | AssistantToolName
-  | typeof CODEMODE_TOOL_NAME;
-
-export const isAssistantChatToolName = (
-  value: string
-): value is AssistantChatToolName =>
-  value === CODEMODE_TOOL_NAME || isAssistantToolName(value);
 
 export interface JsonTool {
   readonly call: (input: z.core.util.JSONType) => Promise<string>;

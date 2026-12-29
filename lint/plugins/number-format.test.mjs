@@ -70,7 +70,7 @@ describe("number-format/no-direct-intl-number-format", () => {
   test("names the helper and its module in the message", () => {
     expect(rule.meta.messages.direct).toContain("numberFormat");
     expect(rule.meta.messages.direct).toContain(
-      "@freenary/api/lib/number-format"
+      "@freenary/domain/number-format"
     );
   });
 });

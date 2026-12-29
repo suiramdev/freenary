@@ -154,7 +154,7 @@ model ExchangeRate {
   @@map("exchange_rate")
 }
 
-/// Kind of account. packages/api/src/lib/account-types.ts decides which
+/// Kind of account. packages/domain/src/account-types.ts decides which
 /// calculations count each kind.
 enum BankAccountType {
   CHECKING

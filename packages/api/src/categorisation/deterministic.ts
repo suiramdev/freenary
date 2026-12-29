@@ -1,6 +1,7 @@
+import { categoryDirection } from "@freenary/domain/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
+
 import { categoryFromMcc } from "../lib/mcc-categories";
-import { categoryDirection } from "../lib/taxonomy";
-import type { SpendingCategory } from "../lib/taxonomy";
 import type { KeywordTables } from "./keywords";
 import { keywordsFor, matchKeyword } from "./keywords";
 import type {

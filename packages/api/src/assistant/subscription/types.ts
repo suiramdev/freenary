@@ -1,3 +1,5 @@
+import { REASONING_EFFORTS } from "@freenary/domain/assistant-subscription";
+import type { ReasoningEffort } from "@freenary/domain/assistant-subscription";
 import type {
   Instructions,
   LanguageModel,
@@ -8,11 +10,11 @@ import type {
 import { Data } from "effect";
 import type { Temporal } from "temporal-polyfill";
 
-import { REASONING_EFFORTS } from "./providers";
-import type { ReasoningEffort } from "./providers";
-
-export { SUBSCRIPTION_PROVIDERS } from "./providers";
-export type { ReasoningEffort, SubscriptionProviderId } from "./providers";
+export { SUBSCRIPTION_PROVIDERS } from "@freenary/domain/assistant-subscription";
+export type {
+  ReasoningEffort,
+  SubscriptionProviderId,
+} from "@freenary/domain/assistant-subscription";
 
 export interface TokenSet {
   readonly accessToken: string;

@@ -1,8 +1,8 @@
 import {
   budgetMonthRuleOf,
   CALENDAR_BUDGET_MONTH,
-} from "@freenary/api/lib/budget-month";
-import type { BudgetMonthRule } from "@freenary/api/lib/budget-month";
+} from "@freenary/domain/budget-month";
+import type { BudgetMonthRule } from "@freenary/domain/budget-month";
 import { useQuery } from "@tanstack/react-query";
 
 import { orpc } from "@/shared/api";

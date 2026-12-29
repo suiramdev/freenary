@@ -1,8 +1,8 @@
-import { predefinedCategoryAppearance } from "@freenary/api/lib/categories";
+import { predefinedCategoryAppearance } from "@freenary/domain/categories";
 import {
   CATEGORY_GROUP_OF,
   SPENDING_CATEGORIES,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 import type { CommandMenuItemData } from "@freenary/ui/components/command-menu";
 import { useQuery } from "@tanstack/react-query";
 import { MessagesSparkle } from "kubai-icons-react";

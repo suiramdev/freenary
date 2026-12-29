@@ -1,17 +1,17 @@
 import { createHash } from "node:crypto";
 
 import { Faker, base, en, fr } from "@faker-js/faker";
-import { Option } from "effect";
-import { Temporal } from "temporal-polyfill";
-
+import type { ProviderAccountType } from "@freenary/domain/provider-account-types";
 import {
   instantOfPlainDate,
   isoStringOfInstant,
   plainDateOfInstant,
-} from "../../lib/temporal";
+} from "@freenary/domain/temporal";
+import { Option } from "effect";
+import { Temporal } from "temporal-polyfill";
+
 import type {
   ProviderAccount,
-  ProviderAccountType,
   ProviderHolding,
   ProviderTransaction,
 } from "../types";

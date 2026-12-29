@@ -1,4 +1,5 @@
-import type { SpendingCategory } from "../../lib/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
+
 import type { TransactionChannel } from "../normalise/types";
 import type {
   Iso3166Alpha2Country,

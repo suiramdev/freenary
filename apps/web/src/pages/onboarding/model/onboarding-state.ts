@@ -1,4 +1,4 @@
-import { budgetMonthSettingInput } from "@freenary/api/lib/budget-month";
+import { budgetMonthSettingInput } from "@freenary/domain/budget-month";
 import { Option } from "effect";
 import { z } from "zod";
 

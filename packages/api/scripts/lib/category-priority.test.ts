@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
-import { SPENDING_CATEGORIES } from "../../src/lib/taxonomy";
+import { SPENDING_CATEGORIES } from "@freenary/domain/taxonomy";
+
 import { categoryPriority } from "./category-priority";
 
 describe("categoryPriority", () => {

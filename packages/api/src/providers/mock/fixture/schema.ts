@@ -1,6 +1,5 @@
+import { PROVIDER_ACCOUNT_TYPES } from "@freenary/domain/provider-account-types";
 import { z } from "zod";
-
-import { PROVIDER_ACCOUNT_TYPES } from "../../types";
 
 export const FIXTURE_FORMAT = "freenary-fixture";
 export const FIXTURE_VERSION = 1;

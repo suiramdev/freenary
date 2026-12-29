@@ -2,7 +2,7 @@ import type {
   AmountFilterOperator,
   ExclusionTransactionFilter,
   TransactionFilter,
-} from "@freenary/api/lib/transaction-filters";
+} from "@freenary/domain/transaction-filters";
 import { Temporal } from "temporal-polyfill";
 
 import { m } from "@/paraglide/messages.js";

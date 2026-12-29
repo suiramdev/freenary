@@ -1,5 +1,5 @@
-import { MAX_SAVED_FILTER_NAME_LENGTH } from "@freenary/api/lib/transaction-filters";
-import type { TransactionFilter } from "@freenary/api/lib/transaction-filters";
+import { MAX_SAVED_FILTER_NAME_LENGTH } from "@freenary/domain/transaction-filters";
+import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 import { Button } from "@freenary/ui/components/button";
 import { Input } from "@freenary/ui/components/input";
 import {

@@ -1,9 +1,9 @@
-import { BUDGET_MONTH_ANCHORS } from "@freenary/api/lib/budget-month";
+import { BUDGET_MONTH_ANCHORS } from "@freenary/domain/budget-month";
 import type {
   BudgetMonthAnchor,
   BudgetMonthSetting,
-} from "@freenary/api/lib/budget-month";
-import { holidayCountries } from "@freenary/api/lib/public-holidays";
+} from "@freenary/domain/budget-month";
+import { holidayCountries } from "@freenary/domain/public-holidays";
 import {
   Select,
   SelectContent,

@@ -1,8 +1,7 @@
 import prisma, { Prisma } from "@freenary/db";
+import { dateFromInstant, instantFromDate } from "@freenary/domain/temporal";
 import { Data, Effect, Schedule } from "effect";
 import { Temporal } from "temporal-polyfill";
-
-import { dateFromInstant, instantFromDate } from "./temporal";
 
 export type SyncProgressPhase = "categorising" | "importing";
 

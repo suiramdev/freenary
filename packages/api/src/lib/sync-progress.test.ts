@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 
 import prisma from "@freenary/db";
 import { startTestDatabase } from "@freenary/db/testing";
+import { dateFromInstant } from "@freenary/domain/temporal";
 import { Temporal } from "temporal-polyfill";
 
 import {
@@ -13,7 +14,6 @@ import {
   syncProgressFrom,
 } from "./sync-progress";
 import type { SyncRunRow } from "./sync-progress";
-import { dateFromInstant } from "./temporal";
 
 beforeAll(async () => {
   await startTestDatabase();

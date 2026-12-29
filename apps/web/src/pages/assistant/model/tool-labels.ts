@@ -1,4 +1,4 @@
-import type { AssistantChatToolName } from "@freenary/api/assistant/tools";
+import type { AssistantChatToolName } from "@freenary/domain/assistant-tool-names";
 
 import { m } from "@/paraglide/messages.js";
 

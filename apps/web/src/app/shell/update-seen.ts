@@ -1,4 +1,4 @@
-import { isNewer, parseVersion } from "@freenary/api/lib/version";
+import { isNewer, parseVersion } from "@freenary/domain/version";
 import { Option } from "effect";
 import { useEffect, useSyncExternalStore } from "react";
 

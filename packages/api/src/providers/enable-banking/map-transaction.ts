@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 
+import { minorUnitDigits } from "@freenary/domain/money";
 import { Array as Arr } from "effect";
 
-import { minorUnitDigits } from "../../lib/money";
 import type {
   ProviderCreditorIdentification,
   ProviderTransaction,

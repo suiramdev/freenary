@@ -1,4 +1,4 @@
-import { resolveCategorySlug } from "@freenary/api/lib/taxonomy";
+import { resolveCategorySlug } from "@freenary/domain/taxonomy";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 

@@ -1,4 +1,4 @@
-import { MAX_ACCOUNT_NAME_LENGTH } from "@freenary/api/lib/account-name";
+import { MAX_ACCOUNT_NAME_LENGTH } from "@freenary/domain/account-name";
 import { Button } from "@freenary/ui/components/button";
 import {
   Dialog,

@@ -2,12 +2,12 @@ import {
   CATEGORY_GROUP_COLORS,
   isCategoryGroup,
   isSpendingCategory,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 import type {
   CategoryColor,
   CategoryGroup,
   SpendingCategory,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 
 import {
   categoryChartColor,

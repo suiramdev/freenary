@@ -1,7 +1,7 @@
 import type {
   CategoryGroup,
   SpendingCategory,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 
 import { categoryChartColor, categoryLabel } from "@/entities/category";
 import { m } from "@/paraglide/messages.js";

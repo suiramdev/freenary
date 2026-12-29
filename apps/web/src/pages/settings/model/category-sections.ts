@@ -1,4 +1,4 @@
-import type { CategoryEntry } from "@freenary/api/lib/categories";
+import type { CategoryEntry } from "@freenary/domain/categories";
 
 import { categoryEntryLabel } from "@/entities/category";
 

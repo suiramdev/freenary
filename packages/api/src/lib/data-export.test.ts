@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
+import { dateFromInstant } from "@freenary/domain/temporal";
 import { Temporal } from "temporal-polyfill";
 
 import {
@@ -8,7 +9,6 @@ import {
   exportTransaction,
 } from "./data-export";
 import type { StoredTransaction } from "./data-export";
-import { dateFromInstant } from "./temporal";
 
 const storedTransaction = (
   overrides: Partial<StoredTransaction>

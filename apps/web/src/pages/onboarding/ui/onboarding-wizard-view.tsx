@@ -1,4 +1,4 @@
-import type { BudgetMonthSetting } from "@freenary/api/lib/budget-month";
+import type { BudgetMonthSetting } from "@freenary/domain/budget-month";
 import { Button } from "@freenary/ui/components/button";
 import type { ReactNode } from "react";
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
-import { CATEGORY_GROUPS, categoriesInGroup } from "@freenary/api/lib/taxonomy";
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
+import { CATEGORY_GROUPS, categoriesInGroup } from "@freenary/domain/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 
 import { categoryRowMatches } from "./category-search";
 import { categoryLabel, categoryGroupLabel } from "./taxonomy-labels";

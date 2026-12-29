@@ -3,10 +3,10 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
+import { plainDateOfInstant } from "@freenary/domain/temporal";
 import { Option } from "effect";
 import { Temporal } from "temporal-polyfill";
 
-import { plainDateOfInstant } from "../../../lib/temporal";
 import {
   fixtureSessionCode,
   fixtureInstitutionOf,

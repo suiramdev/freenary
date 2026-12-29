@@ -3,12 +3,12 @@ import {
   budgetMonthRange,
   budgetMonthsRange,
   shiftBudgetMonth,
-} from "@freenary/api/lib/budget-month";
+} from "@freenary/domain/budget-month";
 import type {
   BudgetMonth,
   BudgetMonthRule,
-} from "@freenary/api/lib/budget-month";
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/budget-month";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import { Temporal } from "temporal-polyfill";
 
 import { reportingTotalOf, upcomingPayments } from "@/entities/recurring";

@@ -1,7 +1,7 @@
 import {
   AMOUNT_FILTER_OPERATORS,
   takesSeveralValues,
-} from "@freenary/api/lib/transaction-filters";
+} from "@freenary/domain/transaction-filters";
 import type {
   AmountFilterOperator,
   CategoryFilterValue,
@@ -9,7 +9,7 @@ import type {
   ListFilterOperator,
   TransactionFilter,
   TransactionFilterField,
-} from "@freenary/api/lib/transaction-filters";
+} from "@freenary/domain/transaction-filters";
 import { Match } from "effect";
 
 export interface OperatorDraft {

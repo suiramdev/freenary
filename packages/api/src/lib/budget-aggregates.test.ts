@@ -3,9 +3,10 @@ import { randomUUID } from "node:crypto";
 
 import prisma from "@freenary/db";
 import { startTestDatabase } from "@freenary/db/testing";
+import { cashFlowAccountsOf } from "@freenary/domain/account-types";
+import { dateFromInstant, plainDateOfInstant } from "@freenary/domain/temporal";
 import { Temporal } from "temporal-polyfill";
 
-import { cashFlowAccountsOf } from "./account-types";
 import {
   cashFlowPeriodsOf,
   countedTransactionsWhere,
@@ -14,7 +15,6 @@ import {
   statRowOf,
 } from "./budget-aggregates";
 import { countedInFiguresWhere } from "./counted-transactions";
-import { dateFromInstant, plainDateOfInstant } from "./temporal";
 
 beforeAll(async () => {
   await startTestDatabase();

@@ -1,6 +1,6 @@
-import { isCategoryGroup } from "@freenary/api/lib/taxonomy";
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
-import { MAX_TRANSACTION_FILTERS } from "@freenary/api/lib/transaction-filters";
+import { isCategoryGroup } from "@freenary/domain/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
+import { MAX_TRANSACTION_FILTERS } from "@freenary/domain/transaction-filters";
 import type {
   AmountFilterOperator,
   CategoryFilterValue,
@@ -8,7 +8,7 @@ import type {
   ListFilterOperator,
   TransactionFilter,
   TransactionFilterField,
-} from "@freenary/api/lib/transaction-filters";
+} from "@freenary/domain/transaction-filters";
 
 import { categoryGroupLabel, categoryLabel } from "@/entities/category";
 import type { CategorySelection } from "@/entities/category";

@@ -2,8 +2,8 @@ import {
   budgetMonthOfDay,
   budgetMonthRuleOf,
   budgetMonthStart,
-} from "@freenary/api/lib/budget-month";
-import type { BudgetMonthSetting } from "@freenary/api/lib/budget-month";
+} from "@freenary/domain/budget-month";
+import type { BudgetMonthSetting } from "@freenary/domain/budget-month";
 import { Temporal } from "temporal-polyfill";
 import { z } from "zod";
 

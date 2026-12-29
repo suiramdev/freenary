@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 
 import prisma from "@freenary/db";
 import { startTestDatabase } from "@freenary/db/testing";
+import { dateFromInstant, dateFromIsoString } from "@freenary/domain/temporal";
 import { Effect } from "effect";
 import { Temporal } from "temporal-polyfill";
 
@@ -11,7 +12,6 @@ import {
   claimSyncRun,
   createSyncReporter,
 } from "../lib/sync-progress";
-import { dateFromInstant, dateFromIsoString } from "../lib/temporal";
 import {
   categoriseAfterSync,
   concludeRun,

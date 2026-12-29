@@ -1,16 +1,16 @@
+import { AGGREGATION_MODES } from "@freenary/domain/aggregation";
 import {
   CODEMODE_TOOL_NAME,
   isAssistantChatToolName,
-} from "@freenary/api/assistant/tools";
+} from "@freenary/domain/assistant-tool-names";
 import type {
   AssistantChatToolName,
   AssistantToolName,
-} from "@freenary/api/assistant/tools";
-import { AGGREGATION_MODES } from "@freenary/api/lib/aggregation";
+} from "@freenary/domain/assistant-tool-names";
 import {
   CATEGORY_GROUPS,
   SPENDING_CATEGORIES,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 import type { ToolUIPart } from "ai";
 import { Temporal } from "temporal-polyfill";
 import { z } from "zod";

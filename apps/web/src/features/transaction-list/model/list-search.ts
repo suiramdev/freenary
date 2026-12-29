@@ -1,8 +1,8 @@
-import { TRANSACTION_DIRECTIONS } from "@freenary/api/lib/taxonomy";
+import { TRANSACTION_DIRECTIONS } from "@freenary/domain/taxonomy";
 import {
   lenientTransactionFiltersSchema,
   MAX_SEARCH_TEXT_LENGTH,
-} from "@freenary/api/lib/transaction-filters";
+} from "@freenary/domain/transaction-filters";
 import { z } from "zod";
 
 import {

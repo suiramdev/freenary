@@ -1,4 +1,4 @@
-import { predefinedCategoryAppearance } from "@freenary/api/lib/categories";
+import { predefinedCategoryAppearance } from "@freenary/domain/categories";
 import { cn } from "@freenary/ui/lib/utils";
 import type { Temporal } from "temporal-polyfill";
 

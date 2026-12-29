@@ -1,11 +1,11 @@
 import { describe, expect, it } from "bun:test";
 
+import { dateFromIsoString } from "@freenary/domain/temporal";
+import { MAX_FILTER_AMOUNT_MINOR_UNITS } from "@freenary/domain/transaction-filters";
 import { simulateReadableStream, stepCountIs, streamText } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import { z } from "zod";
 
-import { dateFromIsoString } from "../lib/temporal";
-import { MAX_FILTER_AMOUNT_MINOR_UNITS } from "../lib/transaction-filters";
 import type { AssistantToolApi, DashboardWriter } from "./tools";
 import {
   assistantToolDefinitions,

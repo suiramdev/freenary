@@ -1,4 +1,4 @@
-import type { TransactionFilter } from "@freenary/api/lib/transaction-filters";
+import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 import { Button } from "@freenary/ui/components/button";
 import { Tabs, TabsItem, TabsPanel } from "@freenary/ui/components/tabs";
 import { useId } from "react";

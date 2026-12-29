@@ -1,7 +1,10 @@
 import type { Prisma, TransactionClient } from "@freenary/db";
+import {
+  CATEGORY_GROUP_OF,
+  INTERNAL_TRANSFER_CATEGORY,
+} from "@freenary/domain/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 
-import { CATEGORY_GROUP_OF, INTERNAL_TRANSFER_CATEGORY } from "../lib/taxonomy";
-import type { SpendingCategory } from "../lib/taxonomy";
 import { effectiveCategory } from "../lib/transaction-category";
 import {
   counterpartyKeysOf,

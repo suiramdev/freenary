@@ -1,7 +1,6 @@
+import { CATEGORY_GROUP_OF } from "@freenary/domain/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import type { Temporal } from "temporal-polyfill";
-
-import { CATEGORY_GROUP_OF } from "./taxonomy";
-import type { SpendingCategory } from "./taxonomy";
 
 export interface WeeklySpendingRow {
   amount: number;

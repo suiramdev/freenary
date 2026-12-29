@@ -1,9 +1,10 @@
-import { refineAccountTypeByName } from "../../lib/account-types";
-import { minorUnitDigits } from "../../lib/money";
+import { refineAccountTypeByName } from "@freenary/domain/account-types";
+import { minorUnitDigits } from "@freenary/domain/money";
+import type { ProviderAccountType } from "@freenary/domain/provider-account-types";
+
 import type {
   CompletedConnection,
   ProviderAccount,
-  ProviderAccountType,
   ProviderBalance,
 } from "../types";
 import type {

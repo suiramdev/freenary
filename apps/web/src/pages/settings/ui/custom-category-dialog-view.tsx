@@ -1,8 +1,8 @@
 import {
   CATEGORY_COLOR_VALUES,
   CATEGORY_ICON_NAMES,
-} from "@freenary/api/lib/taxonomy";
-import type { CategoryColor } from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
+import type { CategoryColor } from "@freenary/domain/taxonomy";
 import { Button } from "@freenary/ui/components/button";
 import {
   Dialog,

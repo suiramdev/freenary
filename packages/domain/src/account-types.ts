@@ -1,5 +1,5 @@
-import type { ProviderAccountType } from "../providers/types";
-import { PROVIDER_ACCOUNT_TYPES } from "../providers/types";
+import type { ProviderAccountType } from "./provider-account-types";
+import { PROVIDER_ACCOUNT_TYPES } from "./provider-account-types";
 import type { SpendingCategory } from "./taxonomy";
 
 export const ASSET_CLASSES = [

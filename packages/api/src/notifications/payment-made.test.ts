@@ -3,9 +3,9 @@ import { randomUUID } from "node:crypto";
 
 import prisma from "@freenary/db";
 import { startTestDatabase } from "@freenary/db/testing";
+import { utcDateFromPlainDate } from "@freenary/domain/temporal";
 import { Temporal } from "temporal-polyfill";
 
-import { utcDateFromPlainDate } from "../lib/temporal";
 import { paymentSummaryOf } from "../routers/notifications";
 import {
   budgetLeftFor,

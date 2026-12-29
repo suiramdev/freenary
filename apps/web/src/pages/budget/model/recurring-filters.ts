@@ -1,6 +1,6 @@
-import { fromMinor } from "@freenary/api/lib/money";
-import { categoriesInGroup } from "@freenary/api/lib/taxonomy";
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
+import { fromMinor } from "@freenary/domain/money";
+import { categoriesInGroup } from "@freenary/domain/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import { Temporal } from "temporal-polyfill";
 
 import { EMPTY_CATEGORY_FILTER, filterCount } from "@/entities/category";

@@ -1,5 +1,5 @@
-import type { ExclusionScope } from "@freenary/api/lib/exclusion-scope";
-import { INTERNAL_TRANSFER_CATEGORY } from "@freenary/api/lib/taxonomy";
+import type { ExclusionScope } from "@freenary/domain/exclusion-scope";
+import { INTERNAL_TRANSFER_CATEGORY } from "@freenary/domain/taxonomy";
 
 import type { Transaction } from "@/entities/budget";
 import { m } from "@/paraglide/messages.js";

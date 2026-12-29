@@ -1,4 +1,4 @@
-import { CALENDAR_BUDGET_MONTH } from "@freenary/api/lib/budget-month";
+import { CALENDAR_BUDGET_MONTH } from "@freenary/domain/budget-month";
 import { expect } from "storybook/test";
 
 import preview from "#.storybook/preview";

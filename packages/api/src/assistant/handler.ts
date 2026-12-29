@@ -1,5 +1,15 @@
 import { requestSession } from "@freenary/auth";
 import { AI_CHAT_RATE_LIMIT } from "@freenary/auth/policy";
+import { REASONING_EFFORTS } from "@freenary/domain/assistant-subscription";
+import {
+  answerableParts,
+  isFailedOutcome,
+  LOCALE,
+  MAX_QUESTION_CHARS,
+  MAX_STEPS,
+  regeneratedTurnIds,
+  replayableRows,
+} from "@freenary/domain/assistant-turn";
 import { createRouterClient, ORPCError } from "@orpc/server";
 import type { UIMessage } from "ai";
 import { convertToModelMessages, stepCountIs, streamText } from "ai";
@@ -21,19 +31,9 @@ import {
 import { assistantSystemPrompt, promptDashboards } from "./prompt";
 import { parseAssistantSource, resolveAssistantModel } from "./provider";
 import type { AssistantSource } from "./provider";
-import { REASONING_EFFORTS } from "./subscription/providers";
 import { defaultSubscriptionDeps } from "./subscription/store";
 import type { SubscriptionDeps } from "./subscription/store";
 import { failureOf } from "./subscription/types";
-import {
-  answerableParts,
-  isFailedOutcome,
-  LOCALE,
-  MAX_QUESTION_CHARS,
-  MAX_STEPS,
-  regeneratedTurnIds,
-  replayableRows,
-} from "./turn";
 
 export interface AssistantChatOptions {
   request: Request;

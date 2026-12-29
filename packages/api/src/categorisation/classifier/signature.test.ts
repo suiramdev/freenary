@@ -1,7 +1,8 @@
 import { describe, expect, it } from "bun:test";
 import { createHash } from "node:crypto";
 
-import { TAXONOMY_VERSION } from "../../lib/taxonomy";
+import { TAXONOMY_VERSION } from "@freenary/domain/taxonomy";
+
 import { classificationSignature, payloadSignature } from "./signature";
 import type { ClassificationInput, TransactionClassifier } from "./types";
 

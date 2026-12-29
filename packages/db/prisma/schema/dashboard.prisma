@@ -1,5 +1,5 @@
 /// A page of live widgets the assistant built for the user. `widgets` holds the
-/// `DashboardWidget[]` that `packages/api/src/dashboards/widgets.ts` validates:
+/// `DashboardWidget[]` that `packages/domain/src/dashboard-widgets.ts` validates:
 /// each names a view of the user's data and its options, never a figure, so a
 /// dashboard always shows today's numbers.
 model Dashboard {

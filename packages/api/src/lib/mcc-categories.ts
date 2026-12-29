@@ -1,4 +1,4 @@
-import type { SpendingCategory } from "./taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 
 const MCC_TO_CATEGORY = {
   "1520": "bills-utilities",

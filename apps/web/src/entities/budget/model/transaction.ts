@@ -1,7 +1,7 @@
-import type { TransactionExclusion } from "@freenary/api/lib/exclusion-scope";
-import { fromMinor } from "@freenary/api/lib/money";
-import { INTERNAL_TRANSFER_CATEGORY } from "@freenary/api/lib/taxonomy";
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
+import type { TransactionExclusion } from "@freenary/domain/exclusion-scope";
+import { fromMinor } from "@freenary/domain/money";
+import { INTERNAL_TRANSFER_CATEGORY } from "@freenary/domain/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 
 import { merchantName } from "@/shared/lib/text";
 

@@ -1,8 +1,8 @@
 import {
   CATEGORY_GROUPS,
   SPENDING_CATEGORIES,
-} from "@freenary/api/lib/taxonomy";
-import { MAX_SEARCH_TEXT_LENGTH } from "@freenary/api/lib/transaction-filters";
+} from "@freenary/domain/taxonomy";
+import { MAX_SEARCH_TEXT_LENGTH } from "@freenary/domain/transaction-filters";
 import { z } from "zod";
 
 import {

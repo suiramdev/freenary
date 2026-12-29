@@ -1,5 +1,5 @@
-import type { CategoryEntry } from "@freenary/api/lib/categories";
-import { isCategoryGroup, isCountedGroup } from "@freenary/api/lib/taxonomy";
+import type { CategoryEntry } from "@freenary/domain/categories";
+import { isCategoryGroup, isCountedGroup } from "@freenary/domain/taxonomy";
 
 import { categoryEntryLabel } from "@/entities/category";
 import { foldForSearch } from "@/shared/lib/text";

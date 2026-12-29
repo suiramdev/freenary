@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import type { BudgetMonthRule } from "@freenary/api/lib/budget-month";
+import type { BudgetMonthRule } from "@freenary/domain/budget-month";
 import { Temporal } from "temporal-polyfill";
 
 import type { RecurringData, RecurringItem } from "@/entities/recurring";

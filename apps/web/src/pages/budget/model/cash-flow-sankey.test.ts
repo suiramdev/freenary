@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { SPENDING_CATEGORIES } from "@freenary/api/lib/taxonomy";
+import { SPENDING_CATEGORIES } from "@freenary/domain/taxonomy";
 
 import { m } from "@/paraglide/messages.js";
 

@@ -1,8 +1,4 @@
 import prisma from "@freenary/db";
-import { ORPCError } from "@orpc/server";
-import { z } from "zod";
-
-import { protectedProcedure } from "../index";
 import {
   lenientTransactionFiltersSchema,
   MAX_SAVED_FILTER_NAME_LENGTH,
@@ -10,7 +6,11 @@ import {
   SAVED_FILTER_LIMIT_ERROR,
   MAX_SEARCH_TEXT_LENGTH,
   transactionFiltersSchema,
-} from "../lib/transaction-filters";
+} from "@freenary/domain/transaction-filters";
+import { ORPCError } from "@orpc/server";
+import { z } from "zod";
+
+import { protectedProcedure } from "../index";
 
 const savedFilterInput = z
   .object({

@@ -1,4 +1,4 @@
-import { numberFormat } from "@freenary/api/lib/number-format";
+import { numberFormat } from "@freenary/domain/number-format";
 import { Skeleton } from "@freenary/ui/components/skeleton";
 import { useSize, useTypeScale } from "@freenary/ui/lib/size-context";
 import { cn } from "@freenary/ui/lib/utils";

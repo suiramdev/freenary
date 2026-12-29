@@ -3,10 +3,10 @@ import { randomUUID } from "node:crypto";
 
 import prisma from "@freenary/db";
 import { startTestDatabase } from "@freenary/db/testing";
+import { dateFromInstant, instantFromDate } from "@freenary/domain/temporal";
 import { Temporal } from "temporal-polyfill";
 
 import { loadRateBook } from "../fx/rates";
-import { dateFromInstant, instantFromDate } from "../lib/temporal";
 import { stillToCheck } from "../notifications/transactions-to-check";
 import {
   matchInternalTransfers,

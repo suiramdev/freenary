@@ -1,5 +1,5 @@
-import { ASSISTANT_UI } from "@freenary/api/assistant/ui";
-import { numberFormat } from "@freenary/api/lib/number-format";
+import { ASSISTANT_UI } from "@freenary/domain/assistant-ui";
+import { numberFormat } from "@freenary/domain/number-format";
 import { Bar } from "@freenary/ui/components/charts/bar";
 import { BarChart } from "@freenary/ui/components/charts/bar-chart";
 import { BarXAxis } from "@freenary/ui/components/charts/bar-x-axis";

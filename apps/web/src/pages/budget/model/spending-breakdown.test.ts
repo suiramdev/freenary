@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 
 import {
   breakdownSlices,

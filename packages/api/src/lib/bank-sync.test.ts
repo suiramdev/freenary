@@ -1,5 +1,9 @@
 import { describe, expect, it, mock } from "bun:test";
 
+import {
+  dateFromInstant,
+  utcDateFromPlainDate,
+} from "@freenary/domain/temporal";
 import { Effect } from "effect";
 import { Temporal } from "temporal-polyfill";
 
@@ -26,7 +30,6 @@ import {
 } from "./bank-sync";
 import type { ConnectionSyncContext } from "./bank-sync";
 import type { SyncReporter } from "./sync-progress";
-import { dateFromInstant, utcDateFromPlainDate } from "./temporal";
 
 const checking = {
   currency: "EUR",

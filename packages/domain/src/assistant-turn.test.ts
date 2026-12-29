@@ -7,7 +7,7 @@ import {
   isFailedOutcome,
   regeneratedTurnIds,
   replayableRows,
-} from "./turn";
+} from "./assistant-turn";
 
 const answered: UIMessage["parts"] = [{ text: "1 200 €", type: "text" }];
 

@@ -1,11 +1,11 @@
 import {
   CATEGORY_GROUP_OF,
   categoriesForDirection,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 import type {
   SpendingCategory,
   TransactionDirection,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 
 import type { CategoryRow } from "./category-search";
 import { categoryRowMatches } from "./category-search";

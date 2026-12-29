@@ -1,10 +1,13 @@
 import prisma from "@freenary/db";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
+import {
+  resolveCategorySlug,
+  TAXONOMY_VERSION,
+} from "@freenary/domain/taxonomy";
+import { dateFromInstant, instantFromDate } from "@freenary/domain/temporal";
 import { Option } from "effect";
 import { Temporal } from "temporal-polyfill";
 
-import type { SpendingCategory } from "../../lib/taxonomy";
-import { resolveCategorySlug, TAXONOMY_VERSION } from "../../lib/taxonomy";
-import { dateFromInstant, instantFromDate } from "../../lib/temporal";
 import type { TransactionClassifier } from "./types";
 
 export interface CachedClassification {

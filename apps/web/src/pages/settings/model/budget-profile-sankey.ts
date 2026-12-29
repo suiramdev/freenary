@@ -1,5 +1,5 @@
-import type { BudgetLineKind } from "@freenary/api/lib/budget-profile";
-import type { CategoryColor } from "@freenary/api/lib/taxonomy";
+import type { BudgetLineKind } from "@freenary/domain/budget-profile";
+import type { CategoryColor } from "@freenary/domain/taxonomy";
 
 import { m } from "@/paraglide/messages.js";
 import { CHART_COLOR_VARS } from "@/shared/lib/chart-colors";

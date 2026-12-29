@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
-import { TAXONOMY_VERSION } from "../../lib/taxonomy";
+import { TAXONOMY_VERSION } from "@freenary/domain/taxonomy";
+
 import type { ClassificationInput, TransactionClassifier } from "./types";
 
 const digest = (head: readonly string[], input: ClassificationInput): string =>

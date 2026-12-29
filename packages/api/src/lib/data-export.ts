@@ -1,8 +1,7 @@
 import { splitFullName } from "@freenary/auth/person-name";
 import type { Prisma } from "@freenary/db";
+import { PROVIDER_ACCOUNT_TYPES } from "@freenary/domain/provider-account-types";
 import { z } from "zod";
-
-import { PROVIDER_ACCOUNT_TYPES } from "../providers/types";
 
 export const DATA_EXPORT_FORMAT = "freenary-export";
 export const DATA_EXPORT_VERSION = 2;

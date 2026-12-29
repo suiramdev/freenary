@@ -1,3 +1,4 @@
+import type { ProviderAccountType } from "@freenary/domain/provider-account-types";
 import { Data } from "effect";
 import type { Effect } from "effect";
 
@@ -163,29 +164,6 @@ export interface BankingProvider {
   catalogue?: InstitutionCatalogue;
   backgroundSyncMinutes?: () => number;
 }
-
-export const PROVIDER_ACCOUNT_TYPES = [
-  "CHECKING",
-  "CARD",
-  "SAVINGS",
-  "LIVRET_A",
-  "LDDS",
-  "LEP",
-  "CEL",
-  "PEL",
-  "TERM_DEPOSIT",
-  "BROKERAGE",
-  "PEA",
-  "LIFE_INSURANCE",
-  "RETIREMENT",
-  "EMPLOYEE_SAVINGS",
-  "REAL_ESTATE",
-  "CROWDLENDING",
-  "LOAN",
-  "UNKNOWN",
-] as const;
-
-export type ProviderAccountType = (typeof PROVIDER_ACCOUNT_TYPES)[number];
 
 export class BankInstitutionsUnavailable extends Data.TaggedError(
   "BankInstitutionsUnavailable"

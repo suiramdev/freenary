@@ -1,4 +1,4 @@
-import { toMinor } from "@freenary/api/lib/money";
+import { toMinor } from "@freenary/domain/money";
 import { Input } from "@freenary/ui/components/input";
 import type { InputProps } from "@freenary/ui/components/input";
 import { cn } from "@freenary/ui/lib/utils";

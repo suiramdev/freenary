@@ -1,4 +1,5 @@
-import type { SpendingCategory } from "../../lib/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
+
 import { SUPPORTED_COUNTRIES } from "../supported-countries";
 import type { SupportedCountry } from "../supported-countries";
 import * as defaults from "./default";

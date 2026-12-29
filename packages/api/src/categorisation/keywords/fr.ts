@@ -1,4 +1,5 @@
-import type { SpendingCategory } from "../../lib/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
+
 import { wholeTokenPattern } from "./anchor";
 
 export const bankCodeKeywords: readonly [RegExp, SpendingCategory][] = [

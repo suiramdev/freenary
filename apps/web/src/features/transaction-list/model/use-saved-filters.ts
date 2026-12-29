@@ -1,9 +1,9 @@
+import type { AppRouter } from "@freenary/api/routers/index";
 import {
   MAX_SAVED_FILTERS,
   SAVED_FILTER_LIMIT_ERROR,
-} from "@freenary/api/lib/transaction-filters";
-import type { TransactionFilter } from "@freenary/api/lib/transaction-filters";
-import type { AppRouter } from "@freenary/api/routers/index";
+} from "@freenary/domain/transaction-filters";
+import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 import { ORPCError } from "@orpc/client";
 import type { InferRouterOutputs } from "@orpc/server";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

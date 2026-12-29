@@ -1,9 +1,9 @@
-import { budgetMonthRange } from "@freenary/api/lib/budget-month";
+import { budgetMonthRange } from "@freenary/domain/budget-month";
 import type {
   BudgetMonth,
   BudgetMonthRange,
   BudgetMonthRule,
-} from "@freenary/api/lib/budget-month";
+} from "@freenary/domain/budget-month";
 import { Temporal } from "temporal-polyfill";
 
 import { utcDateOf } from "@/shared/lib/date-boundary";

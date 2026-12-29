@@ -1,4 +1,4 @@
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import { PieChart } from "@freenary/ui/components/charts/pie-chart";
 import type { PieData } from "@freenary/ui/components/charts/pie-context";
 import { PieSlice } from "@freenary/ui/components/charts/pie-slice";

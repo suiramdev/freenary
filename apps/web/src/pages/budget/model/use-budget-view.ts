@@ -1,4 +1,4 @@
-import type { BudgetMonthRule } from "@freenary/api/lib/budget-month";
+import type { BudgetMonthRule } from "@freenary/domain/budget-month";
 import { getRouteApi } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 

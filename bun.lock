@@ -109,6 +109,7 @@
       "name": "@freenary/storybook",
       "dependencies": {
         "@freenary/api": "workspace:*",
+        "@freenary/domain": "workspace:*",
         "@freenary/ui": "workspace:*",
         "@tanstack/react-table": "^8.21.3",
         "kubai-icons-react": "^0.21.1",
@@ -151,6 +152,7 @@
         "@better-auth/core": "1.7.32",
         "@better-auth/passkey": "1.7.32",
         "@freenary/api": "workspace:*",
+        "@freenary/domain": "workspace:*",
         "@freenary/env": "workspace:*",
         "@freenary/ui": "workspace:*",
         "@inlang/paraglide-js": "^2.25.0",
@@ -217,19 +219,18 @@
         "@faker-js/faker": "^10.6.0",
         "@freenary/auth": "workspace:*",
         "@freenary/db": "workspace:*",
+        "@freenary/domain": "workspace:*",
         "@freenary/email": "workspace:*",
         "@freenary/env": "workspace:*",
         "@freenary/instance-config": "workspace:*",
         "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
         "@modelcontextprotocol/sdk": "1.32.3",
-        "@openuidev/lang-core": "0.2.17",
         "@orpc/client": "catalog:",
         "@orpc/openapi": "catalog:",
         "@orpc/server": "catalog:",
         "@orpc/zod": "catalog:",
         "ai": "^7.0.62",
         "better-auth": "catalog:",
-        "date-holidays": "^3.39.2",
         "dotenv": "catalog:",
         "effect": "catalog:",
         "evlog": "catalog:",
@@ -285,6 +286,22 @@
         "@electric-sql/pglite-socket": "0.1.3",
         "@freenary/config": "workspace:*",
         "@types/pg": "^8.20.0",
+        "typescript": "catalog:",
+      },
+    },
+    "packages/domain": {
+      "name": "@freenary/domain",
+      "dependencies": {
+        "@openuidev/lang-core": "0.2.17",
+        "ai": "^7.0.62",
+        "date-holidays": "^3.39.2",
+        "effect": "catalog:",
+        "temporal-polyfill": "catalog:",
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@freenary/config": "workspace:*",
+        "@types/bun": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -657,6 +674,8 @@
     "@freenary/config": ["@freenary/config@workspace:packages/config"],
 
     "@freenary/db": ["@freenary/db@workspace:packages/db"],
+
+    "@freenary/domain": ["@freenary/domain@workspace:packages/domain"],
 
     "@freenary/email": ["@freenary/email@workspace:packages/email"],
 

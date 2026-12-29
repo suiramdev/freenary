@@ -1,4 +1,4 @@
-import { numberFormat } from "@freenary/api/lib/number-format";
+import { numberFormat } from "@freenary/domain/number-format";
 
 import { getLocale } from "@/paraglide/runtime.js";
 

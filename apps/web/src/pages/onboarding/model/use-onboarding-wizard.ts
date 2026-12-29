@@ -1,8 +1,8 @@
 import {
   DEFAULT_BUDGET_MONTH_ANCHOR,
   DEFAULT_BUDGET_MONTH_START_DAY,
-} from "@freenary/api/lib/budget-month";
-import type { BudgetMonthSetting } from "@freenary/api/lib/budget-month";
+} from "@freenary/domain/budget-month";
+import type { BudgetMonthSetting } from "@freenary/domain/budget-month";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";

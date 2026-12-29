@@ -1,4 +1,4 @@
-import type { BudgetMonthSetting } from "@freenary/api/lib/budget-month";
+import type { BudgetMonthSetting } from "@freenary/domain/budget-month";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 

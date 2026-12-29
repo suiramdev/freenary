@@ -1,4 +1,4 @@
-import type { StatMetric } from "@freenary/api/dashboards/widgets";
+import type { StatMetric } from "@freenary/domain/dashboard-widgets";
 import type { ReactNode } from "react";
 import type { Temporal } from "temporal-polyfill";
 

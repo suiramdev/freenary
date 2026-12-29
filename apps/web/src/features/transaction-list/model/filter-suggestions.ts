@@ -1,4 +1,4 @@
-import { CATEGORY_GROUPS, categoriesInGroup } from "@freenary/api/lib/taxonomy";
+import { CATEGORY_GROUPS, categoriesInGroup } from "@freenary/domain/taxonomy";
 import {
   AMOUNT_FILTER_OPERATORS,
   EXCLUSION_FILTER_VALUES,
@@ -6,7 +6,7 @@ import {
   MAX_FILTER_AMOUNT_MINOR_UNITS,
   MAX_TRANSACTION_FILTERS,
   TRANSACTION_FILTER_FIELDS,
-} from "@freenary/api/lib/transaction-filters";
+} from "@freenary/domain/transaction-filters";
 import type {
   AmountFilterOperator,
   CategoryFilterValue,
@@ -14,7 +14,7 @@ import type {
   ListFilterOperator,
   TransactionFilter,
   TransactionFilterField,
-} from "@freenary/api/lib/transaction-filters";
+} from "@freenary/domain/transaction-filters";
 
 import { categoryRowMatches } from "@/entities/category";
 import { m } from "@/paraglide/messages.js";

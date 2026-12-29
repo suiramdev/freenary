@@ -2,8 +2,8 @@ import {
   MAX_MANUAL_DATE,
   MAX_MANUAL_TEXT_LENGTH,
   MIN_MANUAL_DATE,
-} from "@freenary/api/lib/manual-transaction";
-import { fromMinor } from "@freenary/api/lib/money";
+} from "@freenary/domain/manual-transaction";
+import { fromMinor } from "@freenary/domain/money";
 import { Button } from "@freenary/ui/components/button";
 import {
   Dialog,

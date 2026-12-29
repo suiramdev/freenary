@@ -1,13 +1,13 @@
-import { Temporal } from "temporal-polyfill";
-
-import type { DashboardWidget } from "../dashboards/widgets";
+import { assistantUiPrompt } from "@freenary/domain/assistant-ui";
+import type { DashboardWidget } from "@freenary/domain/dashboard-widgets";
 import {
   instantFromDate,
   instantFromStoredTimestamp,
   plainDateOfInstant,
-} from "../lib/temporal";
+} from "@freenary/domain/temporal";
+import { Temporal } from "temporal-polyfill";
+
 import type { AppRouterClient } from "../routers/index";
-import { assistantUiPrompt } from "./ui";
 
 export interface AssistantPromptAccounts {
   // oxlint-disable-next-line systomic/prefer-temporal

@@ -1,9 +1,9 @@
 import prisma from "@freenary/db";
+import { dateFromInstant } from "@freenary/domain/temporal";
 import { Data, Effect } from "effect";
 import { Temporal } from "temporal-polyfill";
 
 import { background } from "../lib/background";
-import { dateFromInstant } from "../lib/temporal";
 
 export const RATE_LIMIT_RETENTION_MS = 24 * 60 * 60 * 1000;
 

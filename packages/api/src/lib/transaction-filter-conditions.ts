@@ -1,10 +1,8 @@
 import type { Prisma } from "@freenary/db";
-import { Match } from "effect";
-
-import { EXCLUSION_OF_SCOPE } from "./exclusion-scope";
-import { minorUnitDigits } from "./money";
-import { categoriesInGroup, isCategoryGroup } from "./taxonomy";
-import type { SpendingCategory } from "./taxonomy";
+import { EXCLUSION_OF_SCOPE } from "@freenary/domain/exclusion-scope";
+import { minorUnitDigits } from "@freenary/domain/money";
+import { categoriesInGroup, isCategoryGroup } from "@freenary/domain/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import type {
   AccountTransactionFilter,
   AmountFilterOperator,
@@ -14,7 +12,8 @@ import type {
   CompanyTransactionFilter,
   ExclusionTransactionFilter,
   TransactionFilter,
-} from "./transaction-filters";
+} from "@freenary/domain/transaction-filters";
+import { Match } from "effect";
 
 type Condition = Prisma.TransactionWhereInput;
 

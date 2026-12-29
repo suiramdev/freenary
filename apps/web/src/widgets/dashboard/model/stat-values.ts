@@ -1,5 +1,5 @@
-import type { BudgetMonthRule } from "@freenary/api/lib/budget-month";
-import { numberFormat } from "@freenary/api/lib/number-format";
+import type { BudgetMonthRule } from "@freenary/domain/budget-month";
+import { numberFormat } from "@freenary/domain/number-format";
 import type { Temporal } from "temporal-polyfill";
 
 import type { RecurringData } from "@/entities/recurring";

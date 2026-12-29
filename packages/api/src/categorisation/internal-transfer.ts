@@ -1,21 +1,21 @@
 import prisma from "@freenary/db";
 import type { Prisma } from "@freenary/db";
+import type { SavingCategory } from "@freenary/domain/account-types";
+import {
+  accountTypeRule,
+  INTERNAL_TRANSFER_ACCOUNT_TYPES,
+} from "@freenary/domain/account-types";
+import { INTERNAL_TRANSFER_CATEGORY } from "@freenary/domain/taxonomy";
+import {
+  dateFromInstant,
+  instantFromDate,
+  plainDateOfInstant,
+} from "@freenary/domain/temporal";
 import { Effect, Option } from "effect";
 import { Temporal } from "temporal-polyfill";
 
 import type { RateBook } from "../fx/rate-book";
 import { loadRateBook } from "../fx/rates";
-import type { SavingCategory } from "../lib/account-types";
-import {
-  accountTypeRule,
-  INTERNAL_TRANSFER_ACCOUNT_TYPES,
-} from "../lib/account-types";
-import { INTERNAL_TRANSFER_CATEGORY } from "../lib/taxonomy";
-import {
-  dateFromInstant,
-  instantFromDate,
-  plainDateOfInstant,
-} from "../lib/temporal";
 import { raiseUnknownDestinations } from "../notifications/transactions-to-check";
 import {
   ibanKeyOf,

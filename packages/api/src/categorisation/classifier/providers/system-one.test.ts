@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
-import { categoriesForDirection } from "../../../lib/taxonomy";
+import { categoriesForDirection } from "@freenary/domain/taxonomy";
+
 import type { ClassificationInput, ClassifierTransport } from "../types";
 import type { SystemOneSettings } from "./system-one";
 import { createSystemOneClassifier } from "./system-one";

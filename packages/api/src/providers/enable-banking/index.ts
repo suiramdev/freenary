@@ -1,8 +1,8 @@
+import { isoStringOfInstant } from "@freenary/domain/temporal";
 import { settings } from "@freenary/instance-config";
 import { Data, Effect, Option, Schema } from "effect";
 import { Temporal } from "temporal-polyfill";
 
-import { isoStringOfInstant } from "../../lib/temporal";
 import { BankInstitutionsUnavailable } from "../types";
 import type {
   BankingProvider,

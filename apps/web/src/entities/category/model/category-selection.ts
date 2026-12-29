@@ -1,8 +1,8 @@
-import { categoriesInGroup } from "@freenary/api/lib/taxonomy";
+import { categoriesInGroup } from "@freenary/domain/taxonomy";
 import type {
   CategoryGroup,
   SpendingCategory,
-} from "@freenary/api/lib/taxonomy";
+} from "@freenary/domain/taxonomy";
 
 export type CategorySelection =
   | { categories: SpendingCategory[]; kind: "categories" }

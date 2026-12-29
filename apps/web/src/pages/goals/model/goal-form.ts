@@ -1,9 +1,9 @@
-import { toMinor } from "@freenary/api/lib/money";
+import { SAVING_CATEGORIES } from "@freenary/domain/account-types";
+import { toMinor } from "@freenary/domain/money";
 import {
   MAX_SAVINGS_GOAL_ACCOUNTS,
   MAX_SAVINGS_GOAL_NAME_LENGTH,
-  SAVING_CATEGORIES,
-} from "@freenary/api/lib/savings-goals";
+} from "@freenary/domain/savings-goals";
 import { useForm } from "@tanstack/react-form";
 import { z } from "zod";
 

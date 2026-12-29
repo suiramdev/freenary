@@ -1,8 +1,9 @@
+import { refineAccountTypeByName } from "@freenary/domain/account-types";
+import { toMinor } from "@freenary/domain/money";
+import type { ProviderAccountType } from "@freenary/domain/provider-account-types";
 import { Predicate } from "effect";
 
-import { refineAccountTypeByName } from "../../lib/account-types";
-import { toMinor } from "../../lib/money";
-import type { ProviderAccount, ProviderAccountType } from "../types";
+import type { ProviderAccount } from "../types";
 import type {
   PowensAccount,
   PowensAccountOwnership,

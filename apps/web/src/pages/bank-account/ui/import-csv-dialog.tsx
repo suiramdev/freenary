@@ -1,5 +1,5 @@
-import { MANUAL_CSV_PROBLEMS } from "@freenary/api/lib/manual-transaction";
-import type { ManualCsvError } from "@freenary/api/lib/manual-transaction";
+import { MANUAL_CSV_PROBLEMS } from "@freenary/domain/manual-transaction";
+import type { ManualCsvError } from "@freenary/domain/manual-transaction";
 import { ORPCError } from "@orpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";

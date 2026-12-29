@@ -1,4 +1,4 @@
-import type { TransactionFilter } from "@freenary/api/lib/transaction-filters";
+import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 import type { QueryClient } from "@tanstack/react-query";
 import { infiniteQueryOptions, keepPreviousData } from "@tanstack/react-query";
 

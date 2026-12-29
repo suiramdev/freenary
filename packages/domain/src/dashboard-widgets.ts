@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { SPENDING_CATEGORIES } from "../lib/taxonomy";
+import { SPENDING_CATEGORIES } from "./taxonomy";
 
 export const DASHBOARD_TITLE_CHARS = 60;
 

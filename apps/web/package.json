@@ -19,6 +19,7 @@
     "@better-auth/core": "1.7.32",
     "@better-auth/passkey": "1.7.32",
     "@freenary/api": "workspace:*",
+    "@freenary/domain": "workspace:*",
     "@freenary/env": "workspace:*",
     "@freenary/ui": "workspace:*",
     "@inlang/paraglide-js": "^2.25.0",

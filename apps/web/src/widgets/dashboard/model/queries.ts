@@ -1,5 +1,5 @@
-import { CALENDAR_BUDGET_MONTH } from "@freenary/api/lib/budget-month";
-import type { SpendingCategory } from "@freenary/api/lib/taxonomy";
+import { CALENDAR_BUDGET_MONTH } from "@freenary/domain/budget-month";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import { useQuery } from "@tanstack/react-query";
 import type { Temporal } from "temporal-polyfill";
 

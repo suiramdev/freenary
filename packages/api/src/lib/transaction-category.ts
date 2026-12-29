@@ -1,5 +1,5 @@
-import { resolveCategorySlug } from "./taxonomy";
-import type { SpendingCategory } from "./taxonomy";
+import { resolveCategorySlug } from "@freenary/domain/taxonomy";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
 
 export const pipelineCategory = (tx: {
   resolvedCategory: string | null;

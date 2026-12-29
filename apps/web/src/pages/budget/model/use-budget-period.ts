@@ -1,5 +1,5 @@
-import type { BudgetMonthRule } from "@freenary/api/lib/budget-month";
-import { budgetMonthOfDay } from "@freenary/api/lib/budget-month";
+import type { BudgetMonthRule } from "@freenary/domain/budget-month";
+import { budgetMonthOfDay } from "@freenary/domain/budget-month";
 import { useCallback, useMemo } from "react";
 import { Temporal } from "temporal-polyfill";
 
