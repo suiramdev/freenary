@@ -5,6 +5,7 @@ import type { ExpoConfig } from "expo/config";
 import {
   AndroidConfig,
   withAndroidStyles,
+  withAppDelegate,
   withDangerousMod,
 } from "expo/config-plugins";
 import type { ConfigPlugin } from "expo/config-plugins";
@@ -79,6 +80,31 @@ const withIosTint: ConfigPlugin = (app) =>
     },
   ]);
 
+const LAUNCH = "    let delegate = ReactNativeDelegate()\n";
+
+const NO_URL_CACHE =
+  "    URLCache.shared = URLCache(memoryCapacity: 0, diskCapacity: 0)\n";
+
+const withoutIosUrlCache: ConfigPlugin = (app) =>
+  withAppDelegate(app, (delegate) => {
+    const { contents } = delegate.modResults;
+
+    if (!contents.includes(LAUNCH)) {
+      throw new Error(
+        "AppDelegate changed: the app must still turn off URLCache, which keeps the server's answers unencrypted"
+      );
+    }
+
+    if (!contents.includes(NO_URL_CACHE)) {
+      delegate.modResults.contents = contents.replace(
+        LAUNCH,
+        `${NO_URL_CACHE}${LAUNCH}`
+      );
+    }
+
+    return delegate;
+  });
+
 const config: ExpoConfig = {
   android: {
     adaptiveIcon: {
@@ -137,4 +163,4 @@ const config: ExpoConfig = {
   version: manifest.version,
 };
 
-export default withIosTint(withAndroidTint(config));
+export default withoutIosUrlCache(withIosTint(withAndroidTint(config)));

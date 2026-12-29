@@ -12,6 +12,7 @@ import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 
 import { server } from "./server";
+import { NOT_STORED } from "./server-fetch";
 
 const STORAGE_PREFIX = "freenary";
 const COOKIE_KEY = `${STORAGE_PREFIX}_cookie`;
@@ -41,7 +42,7 @@ const storedSession = storageAdapter(sessionStorage);
 const createClientFor = (baseURL: string) =>
   createAuthClient({
     baseURL: `${baseURL}/api/auth`,
-    fetchOptions: { headers: { "user-agent": USER_AGENT } },
+    fetchOptions: { headers: { ...NOT_STORED, "user-agent": USER_AGENT } },
     plugins: [
       expoClient({
         disableCache: true,

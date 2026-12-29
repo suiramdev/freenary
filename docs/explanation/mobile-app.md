@@ -37,6 +37,8 @@ A member picks the bank in the app, then approves the access on the bank's pages
 | The last answers of the server | A SQLite database encrypted with SQLCipher; its key is in the keychain | 7 days, sign-out, a change of server, or **Clear the saved copy** in **Settings** |
 | The server address, language and theme | The app's preferences | You change them |
 
+Nothing else on the phone keeps the answers of the server. iOS and Android would each store them, unencrypted, in a cache of their own. `app.config.ts` turns that cache off on iOS, and every request asks for `no-store`, which Android follows.
+
 When the server does not answer, the app shows the last answers with a note that the server is unreachable. Signing out erases them even if the server cannot be reached. In that case the session stays open on the server until you end it from another device, and the app says so.
 
 ## What it shares with the web app

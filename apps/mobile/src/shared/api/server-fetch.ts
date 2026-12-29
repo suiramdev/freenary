@@ -6,6 +6,18 @@ export class ServerUnreachable extends Data.TaggedError("ServerUnreachable")<{
   readonly cause: unknown;
 }> {}
 
+export const NOT_STORED = { "cache-control": "no-store" } as const;
+
+const notStored = (init: RequestInit): Headers => {
+  const headers = new Headers(init.headers);
+
+  for (const [name, value] of Object.entries(NOT_STORED)) {
+    headers.set(name, value);
+  }
+
+  return headers;
+};
+
 export const serverFetch = (
   input: string,
   init: RequestInit
@@ -13,7 +25,12 @@ export const serverFetch = (
   Effect.runPromise(
     Effect.tryPromise({
       catch: (cause) => new ServerUnreachable({ cause }),
-      try: () => fetch(input, { ...init, credentials: "omit" }),
+      try: () =>
+        fetch(input, {
+          ...init,
+          credentials: "omit",
+          headers: notStored(init),
+        }),
     }).pipe(
       Effect.tap((response) =>
         Effect.sync(() => noteResponse(response.status))

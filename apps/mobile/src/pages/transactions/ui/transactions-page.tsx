@@ -14,6 +14,7 @@ import {
   useTransactionFilters,
 } from "@/features/transaction-filter";
 import { m } from "@/paraglide/messages.js";
+import { useIsServerReachable } from "@/shared/api";
 import { useColors } from "@/shared/theme";
 import { GroupedRow, ListMessage, OfflineBanner, Skeleton } from "@/shared/ui";
 
@@ -30,6 +31,7 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, paddingBottom: 32, paddingHorizontal: 16 },
   gap: { height: 20 },
   more: { paddingTop: 20 },
+  offline: { paddingBottom: 18 },
 });
 
 const showMerchant = (merchant: string) =>
@@ -87,6 +89,7 @@ const SectionGap = ({
 export const TransactionsPage = () => {
   const router = useRouter();
   const colors = useColors();
+  const isReachable = useIsServerReachable();
   const { loadMore, query, sections } = useTransactionList();
   const { filters } = useTransactionFilters();
   const accountNames = useAccountNames();
@@ -136,7 +139,9 @@ export const TransactionsPage = () => {
         ListHeaderComponent={
           <>
             {Platform.OS === "android" ? <SearchField /> : null}
-            <OfflineBanner loadedAt={query.dataUpdatedAt} />
+            <View style={!isReachable && styles.offline}>
+              <OfflineBanner loadedAt={query.dataUpdatedAt} />
+            </View>
             <ActiveFilterChips
               onOpen={() => router.push("/transaction-filters")}
             />
