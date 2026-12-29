@@ -9,6 +9,9 @@ import { rememberLeftOutAccounts } from "@/features/bank-connection";
 import { m } from "@/paraglide/messages.js";
 import { orpc } from "@/shared/api";
 
+import type { ExchangeResult } from "../api/exchange-callback";
+import { ReturnToAppView } from "./return-to-app-view";
+
 export const ConnectingBank = () => (
   <div
     aria-busy="true"
@@ -25,10 +28,21 @@ export const ConnectingBank = () => (
   </div>
 );
 
-export const BankConnectionCallback = () => {
+const ReturnToApp = ({ appUrl }: { appUrl: string }) => {
+  useEffect(() => {
+    window.location.replace(appUrl);
+  }, [appUrl]);
+
+  return <ReturnToAppView appUrl={appUrl} />;
+};
+
+const FinishedExchange = ({
+  exchangeResult,
+}: {
+  exchangeResult: ExchangeResult;
+}) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { exchangeResult } = useRouteContext({ from: "/callback/$provider" });
 
   useEffect(() => {
     if (exchangeResult.ok) {
@@ -67,4 +81,14 @@ export const BankConnectionCallback = () => {
   }, [exchangeResult, navigate, queryClient]);
 
   return <ConnectingBank />;
+};
+
+export const BankConnectionCallback = () => {
+  const callback = useRouteContext({ from: "/callback/$provider" });
+
+  return callback.appUrl === undefined ? (
+    <FinishedExchange exchangeResult={callback.exchangeResult} />
+  ) : (
+    <ReturnToApp appUrl={callback.appUrl} />
+  );
 };

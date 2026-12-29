@@ -75,8 +75,8 @@ The Access column comes from the middleware of each procedure in `packages/api/s
 | `bankConnection.getProviderAvailability` | `POST /api-reference/bankConnection/getProviderAvailability` | Signed in | none |
 | `bankConnection.listConnections` | `POST /api-reference/bankConnection/listConnections` | Signed in | none |
 | `bankConnection.listInstitutions` | `POST /api-reference/bankConnection/listInstitutions` | Signed in | none |
-| `bankConnection.reconnect` | `POST /api-reference/bankConnection/reconnect` | Signed in | `connectionId` string, required; `locale` string; `returnTo` `"onboarding"` or `"settings"`, required |
-| `bankConnection.startConnection` | `POST /api-reference/bankConnection/startConnection` | Signed in | `bankCountry` string, required; `institutionId` string, required; `locale` string; `returnTo` `"onboarding"` or `"settings"`, required; `state` string |
+| `bankConnection.reconnect` | `POST /api-reference/bankConnection/reconnect` | Signed in | `connectionId` string, required; `locale` string; `returnTo` `"mobile"` or `"onboarding"` or `"settings"`, required |
+| `bankConnection.startConnection` | `POST /api-reference/bankConnection/startConnection` | Signed in | `bankCountry` string, required; `institutionId` string, required; `locale` string; `returnTo` `"mobile"` or `"onboarding"` or `"settings"`, required; `state` string |
 
 ## bankInstitutions
 
@@ -143,6 +143,7 @@ The Access column comes from the middleware of each procedure in `packages/api/s
 | `instance.save` | `POST /api-reference/instance/save` | Operator | `integrationId` string, required; `values` object, required; `variantId` string, required |
 | `instance.status` | `POST /api-reference/instance/status` | Public | none |
 | `instance.update` | `POST /api-reference/instance/update` | Signed in | none |
+| `instance.version` | `POST /api-reference/instance/version` | Public | none |
 
 ## notifications
 
