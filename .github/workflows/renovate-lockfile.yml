@@ -5,8 +5,11 @@ name: Renovate lockfile
 # manager writes no lock file, and `bun install --frozen-lockfile` in CI refuses
 # a catalog that moved without bun.lock. An image update leaves a second file
 # behind: docs/reference/compose-files.md is generated from the compose files and
-# names their images, and `docs:check` in CI refuses a stale page. This job
-# refreshes both.
+# names their images, and `docs:check` in CI refuses a stale page. This
+# workflow refreshes both.
+#
+# Generating the page runs package code, so it happens in a job that can only
+# read. The job that can push runs no package code: it takes the page as a file.
 #
 # The push below carries GITHUB_TOKEN, and a push made with that token starts no
 # workflow. GitHub exempts workflow_dispatch and repository_dispatch from that
@@ -22,19 +25,73 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: write
-  actions: write
+permissions: {}
 
 jobs:
-  lockfile:
+  compose-reference:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      stale: ${{ steps.page.outputs.stale }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          # The compose step compares the branch with where it left dev.
+          # The first step compares the branch with where it left dev.
           fetch-depth: 0
+          persist-credentials: false
+
+      - name: Look for a changed compose file
+        id: compose
+        env:
+          BASE: origin/${{ github.event.repository.default_branch }}
+        run: |
+          if git diff --quiet "$BASE...HEAD" -- "docker-compose*.yml" "deploy/*.yml"; then
+            echo "No compose file changed"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        if: steps.compose.outputs.changed == 'true'
+        with:
+          bun-version-file: package.json
+
+      # Not --frozen-lockfile: bun.lock can still be behind here, since the next
+      # job is the one that commits it.
+      - name: Regenerate the compose reference
+        id: page
+        if: steps.compose.outputs.changed == 'true'
+        run: |
+          bun install
+          bun run docs:generate
+          if git diff --quiet -- docs/reference/compose-files.md; then
+            echo "docs/reference/compose-files.md already matches the compose files"
+          else
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: steps.page.outputs.stale == 'true'
+        with:
+          name: compose-reference
+          path: docs/reference/compose-files.md
+          if-no-files-found: error
+          retention-days: 1
+
+  # Never run package code here: this job can push. It still commits bun.lock
+  # when the job above fails.
+  lockfile:
+    needs: compose-reference
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       # This job writes bun.lock, so it runs the Bun the repository pins rather
       # than `latest`: another version can rewrite the whole file for its own
@@ -42,6 +99,8 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version-file: package.json
+          # The job above could have written to the cache of this branch.
+          no-cache: true
 
       # Resolves the manifests and rewrites bun.lock without installing or
       # running a postinstall script. It is a no-op on every branch Renovate
@@ -58,27 +117,16 @@ jobs:
           fi
           git commit -m "chore(deps): refresh bun.lock" -- bun.lock
 
-      # The generator loads the API, so it needs an install and runs package code
-      # with this job's write token. Only a branch that changes a compose file and
-      # leaves bun.lock alone gets here, so that code is what dev already runs.
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: needs.compose-reference.outputs.stale == 'true'
+        with:
+          name: compose-reference
+          path: ${{ runner.temp }}/compose-reference
+
       - name: Commit the compose reference
-        env:
-          BASE: origin/${{ github.event.repository.default_branch }}
+        if: needs.compose-reference.outputs.stale == 'true'
         run: |
-          if git diff --quiet "$BASE...HEAD" -- "docker-compose*.yml" "deploy/*.yml"; then
-            echo "No compose file changed"
-            exit 0
-          fi
-          if ! git diff --quiet "$BASE...HEAD" -- bun.lock; then
-            echo "::warning::This branch changes a compose file and bun.lock. Run \`bun run docs:generate\` on it by hand."
-            exit 0
-          fi
-          bun install --frozen-lockfile
-          bun run docs:generate
-          if git diff --quiet -- docs/reference/compose-files.md; then
-            echo "docs/reference/compose-files.md already matches the compose files"
-            exit 0
-          fi
+          cp "$RUNNER_TEMP/compose-reference/compose-files.md" docs/reference/compose-files.md
           git commit -m "docs: regenerate the compose reference" -- docs/reference/compose-files.md
 
       - name: Push and start CI on the new commit
