@@ -278,7 +278,7 @@ export const stillToDefineGaps = (body: string): Gap[] =>
     ? [{ owner: "maintainer", text: STILL_TO_DEFINE_GAP_TEXT }]
     : [];
 
-export const REQUIRED_CHECKS = ["ci", "compose"] as const;
+export const REQUIRED_CHECKS = ["ci", "compose", "mobile"] as const;
 
 export interface CheckRun {
   readonly id: number;

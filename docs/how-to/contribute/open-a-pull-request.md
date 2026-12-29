@@ -71,7 +71,7 @@ This page helps you turn a change into a pull request against `suiramdev/freenar
 
 7. Mark the pull request ready for review when it is done. On a draft pull request, the `ci`, `storybook` and `mobile` jobs of the `CI` workflow are skipped and only `compose` runs, so run the checks of step 4 locally; marking it ready starts them. Draft pull requests are also skipped by the `Triage` and `OpenBot review` workflows, and the `Stale drafts` workflow closes a draft after 30 days without activity. Reopen it when you pick the work up again.
 
-8. Resolve every review thread. The `main and dev` ruleset merges a pull request into `dev` only when its `ci` and `compose` checks pass and no review thread is left open.
+8. Resolve every review thread. The `main and dev` ruleset merges a pull request into `dev` only when its `ci`, `compose` and `mobile` checks pass and no review thread is left open.
 
 ## Check that it works
 

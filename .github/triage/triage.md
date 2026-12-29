@@ -73,7 +73,7 @@ An issue is ready when its spec is complete. The workflow checks the criteria fo
 - A feature needs the problem, the expected result, and no open design choice.
 - A documentation issue, a `Task` with the `documentation` label, needs the page and what is wrong on it.
 - Any other `Task` is maintenance, and needs what should change and why, and no open design choice.
-- A pull request needs a written Summary, every section of the template filled except the optional Evidence, and passing `ci` and `compose` checks. When it changes documented behaviour and no page under `docs/`, its Notes name the pages or say why none needed a change.
+- A pull request needs a written Summary, every section of the template filled except the optional Evidence, and passing `ci`, `compose` and `mobile` checks. When it changes documented behaviour and no page under `docs/`, its Notes name the pages or say why none needed a change.
 
 When something is missing, the workflow posts one comment that lists it for the author and for a maintainer, updates it when the list changes, and deletes it when nothing is missing or the item is blocked. A Priority set by a maintainer also closes the comment, unless an item is still open under **Still to define**.
 

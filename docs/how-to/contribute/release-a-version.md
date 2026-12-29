@@ -13,7 +13,7 @@ This page helps a maintainer publish a Freenary release: a `vX.Y.Z` tag, the ver
 
 ## Steps
 
-1. Merge `dev` into `main` through a pull request. The `main and dev` ruleset of the repository refuses a direct push: a change to either branch needs a pull request whose `ci` and `compose` checks pass and whose review threads are resolved.
+1. Merge `dev` into `main` through a pull request. The `main and dev` ruleset of the repository refuses a direct push: a change to either branch needs a pull request whose `ci`, `compose` and `mobile` checks pass and whose review threads are resolved.
 
    ```bash
    gh pr create --base main --head dev --title "Merge dev into main" --body "Release 1.2.0"
