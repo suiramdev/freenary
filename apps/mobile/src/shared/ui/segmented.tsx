@@ -1,38 +1,14 @@
-import { SegmentedControl } from "@expo/ui/community/segmented-control";
+import { Host } from "@expo/ui/jetpack-compose";
 
 import { useScheme } from "@/shared/theme";
 
-export interface Segment<T extends string> {
-  label: string;
-  value: T;
-}
+import { FormSegmented } from "./form-segmented";
+import type { SegmentedProps } from "./segment";
 
-export const Segmented = <T extends string>({
-  label,
-  onChange,
-  segments,
-  value,
-}: {
-  label: string;
-  onChange: (value: T) => void;
-  segments: readonly Segment<T>[];
-  value: T;
-}) => {
-  const scheme = useScheme();
+const HEIGHT_OF_CONTENT = { vertical: true };
 
-  return (
-    <SegmentedControl
-      accessibilityLabel={label}
-      appearance={scheme}
-      onChange={({ nativeEvent }) => {
-        const chosen = segments[nativeEvent.selectedSegmentIndex];
-
-        if (chosen) {
-          onChange(chosen.value);
-        }
-      }}
-      selectedIndex={segments.findIndex((segment) => segment.value === value)}
-      values={segments.map((segment) => segment.label)}
-    />
-  );
-};
+export const Segmented = <T extends string>(props: SegmentedProps<T>) => (
+  <Host colorScheme={useScheme()} matchContents={HEIGHT_OF_CONTENT}>
+    <FormSegmented {...props} />
+  </Host>
+);

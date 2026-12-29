@@ -1,3 +1,4 @@
+import archiveIcon from "kubai-icons/line/icons/archive";
 import arrowDownIcon from "kubai-icons/line/icons/arrow-down";
 import arrowLeftRightIcon from "kubai-icons/line/icons/arrow-left-right";
 import arrowUpIcon from "kubai-icons/line/icons/arrow-up";
@@ -17,6 +18,7 @@ import chevronDownIcon from "kubai-icons/line/icons/chevron-down";
 import chevronLeftIcon from "kubai-icons/line/icons/chevron-left";
 import chevronRightIcon from "kubai-icons/line/icons/chevron-right";
 import chevronsUpDownIcon from "kubai-icons/line/icons/chevrons-up-down";
+import circleIcon from "kubai-icons/line/icons/circle";
 import circleAlertIcon from "kubai-icons/line/icons/circle-alert";
 import circleCheckIcon from "kubai-icons/line/icons/circle-check";
 import circleXIcon from "kubai-icons/line/icons/circle-x";
@@ -29,6 +31,7 @@ import downloadIcon from "kubai-icons/line/icons/download";
 import eyeIcon from "kubai-icons/line/icons/eye";
 import eyeOffIcon from "kubai-icons/line/icons/eye-off";
 import filterIcon from "kubai-icons/line/icons/filter";
+import fingerprintIcon from "kubai-icons/line/icons/fingerprint";
 import firstAidIcon from "kubai-icons/line/icons/first-aid";
 import globeIcon from "kubai-icons/line/icons/globe";
 import graduationCapIcon from "kubai-icons/line/icons/graduation-cap";
@@ -38,9 +41,12 @@ import infoIcon from "kubai-icons/line/icons/info";
 import keyIcon from "kubai-icons/line/icons/key";
 import keyRoundIcon from "kubai-icons/line/icons/key-round";
 import landmarkIcon from "kubai-icons/line/icons/landmark";
+import laptopIcon from "kubai-icons/line/icons/laptop";
 import layoutDashboardIcon from "kubai-icons/line/icons/layout-dashboard";
+import linkIcon from "kubai-icons/line/icons/link";
 import lockIcon from "kubai-icons/line/icons/lock";
 import logOutIcon from "kubai-icons/line/icons/log-out";
+import mailIcon from "kubai-icons/line/icons/mail";
 import messagesIcon from "kubai-icons/line/icons/messages";
 import monitorIcon from "kubai-icons/line/icons/monitor";
 import moreHorizontalIcon from "kubai-icons/line/icons/more-horizontal";
@@ -79,6 +85,7 @@ import xIcon from "kubai-icons/line/icons/x";
 import zapIcon from "kubai-icons/line/icons/zap";
 
 export const ICONS = {
+  archive: archiveIcon,
   "arrow-down": arrowDownIcon,
   "arrow-left-right": arrowLeftRightIcon,
   "arrow-up": arrowUpIcon,
@@ -98,6 +105,7 @@ export const ICONS = {
   "chevron-left": chevronLeftIcon,
   "chevron-right": chevronRightIcon,
   "chevrons-up-down": chevronsUpDownIcon,
+  circle: circleIcon,
   "circle-alert": circleAlertIcon,
   "circle-check": circleCheckIcon,
   "circle-x": circleXIcon,
@@ -109,6 +117,7 @@ export const ICONS = {
   eye: eyeIcon,
   "eye-off": eyeOffIcon,
   filter: filterIcon,
+  fingerprint: fingerprintIcon,
   "first-aid": firstAidIcon,
   globe: globeIcon,
   "graduation-cap": graduationCapIcon,
@@ -118,9 +127,12 @@ export const ICONS = {
   key: keyIcon,
   "key-round": keyRoundIcon,
   landmark: landmarkIcon,
+  laptop: laptopIcon,
   "layout-dashboard": layoutDashboardIcon,
+  link: linkIcon,
   lock: lockIcon,
   "log-out": logOutIcon,
+  mail: mailIcon,
   messages: messagesIcon,
   monitor: monitorIcon,
   "more-horizontal": moreHorizontalIcon,

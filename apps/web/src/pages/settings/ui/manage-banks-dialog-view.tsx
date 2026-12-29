@@ -1,3 +1,4 @@
+import { countryName } from "@freenary/app-model/countries";
 import { Button } from "@freenary/ui/components/button";
 import {
   Dialog,
@@ -34,7 +35,6 @@ import type { ReactNode } from "react";
 
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-import { countryName } from "@/shared/lib/countries";
 import { SearchInput } from "@/shared/ui/search-input";
 
 import {

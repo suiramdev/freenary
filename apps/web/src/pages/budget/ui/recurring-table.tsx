@@ -1,3 +1,9 @@
+import {
+  annualCostMinor,
+  monthlyEquivalentMinor,
+  UPCOMING_HORIZON_DAYS,
+} from "@freenary/app-model/recurring";
+import type { RecurrenceKind } from "@freenary/app-model/recurring";
 import { merchantLabel } from "@freenary/app-model/upcoming-payments";
 import type { RecurringItem } from "@freenary/app-model/upcoming-payments";
 import {
@@ -33,12 +39,6 @@ import {
   sectionEmptyLabel,
   sectionLabel,
 } from "../model/recurrence-labels";
-import {
-  annualCostMinor,
-  monthlyEquivalentMinor,
-  UPCOMING_HORIZON_DAYS,
-} from "../model/recurring";
-import type { RecurrenceKind } from "../model/recurring";
 import { ConfidenceBadge } from "./recurrence-badge";
 
 interface RecurringTableProps {

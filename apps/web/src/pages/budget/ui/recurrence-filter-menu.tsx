@@ -1,3 +1,15 @@
+import {
+  RECURRENCE_CONFIDENCES,
+  RECURRENCE_FREQUENCIES,
+} from "@freenary/app-model/recurring";
+import type {
+  RecurrenceConfidence,
+  RecurrenceFrequency,
+} from "@freenary/app-model/recurring";
+import {
+  toggleConfidence,
+  toggleFrequency,
+} from "@freenary/app-model/recurring-filters";
 import { Badge } from "@freenary/ui/components/badge";
 import { Button } from "@freenary/ui/components/button";
 import {
@@ -13,15 +25,6 @@ import { RepeatIcon } from "kubai-icons-react/line";
 import { m } from "@/paraglide/messages.js";
 
 import { confidenceLabel, frequencyLabel } from "../model/recurrence-labels";
-import {
-  RECURRENCE_CONFIDENCES,
-  RECURRENCE_FREQUENCIES,
-} from "../model/recurring";
-import type {
-  RecurrenceConfidence,
-  RecurrenceFrequency,
-} from "../model/recurring";
-import { toggleConfidence, toggleFrequency } from "../model/recurring-filters";
 
 interface RecurrenceFilterMenuProps {
   confidences: RecurrenceConfidence[];

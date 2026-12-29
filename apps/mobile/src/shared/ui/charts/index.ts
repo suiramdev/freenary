@@ -8,5 +8,7 @@ export { LineChart } from "./line-chart";
 export type { LineBand, LineSeries } from "./line-chart";
 export type { BandPoint, LinePoint } from "./line-geometry";
 export { SankeyChart } from "./sankey-chart";
+export { ScatterChart } from "./scatter-chart";
+export type { ScatterDot } from "./scatter-chart";
 export { ShareBar } from "./share-bar";
 export { Sparkline } from "./sparkline";

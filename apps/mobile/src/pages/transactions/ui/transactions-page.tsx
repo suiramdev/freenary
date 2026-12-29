@@ -1,7 +1,7 @@
 import { singleValueOf } from "@freenary/app-model/transaction-filter-list";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { SectionList, StyleSheet, View } from "react-native";
+import { Platform, SectionList, StyleSheet, View } from "react-native";
 
 import { TransactionDayHeader, useAccountNames } from "@/entities/transaction";
 import type { Transaction } from "@/entities/transaction";
@@ -19,6 +19,7 @@ import { GroupedRow, ListMessage, OfflineBanner, Skeleton } from "@/shared/ui";
 
 import type { DaySection } from "../model/day-sections";
 import { useTransactionList } from "../model/use-transaction-list";
+import { SearchField } from "./search-field";
 import { TransactionsHeader } from "./transactions-header";
 import { TransactionsSkeleton } from "./transactions-skeleton";
 
@@ -134,6 +135,7 @@ export const TransactionsPage = () => {
         }
         ListHeaderComponent={
           <>
+            {Platform.OS === "android" ? <SearchField /> : null}
             <OfflineBanner loadedAt={query.dataUpdatedAt} />
             <ActiveFilterChips
               onOpen={() => router.push("/transaction-filters")}

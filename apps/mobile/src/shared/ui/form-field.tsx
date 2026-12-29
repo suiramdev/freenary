@@ -1,17 +1,11 @@
-import {
-  Column,
-  Row,
-  Text as SystemText,
-  TextInput,
-  useNativeState,
-} from "@expo/ui";
-import { useEffect } from "react";
+import { Column, Row, Text as SystemText, TextInput } from "@expo/ui";
 import { Platform } from "react-native";
 import type { KeyboardTypeOptions } from "react-native";
 
 import { useColors } from "@/shared/theme";
 
 import { FONT_FAMILY } from "./text";
+import { useFieldText } from "./use-field-text";
 
 const LABEL = { fontFamily: FONT_FAMILY.regular, fontSize: 16 };
 const ERROR = { fontFamily: FONT_FAMILY.regular, fontSize: 13 };
@@ -40,14 +34,8 @@ export const FormField = ({
   value: string;
 }) => {
   const colors = useColors();
-  const state = useNativeState(value);
+  const state = useFieldText(value, onChange);
   const isAndroid = Platform.OS === "android";
-
-  useEffect(() => {
-    if (state.get() !== value) {
-      state.set(value);
-    }
-  }, [state, value]);
 
   const title = (
     <SystemText textStyle={{ ...LABEL, color: colors.foreground }}>
@@ -63,7 +51,6 @@ export const FormField = ({
       keyboardType={keyboardType}
       maxLength={maxLength}
       onBlur={onBlur}
-      onChangeText={onChange}
       placeholder={placeholder}
       placeholderTextColor={colors.mutedForeground}
       textAlign={isAndroid ? "left" : "right"}

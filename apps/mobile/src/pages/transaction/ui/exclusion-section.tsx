@@ -1,6 +1,6 @@
 import { MAX_EXCLUSION_REASON_LENGTH } from "@freenary/domain/exclusion-scope";
 import { useState } from "react";
-import { StyleSheet, Switch, TextInput, View } from "react-native";
+import { StyleSheet, TextInput, View } from "react-native";
 
 import type { Transaction } from "@/entities/transaction";
 import {
@@ -9,7 +9,7 @@ import {
 } from "@/features/transaction-edit";
 import { m } from "@/paraglide/messages.js";
 import { useColors } from "@/shared/theme";
-import { FONT_FAMILY, RowGroup, Text } from "@/shared/ui";
+import { FONT_FAMILY, RowGroup, Text, Toggle } from "@/shared/ui";
 
 const styles = StyleSheet.create({
   hint: { paddingHorizontal: 16 },
@@ -44,11 +44,11 @@ const SwitchRow = ({
 }) => (
   <View style={styles.row}>
     <Text style={styles.label}>{label}</Text>
-    <Switch
-      accessibilityLabel={label}
-      disabled={isDisabled}
-      onValueChange={onChange}
-      value={isOn}
+    <Toggle
+      isDisabled={isDisabled}
+      isOn={isOn}
+      label={label}
+      onChange={onChange}
     />
   </View>
 );

@@ -6,7 +6,10 @@ import {
   QueryCache,
   QueryClient,
 } from "@tanstack/react-query";
-import type { PersistQueryClientOptions } from "@tanstack/react-query-persist-client";
+import type {
+  PersistQueryClientOptions,
+  Persister,
+} from "@tanstack/react-query-persist-client";
 import { nativeApplicationVersion } from "expo-application";
 import { AppState } from "react-native";
 
@@ -14,6 +17,7 @@ import { m } from "@/paraglide/messages.js";
 
 import { createStore } from "../lib/store";
 import { showToast } from "../lib/toast";
+import { hasSession } from "./auth-client";
 import { deserializeCache, serializeCache } from "./cache-serializer";
 import { cacheStore } from "./cache-store";
 import { server } from "./server";
@@ -21,7 +25,7 @@ import { ServerUnreachable } from "./server-fetch";
 
 const STALE_TIME_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
-const OFFLINE_COPY_DAYS = 7;
+export const OFFLINE_COPY_DAYS = 7;
 const OFFLINE_COPY_MS = OFFLINE_COPY_DAYS * DAY_MS;
 const PERSIST_THROTTLE_MS = 2000;
 const MAX_RETRIES = 2;
@@ -35,12 +39,16 @@ const isUnauthorized = (error: Error): boolean =>
 const isUnreachable = (error: Error): boolean =>
   error instanceof ServerUnreachable;
 
+export const noteSessionRefusal = (): void => {
+  sessionRefusal.set(sessionRefusal.get() + 1);
+};
+
 const noteRefusal = (error: Error): boolean => {
   if (!isUnauthorized(error)) {
     return false;
   }
 
-  sessionRefusal.set(sessionRefusal.get() + 1);
+  noteSessionRefusal();
 
   return true;
 };
@@ -93,19 +101,40 @@ export const queryClient = new QueryClient({
   }),
 });
 
-const persister = createAsyncStoragePersister({
+const ownRow = (key: string): string => `${key}@${server.url()}`;
+
+const savedAnswers = createAsyncStoragePersister({
   deserialize: deserializeCache,
   key: CACHE_KEY,
   serialize: serializeCache,
-  storage: cacheStore,
+  storage: {
+    getItem: (key) => cacheStore.getItem(ownRow(key)),
+    removeItem: (key) => cacheStore.removeItem(ownRow(key)),
+    setItem: async (key, value) => {
+      if (await hasSession()) {
+        await cacheStore.setItem(ownRow(key), value);
+      }
+    },
+  },
   throttleTime: PERSIST_THROTTLE_MS,
 });
+
+const persister: Persister = {
+  ...savedAnswers,
+  restoreClient: async () => {
+    const isKept = await hasSession();
+
+    await (isKept ? null : cacheStore.erase());
+
+    return isKept ? savedAnswers.restoreClient() : undefined;
+  },
+};
 
 export const offlineCopyOptions = (): Omit<
   PersistQueryClientOptions,
   "queryClient"
 > => ({
-  buster: `${nativeApplicationVersion}@${server.url()}`,
+  buster: String(nativeApplicationVersion),
   dehydrateOptions: {
     shouldDehydrateMutation: () => false,
     shouldDehydrateQuery: (query) =>
@@ -115,10 +144,14 @@ export const offlineCopyOptions = (): Omit<
   persister,
 });
 
+export const eraseOfflineCopy = async (): Promise<void> => {
+  queryClient.removeQueries({ type: "inactive" });
+  await cacheStore.erase();
+};
+
 export const eraseLocalData = async (): Promise<void> => {
   await queryClient.cancelQueries();
   queryClient.clear();
-  await persister.removeClient();
   await cacheStore.erase();
 };
 

@@ -1,4 +1,9 @@
 import type { NotificationEntry } from "@freenary/app-model/notification-groups";
+import {
+  withNotificationsRead,
+  withoutNotifications,
+} from "@freenary/app-model/notification-list";
+import type { NotificationList } from "@freenary/app-model/notification-list";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -9,44 +14,6 @@ import {
   notificationsQueryKey,
   notificationsQueryOptions,
 } from "../api/notifications-query";
-
-type NotificationList = Awaited<ReturnType<typeof client.notifications.list>>;
-
-const without = (
-  list: NotificationList | undefined,
-  ids: ReadonlySet<string>
-): NotificationList | undefined =>
-  list && {
-    notifications: list.notifications.filter(
-      (notification) => !ids.has(notification.id)
-    ),
-    unreadCount: Math.max(
-      0,
-      list.unreadCount -
-        list.notifications.filter(
-          (notification) => ids.has(notification.id) && !notification.isRead
-        ).length
-    ),
-  };
-
-const asRead = (
-  list: NotificationList | undefined,
-  ids: ReadonlySet<string>
-): NotificationList | undefined =>
-  list && {
-    notifications: list.notifications.map((notification) =>
-      ids.has(notification.id)
-        ? { ...notification, isRead: true }
-        : notification
-    ),
-    unreadCount: Math.max(
-      0,
-      list.unreadCount -
-        list.notifications.filter(
-          (notification) => ids.has(notification.id) && !notification.isRead
-        ).length
-    ),
-  };
 
 export const useNotifications = () => {
   const queryClient = useQueryClient();
@@ -82,7 +49,7 @@ export const useNotifications = () => {
       client.notifications.dismiss({ id: notification.id }),
     onError: () => toast.error(m.notifications_update_error()),
     onMutate: (notification) => {
-      patch((list) => without(list, new Set([notification.id])));
+      patch((list) => withoutNotifications(list, new Set([notification.id])));
     },
     onSettled: refresh,
     onSuccess: (_answer, notification) =>
@@ -98,7 +65,7 @@ export const useNotifications = () => {
         (notification) => notification.id
       );
 
-      patch((list) => without(list, new Set(ids)));
+      patch((list) => withoutNotifications(list, new Set(ids)));
 
       return ids;
     },
@@ -112,7 +79,7 @@ export const useNotifications = () => {
     mutationFn: (notification: NotificationEntry) =>
       client.notifications.markRead({ id: notification.id }),
     onMutate: (notification) => {
-      patch((list) => asRead(list, new Set([notification.id])));
+      patch((list) => withNotificationsRead(list, new Set([notification.id])));
     },
     onSettled: refresh,
   });

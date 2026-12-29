@@ -17,7 +17,7 @@ export interface MenuSection {
 
 export type MenuEntry = MenuAction | MenuSection;
 
-const isSection = (entry: MenuEntry): entry is MenuSection =>
+export const isMenuSection = (entry: MenuEntry): entry is MenuSection =>
   "actions" in entry;
 
 const SYMBOLS = {
@@ -67,7 +67,7 @@ const nativeAction = (
 });
 
 const flatActions = (entries: readonly MenuEntry[]): MenuAction[] =>
-  entries.flatMap((entry) => (isSection(entry) ? entry.actions : [entry]));
+  entries.flatMap((entry) => (isMenuSection(entry) ? entry.actions : [entry]));
 
 export const nativeMenuActions = (
   entries: readonly MenuEntry[]
@@ -80,7 +80,7 @@ export const nativeMenuActions = (
     nativeAction(action, ids.get(action) ?? action.label);
 
   return entries.map((entry) =>
-    isSection(entry)
+    isMenuSection(entry)
       ? {
           displayInline: true,
           id: entry.title,

@@ -1,5 +1,8 @@
 import { Temporal } from "temporal-polyfill";
 
+import { accountKindOf } from "./home-hero";
+import type { PortfolioAccount } from "./portfolio-account";
+
 export const PROJECTION_MONTHS = 6;
 
 const INVESTMENT_SWING = 0.05;
@@ -32,6 +35,25 @@ export const averageMonthlySaving = (monthlyNet: number[]): number =>
     : Math.round(
         monthlyNet.reduce((sum, value) => sum + value, 0) / monthlyNet.length
       );
+
+export const investedMinorOf = (
+  accounts: readonly PortfolioAccount[]
+): number =>
+  accounts
+    .filter(
+      (account) => !account.excluded && accountKindOf(account) === "invest"
+    )
+    .reduce(
+      (sum, { balanceMinor, balances }) =>
+        sum +
+        (balances.length === 0
+          ? (balanceMinor ?? 0)
+          : balances.reduce(
+              (total, held) => total + (held.convertedBalanceMinor ?? 0),
+              0
+            )),
+      0
+    );
 
 export const projectNetWorth = ({
   history,

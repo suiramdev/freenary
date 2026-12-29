@@ -1,3 +1,7 @@
+import type {
+  RecurringInsight,
+  RecurringTrend,
+} from "@freenary/app-model/recurring";
 import { numberFormat } from "@freenary/domain/number-format";
 import { Skeleton } from "@freenary/ui/components/skeleton";
 import { useSize, useTypeScale } from "@freenary/ui/lib/size-context";
@@ -14,8 +18,6 @@ import type { KubaiIconComponent } from "kubai-icons-react/line";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { formatCurrency } from "@/shared/lib/format-currency";
-
-import type { RecurringInsight, RecurringTrend } from "../model/recurring";
 
 interface InsightLine {
   Icon: KubaiIconComponent;

@@ -1,10 +1,10 @@
-import { m } from "@/paraglide/messages.js";
-
 import type {
   RecurrenceConfidence,
   RecurrenceFrequency,
   RecurrenceKind,
-} from "./recurring";
+} from "@freenary/app-model/recurring";
+
+import { m } from "@/paraglide/messages.js";
 
 const FREQUENCY_MESSAGES = {
   annual: m.budget_recurrence_frequency_annual,

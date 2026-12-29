@@ -1,3 +1,18 @@
+import type {
+  RecurrenceConfidence,
+  RecurrenceFrequency,
+  RecurrenceKind,
+} from "@freenary/app-model/recurring";
+import {
+  recurringFilterCount,
+  toggleConfidence,
+  toggleFrequency,
+} from "@freenary/app-model/recurring-filters";
+import type {
+  RecurringFilter,
+  RecurringGroups,
+  RecurringSortMode,
+} from "@freenary/app-model/recurring-filters";
 import { Tabs, TabsItem, TabsPanel } from "@freenary/ui/components/tabs";
 import { CoinsIcon, RepeatIcon } from "kubai-icons-react/line";
 import { useId } from "react";
@@ -25,21 +40,6 @@ import {
   frequencyLabel,
   sectionHint,
 } from "../model/recurrence-labels";
-import type {
-  RecurrenceConfidence,
-  RecurrenceFrequency,
-  RecurrenceKind,
-} from "../model/recurring";
-import {
-  recurringFilterCount,
-  toggleConfidence,
-  toggleFrequency,
-} from "../model/recurring-filters";
-import type {
-  RecurringFilter,
-  RecurringGroups,
-} from "../model/recurring-filters";
-import type { RecurringSortMode } from "../model/search";
 import { AmountFilterMenu } from "./amount-filter-menu";
 import { CategoryFilterMenu } from "./category-filter-menu";
 import { RecurrenceFilterMenu } from "./recurrence-filter-menu";

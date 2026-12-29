@@ -1,5 +1,5 @@
 import { Stack, useRouter } from "expo-router";
-import { Platform, Pressable, StyleSheet } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 
 import { m } from "@/paraglide/messages.js";
 import { useColors } from "@/shared/theme";
@@ -7,8 +7,11 @@ import { Icon } from "@/shared/ui";
 import type { IconName } from "@/shared/ui";
 
 const styles = StyleSheet.create({
+  afterTitle: { paddingLeft: 8 },
   button: {
     alignItems: "center",
+    borderRadius: 22,
+    elevation: 3,
     height: 44,
     justifyContent: "center",
     width: 44,
@@ -34,7 +37,7 @@ const HeaderButton = ({ icon, label, onPress }: AskHeaderButton) => {
       accessibilityLabel={label}
       accessibilityRole="button"
       onPress={onPress}
-      style={styles.button}
+      style={[styles.button, { backgroundColor: colors.nativeGroup }]}
     >
       <Icon color={colors.foreground} name={icon} />
     </Pressable>
@@ -74,7 +77,11 @@ export const AskHeader = ({
   });
 
   const renderHistory = () => <HeaderButton {...history} />;
-  const renderNewChat = () => <HeaderButton {...newChat} />;
+  const renderNewChat = () => (
+    <View style={styles.afterTitle}>
+      <HeaderButton {...newChat} />
+    </View>
+  );
 
   const left =
     Platform.OS === "ios"

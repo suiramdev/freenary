@@ -1,5 +1,5 @@
 import { apiKeyClient } from "@better-auth/api-key/client";
-import { expoClient } from "@better-auth/expo/client";
+import { expoClient, storageAdapter } from "@better-auth/expo/client";
 import { MOBILE_APP_SCHEME } from "@freenary/domain/mobile-app";
 import {
   emailOTPClient,
@@ -7,12 +7,20 @@ import {
   twoFactorClient,
 } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
+import { nativeApplicationVersion } from "expo-application";
 import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 
 import { server } from "./server";
 
 const STORAGE_PREFIX = "freenary";
 const COOKIE_KEY = `${STORAGE_PREFIX}_cookie`;
+const SESSION_DATA_KEY = `${STORAGE_PREFIX}_session_data`;
+const EMPTY = "{}";
+const SESSION_COOKIE = "session_token";
+
+const DEVICE = Platform.OS === "ios" ? "iPhone" : "Android";
+const USER_AGENT = `Freenary/${nativeApplicationVersion} (${DEVICE})`;
 
 const DEVICE_ONLY = {
   keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY,
@@ -28,9 +36,12 @@ const sessionStorage = {
     SecureStore.setItemAsync(key, value, DEVICE_ONLY),
 };
 
+const storedSession = storageAdapter(sessionStorage);
+
 const createClientFor = (baseURL: string) =>
   createAuthClient({
     baseURL: `${baseURL}/api/auth`,
+    fetchOptions: { headers: { "user-agent": USER_AGENT } },
     plugins: [
       expoClient({
         disableCache: true,
@@ -70,5 +81,17 @@ export const authClient = (): AuthClient => {
 
 export const sessionCookie = (): Promise<string> => authClient().getCookie();
 
-export const forgetSessionCookie = (): Promise<void> =>
-  SecureStore.setItemAsync(COOKIE_KEY, "{}", DEVICE_ONLY);
+export const hasSession = async (): Promise<boolean> => {
+  if (server.url() === null) {
+    return false;
+  }
+
+  const cookie = await sessionCookie();
+
+  return cookie.includes(SESSION_COOKIE);
+};
+
+export const forgetSessionCookie = async (): Promise<void> => {
+  await storedSession.setItemAsync(COOKIE_KEY, EMPTY);
+  await storedSession.setItemAsync(SESSION_DATA_KEY, EMPTY);
+};

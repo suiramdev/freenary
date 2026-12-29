@@ -73,6 +73,8 @@ const FiltersButton = () => {
   );
 };
 
+const renderFiltersButton = () => <FiltersButton />;
+
 export const TransactionsHeader = () => {
   const colors = useColors();
   const searchBar = useRef<SearchBarCommands>(null);
@@ -100,21 +102,22 @@ export const TransactionsHeader = () => {
     <Stack.Screen
       options={{
         headerLargeTitle: true,
-        headerSearchBarOptions: {
-          autoCapitalize: "none",
-          hideNavigationBar: false,
-          hideWhenScrolling: false,
-          onCancelButtonPress: () => changeSearch(""),
-          onChangeText: ({ nativeEvent }) => changeSearch(nativeEvent.text),
-          onClose: () => changeSearch(""),
-          placeholder: m.mobile_transactions_search(),
-          placement: "stacked",
-          ref: searchBar,
-        },
         headerTransparent: Platform.OS === "ios",
         title: m.nav_budget_transactions(),
         ...(Platform.OS === "ios"
           ? {
+              headerSearchBarOptions: {
+                autoCapitalize: "none",
+                hideNavigationBar: false,
+                hideWhenScrolling: false,
+                onCancelButtonPress: () => changeSearch(""),
+                onChangeText: ({ nativeEvent }) =>
+                  changeSearch(nativeEvent.text),
+                onClose: () => changeSearch(""),
+                placeholder: m.mobile_transactions_search(),
+                placement: "stacked",
+                ref: searchBar,
+              },
               unstable_headerRightItems: () => [
                 {
                   accessibilityLabel: label,
@@ -135,7 +138,7 @@ export const TransactionsHeader = () => {
               ],
             }
           : {
-              headerRight: FiltersButton,
+              headerRight: renderFiltersButton,
             }),
       }}
     />

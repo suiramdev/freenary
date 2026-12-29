@@ -1,3 +1,4 @@
+import type { CategoryAppearance } from "@freenary/domain/categories";
 import type { CategoryIconName } from "@freenary/domain/taxonomy";
 import { StyleSheet, View } from "react-native";
 
@@ -47,16 +48,15 @@ const DEFAULT_SIZE = 40;
 const GLYPH_RATIO = 0.45;
 const WASH = { dark: 0.18, light: 0.13 } as const;
 
-export const CategoryIcon = ({
-  category,
+export const CategoryGlyph = ({
+  appearance,
   size = DEFAULT_SIZE,
 }: {
-  category: string;
+  appearance: CategoryAppearance;
   size?: number;
 }) => {
   const colors = useColors();
   const scheme = useScheme();
-  const appearance = useCategoryAppearance(category);
   const color = appearanceColor(appearance, colors);
 
   return (
@@ -80,3 +80,13 @@ export const CategoryIcon = ({
     </View>
   );
 };
+
+export const CategoryIcon = ({
+  category,
+  size,
+}: {
+  category: string;
+  size?: number;
+}) => (
+  <CategoryGlyph appearance={useCategoryAppearance(category)} size={size} />
+);

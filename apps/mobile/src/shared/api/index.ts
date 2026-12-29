@@ -1,10 +1,19 @@
-export { authClient, forgetSessionCookie, sessionCookie } from "./auth-client";
+export { askAuth, AuthRefused } from "./ask-auth";
+export type { AuthRefusal } from "./ask-auth";
+export {
+  authClient,
+  forgetSessionCookie,
+  hasSession,
+  sessionCookie,
+} from "./auth-client";
 export type { AuthClient } from "./auth-client";
 export { client, orpc, visitServer } from "./orpc";
 export type { DataSource } from "./orpc";
 export {
   eraseLocalData,
+  eraseOfflineCopy,
   followAppFocus,
+  OFFLINE_COPY_DAYS,
   offlineCopyOptions,
   queryClient,
   sessionRefusal,

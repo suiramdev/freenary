@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   title: { marginTop: 20, textAlign: "center" },
 });
 
-const HeaderMenu = () => <AddMenu surface="bar" />;
+const renderHeaderMenu = () => <AddMenu surface="bar" />;
 
 export const NoWealth = () => {
   const colors = useColors();
@@ -36,7 +36,7 @@ export const NoWealth = () => {
       <Stack.Screen
         options={{
           headerLargeTitle: true,
-          headerRight: HeaderMenu,
+          headerRight: renderHeaderMenu,
           headerShown: true,
           title: m.nav_wealth(),
         }}

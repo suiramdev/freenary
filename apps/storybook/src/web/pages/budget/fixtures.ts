@@ -1,3 +1,15 @@
+import {
+  forecastSeries,
+  frequencyCostPoints,
+  purchaseFrequency,
+  recurringByCategory,
+  recurringSummary,
+  spendSplit,
+} from "@freenary/app-model/recurring";
+import {
+  EMPTY_RECURRING_FILTER,
+  groupRecurringItems,
+} from "@freenary/app-model/recurring-filters";
 import type { CategoryAmount } from "@freenary/app-model/spending-breakdown";
 import type {
   RecurringData,
@@ -7,18 +19,6 @@ import type { ComponentProps } from "react";
 import { Temporal } from "temporal-polyfill";
 
 import type { CashFlowData } from "@/pages/budget/model/cash-flow-sankey";
-import {
-  forecastSeries,
-  frequencyCostPoints,
-  purchaseFrequency,
-  recurringByCategory,
-  recurringSummary,
-  spendSplit,
-} from "@/pages/budget/model/recurring";
-import {
-  EMPTY_RECURRING_FILTER,
-  groupRecurringItems,
-} from "@/pages/budget/model/recurring-filters";
 import type { BudgetVsActualChart } from "@/pages/budget/ui/budget-vs-actual-chart";
 
 export const today = Temporal.Now.plainDateISO();

@@ -1,7 +1,12 @@
 export {
+  accountQueryOptions,
+  passkeyCountQueryOptions,
+  refreshAccount,
+} from "./api/account-queries";
+export type { SessionAccount } from "./api/account-queries";
+export {
   beginSession,
   changeServer,
-  endLocalSession,
   refreshViewer,
   signOut,
   useSessionPhase,

@@ -1,8 +1,9 @@
+import type { FrequencyRow } from "@freenary/app-model/recurring";
+
 import { m } from "@/paraglide/messages.js";
 import { CHART_COLOR_VARS } from "@/shared/lib/chart-colors";
 import { formatCurrency } from "@/shared/lib/format-currency";
 
-import type { FrequencyRow } from "../model/recurring";
 import { RankedBarChart } from "./ranked-bar-chart";
 import type { RankedBar } from "./ranked-bar-chart";
 

@@ -1,5 +1,6 @@
 import { Data, Effect } from "effect";
 import * as Crypto from "expo-crypto";
+import { File } from "expo-file-system";
 import * as SecureStore from "expo-secure-store";
 import * as SQLite from "expo-sqlite";
 
@@ -49,6 +50,8 @@ const connection: { current: Promise<SQLite.SQLiteDatabase> | null } = {
   current: null,
 };
 
+const erasing: { current: Promise<void> } = { current: Promise.resolve() };
+
 const attempt = <T>(run: () => Promise<T>, fallback: T): Promise<T> =>
   Effect.runPromise(
     Effect.tryPromise({
@@ -56,9 +59,10 @@ const attempt = <T>(run: () => Promise<T>, fallback: T): Promise<T> =>
       try: run,
     }).pipe(
       Effect.catchTag("CacheUnavailable", (failure) =>
-        Effect.logWarning("The offline copy is unavailable", failure).pipe(
-          Effect.as(fallback)
-        )
+        Effect.logWarning(
+          "The offline copy is unavailable",
+          failure.cause
+        ).pipe(Effect.as(fallback))
       )
     )
   );
@@ -70,13 +74,19 @@ const attemptWrite = (run: () => Promise<void>): Promise<null> =>
     return null;
   }, null);
 
+const isDatabaseSaved = (): boolean =>
+  new File(`file://${SQLite.defaultDatabaseDirectory}`, DATABASE).exists;
+
 const deleteDatabase = (): Promise<null> =>
-  attemptWrite(() => SQLite.deleteDatabaseAsync(DATABASE));
+  attemptWrite(async () => {
+    if (isDatabaseSaved()) {
+      await SQLite.deleteDatabaseAsync(DATABASE);
+    }
+  });
 
-const erase = async (): Promise<void> => {
-  const opened = connection.current;
-  connection.current = null;
-
+const closeAndDelete = async (
+  opened: Promise<SQLite.SQLiteDatabase> | null
+): Promise<void> => {
   if (opened !== null) {
     await attemptWrite(async () => {
       const database = await opened;
@@ -89,7 +99,26 @@ const erase = async (): Promise<void> => {
   await SecureStore.deleteItemAsync(KEY_NAME, DEVICE_ONLY);
 };
 
+const eraseAfter = async (
+  previous: Promise<void>,
+  opened: Promise<SQLite.SQLiteDatabase> | null
+): Promise<void> => {
+  await Promise.allSettled([previous]);
+  await closeAndDelete(opened);
+};
+
+const erase = (): Promise<void> => {
+  const opened = connection.current;
+
+  connection.current = null;
+  erasing.current = eraseAfter(erasing.current, opened);
+
+  return erasing.current;
+};
+
 const openOrReset = async (): Promise<SQLite.SQLiteDatabase> => {
+  await Promise.allSettled([erasing.current]);
+
   const opened = await attempt<SQLite.SQLiteDatabase | null>(openWithKey, null);
 
   if (opened !== null) {

@@ -54,9 +54,9 @@ const HeaderButton = ({
 };
 
 const headerButton = (button: SheetButton) => {
-  const NamedHeaderButton = () => <HeaderButton {...button} />;
+  const renderHeaderButton = () => <HeaderButton {...button} />;
 
-  return NamedHeaderButton;
+  return renderHeaderButton;
 };
 
 export const SheetHeader = ({

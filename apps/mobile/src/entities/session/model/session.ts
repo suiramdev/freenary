@@ -1,21 +1,25 @@
 import { useQuery } from "@tanstack/react-query";
 import { Effect } from "effect";
+import { reloadAppAsync } from "expo";
 import { useEffect, useSyncExternalStore } from "react";
 
 import {
   authClient,
   eraseLocalData,
   forgetSessionCookie,
+  hasSession,
   orpc,
   queryClient,
   server,
-  sessionCookie,
   sessionRefusal,
 } from "@/shared/api";
 import { createStore } from "@/shared/lib/store";
 
+import { warnSessionStaysOpen } from "../lib/session-alerts";
 import { sessionPhaseOf } from "./session-phase";
 import type { CookieState, SessionPhase } from "./session-phase";
+
+const REVOKE_TIMEOUT = "5 seconds";
 
 const cookieState = createStore<CookieState>("unknown");
 
@@ -24,10 +28,8 @@ const viewerOptions = () => ({
   meta: { errorShownInline: true },
 });
 
-export const readSession = async (): Promise<void> => {
-  const cookie = server.url() === null ? "" : await sessionCookie();
-
-  cookieState.set(cookie.includes("session_token") ? "present" : "absent");
+const readSession = async (): Promise<void> => {
+  cookieState.set((await hasSession()) ? "present" : "absent");
 };
 
 export const refreshViewer = (): Promise<void> =>
@@ -35,18 +37,30 @@ export const refreshViewer = (): Promise<void> =>
 
 export const beginSession = async (): Promise<void> => {
   queryClient.clear();
+  sessionRefusal.set(0);
   await readSession();
 };
 
-export const endLocalSession = async (): Promise<void> => {
+const forgetMemory = (): Promise<void> =>
+  Effect.runPromise(
+    Effect.tryPromise(() => reloadAppAsync("The session ended")).pipe(
+      Effect.tapError((cause) =>
+        Effect.logWarning("The app did not reload", cause)
+      ),
+      Effect.orElseSucceed(() => cookieState.set("absent"))
+    )
+  );
+
+const eraseSession = async (): Promise<void> => {
+  cookieState.set("unknown");
   await forgetSessionCookie();
-  cookieState.set("absent");
   await eraseLocalData();
 };
 
-export const signOut = async (): Promise<{ revoked: boolean }> => {
-  const revoked = await Effect.runPromise(
+const revokeSession = (): Promise<boolean> =>
+  Effect.runPromise(
     Effect.tryPromise(() => authClient().signOut()).pipe(
+      Effect.timeout(REVOKE_TIMEOUT),
       Effect.map(({ error }) => error === null),
       Effect.tapError((failure) =>
         Effect.logWarning("The server did not confirm the sign-out", failure)
@@ -55,15 +69,41 @@ export const signOut = async (): Promise<{ revoked: boolean }> => {
     )
   );
 
-  await endLocalSession();
-
-  return { revoked };
+const endLocalSession = async (): Promise<void> => {
+  await eraseSession();
+  await forgetMemory();
 };
 
-export const changeServer = async (): Promise<void> => {
-  await (cookieState.get() === "present" ? signOut() : endLocalSession());
+const revokeAndErase = async (isWarned: boolean): Promise<void> => {
+  const isRevoked = await revokeSession();
 
+  await eraseSession();
+
+  if (!isRevoked && !isWarned) {
+    await warnSessionStaysOpen();
+  }
+};
+
+export const signOut = async ({
+  isWarned = false,
+}: { isWarned?: boolean } = {}): Promise<void> => {
+  await revokeAndErase(isWarned);
+  await forgetMemory();
+};
+
+export const changeServer = async ({
+  isWarned = false,
+}: { isWarned?: boolean } = {}): Promise<void> => {
+  if (cookieState.get() !== "present") {
+    await eraseLocalData();
+    server.forget();
+
+    return;
+  }
+
+  await revokeAndErase(isWarned);
   server.forget();
+  await forgetMemory();
 };
 
 export const useSessionPhase = (): SessionPhase => {

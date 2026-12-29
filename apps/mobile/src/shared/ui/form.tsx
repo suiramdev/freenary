@@ -1,17 +1,11 @@
 import {
-  Column,
   ListItem,
-  Picker,
   RNHostView,
-  Row,
-  Spacer,
   Switch,
   Text as SystemText,
   TextInput,
-  useNativeState,
 } from "@expo/ui";
 import type { ReactNode } from "react";
-import { useEffect } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import type { KeyboardTypeOptions } from "react-native";
 
@@ -22,6 +16,8 @@ import { SectionContainer } from "./form-layout";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
 import { FONT_FAMILY, Text } from "./text";
+import { Toggle } from "./toggle";
+import { useFieldText } from "./use-field-text";
 
 const styles = StyleSheet.create({
   trailing: { alignItems: "center", flexDirection: "row", gap: 6 },
@@ -32,7 +28,13 @@ export { FormContainer as Form } from "./form-layout";
 const LABEL = { fontFamily: FONT_FAMILY.regular, fontSize: 16 };
 const FOOTNOTE = { fontFamily: FONT_FAMILY.regular, fontSize: 13 };
 
-export type FormAccessory = "check" | "chevron" | "copy" | "external" | "none";
+export type FormAccessory =
+  | "check"
+  | "chevron"
+  | "copy"
+  | "external"
+  | "menu"
+  | "none";
 
 export type FormTone = "default" | "destructive" | "tint";
 
@@ -41,6 +43,7 @@ const ACCESSORY_ICONS = {
   chevron: "chevron-right",
   copy: "copy",
   external: "arrow-up-right",
+  menu: "chevrons-up-down",
 } as const satisfies Record<Exclude<FormAccessory, "none">, IconName>;
 
 const TINTED: ReadonlySet<FormAccessory> = new Set(["check", "copy"]);
@@ -54,6 +57,9 @@ const labelColor = (tone: FormTone, colors: Colors): string =>
 
 const GLYPH_SIZE = 22;
 
+const androidRowKey = (isPressable: boolean): string | undefined =>
+  Platform.OS === "android" ? `pressable-${isPressable}` : undefined;
+
 const Embedded = ({ children }: { children: ReactNode }) =>
   Platform.OS === "android" ? (
     <RNHostView matchContents>
@@ -63,11 +69,22 @@ const Embedded = ({ children }: { children: ReactNode }) =>
     <View>{children}</View>
   );
 
-const SectionNote = ({ text }: { text: string }) => {
+const SectionNote = ({
+  isError = false,
+  text,
+}: {
+  isError?: boolean;
+  text: string;
+}) => {
   const colors = useColors();
 
   return (
-    <SystemText textStyle={{ ...FOOTNOTE, color: colors.mutedForeground }}>
+    <SystemText
+      textStyle={{
+        ...FOOTNOTE,
+        color: isError ? colors.destructive : colors.mutedForeground,
+      }}
+    >
       {text}
     </SystemText>
   );
@@ -76,14 +93,18 @@ const SectionNote = ({ text }: { text: string }) => {
 export const FormSection = ({
   children,
   footer,
+  isFooterError,
   title,
 }: {
   children: ReactNode;
   footer?: string;
+  isFooterError?: boolean;
   title?: string;
 }) => (
   <SectionContainer
-    footer={footer ? <SectionNote text={footer} /> : undefined}
+    footer={
+      footer ? <SectionNote isError={isFooterError} text={footer} /> : undefined
+    }
     header={title ? <SectionNote text={title} /> : undefined}
   >
     {children}
@@ -124,6 +145,7 @@ export const FormRow = ({
   return (
     <ListItem
       colors={{ containerColor: "transparent" }}
+      key={androidRowKey(onPress !== undefined)}
       leading={glyph ? <Embedded>{glyph}</Embedded> : undefined}
       onPress={onPress}
       supportingText={
@@ -178,28 +200,35 @@ export const FormSwitch = ({
   value: boolean;
 }) => {
   const colors = useColors();
-  const control = (
-    <Switch
-      disabled={disabled}
-      label={Platform.OS === "android" ? undefined : label}
-      onValueChange={onChange}
-      testID={testID}
-      value={value}
-    />
-  );
 
   return Platform.OS === "android" ? (
     <ListItem
       colors={{ containerColor: "transparent" }}
+      key={androidRowKey(!disabled)}
       onPress={disabled ? undefined : () => onChange(!value)}
-      trailing={control}
+      trailing={
+        <Embedded>
+          <Toggle
+            isDisabled={disabled}
+            isOn={value}
+            label={label}
+            onChange={onChange}
+          />
+        </Embedded>
+      }
     >
       <SystemText textStyle={{ ...LABEL, color: colors.foreground }}>
         {label}
       </SystemText>
     </ListItem>
   ) : (
-    control
+    <Switch
+      disabled={disabled}
+      label={label}
+      onValueChange={onChange}
+      testID={testID}
+      value={value}
+    />
   );
 };
 
@@ -223,13 +252,7 @@ export const FormTextInput = ({
 }) => {
   const { disabled = false, placeholder = label, ...input } = props;
   const colors = useColors();
-  const state = useNativeState(value);
-
-  useEffect(() => {
-    if (state.get() !== value) {
-      state.set(value);
-    }
-  }, [state, value]);
+  const state = useFieldText(value, onChange);
 
   return (
     <TextInput
@@ -237,63 +260,10 @@ export const FormTextInput = ({
       accessibilityLabel={label}
       cursorColor={colors.nativeTint}
       editable={!disabled}
-      onChangeText={onChange}
       placeholder={placeholder}
       placeholderTextColor={colors.mutedForeground}
       textStyle={{ ...LABEL, color: colors.foreground }}
       value={state}
     />
-  );
-};
-
-export const FormPicker = <T extends string>({
-  label,
-  onChange,
-  options,
-  value,
-}: {
-  label: string;
-  onChange: (value: T) => void;
-  options: readonly { label: string; value: T }[];
-  value: T;
-}) => {
-  const colors = useColors();
-  const picker = (
-    <Picker
-      accessibilityLabel={label}
-      onValueChange={onChange}
-      selectedValue={value}
-    >
-      {options.map((option) => (
-        <Picker.Item
-          key={option.value}
-          label={option.label}
-          value={option.value}
-        />
-      ))}
-    </Picker>
-  );
-
-  const title = (
-    <SystemText textStyle={{ ...LABEL, color: colors.foreground }}>
-      {label}
-    </SystemText>
-  );
-
-  if (Platform.OS === "android") {
-    return (
-      <Column spacing={6} style={{ padding: 16 }}>
-        {title}
-        {picker}
-      </Column>
-    );
-  }
-
-  return (
-    <Row alignment="center">
-      {title}
-      <Spacer flexible />
-      {picker}
-    </Row>
   );
 };

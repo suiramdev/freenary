@@ -10,4 +10,4 @@ export {
   useCategoryLabel,
 } from "./model/use-categories";
 export { useCategorySuggestions } from "./model/use-category-suggestions";
-export { CategoryIcon } from "./ui/category-icon";
+export { CategoryGlyph, CategoryIcon } from "./ui/category-icon";
