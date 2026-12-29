@@ -4,14 +4,11 @@ import { useRouter } from "expo-router";
 import { StyleSheet } from "react-native";
 import type { Temporal } from "temporal-polyfill";
 
+import { useBudgetMonth } from "@/entities/budget";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { Money, Skeleton, Text } from "@/shared/ui";
-import {
-  useBudgetMonth,
-  useMonthBudget,
-  useRecurring,
-} from "@/widgets/dashboard";
+import { useMonthBudget, useRecurring } from "@/widgets/dashboard";
 
 import { HeroSlide } from "./hero-slide";
 

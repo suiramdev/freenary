@@ -1,15 +1,15 @@
 import type { ReasoningEffort } from "@freenary/domain/assistant-subscription";
 import { useSyncExternalStore } from "react";
 
-import { preferences } from "@/shared/lib/preferences";
+import { accountPreferences } from "@/shared/lib/preferences";
 import { createStore } from "@/shared/lib/store";
 
 const createRemembered = (key: string) => {
-  const store = createStore(preferences.read(key));
+  const store = createStore(accountPreferences.read(key));
 
   return {
     remember: (value: string): void => {
-      preferences.write(key, value);
+      accountPreferences.write(key, value);
       store.set(value);
     },
     subscribe: store.subscribe,

@@ -36,7 +36,7 @@ Run these commands in this order. Each one is a step of the `ci` job.
    bun run check-types
    ```
 
-4. **Architecture**: the Feature-Sliced Design rules in `apps/web` and `apps/fumadocs`, through Steiger.
+4. **Architecture**: the Feature-Sliced Design rules in `apps/web`, `apps/mobile` and `apps/fumadocs`, through Steiger.
 
    ```bash
    bun run check:fsd
@@ -60,7 +60,13 @@ Run these commands in this order. Each one is a step of the `ci` job.
    (cd packages/api && bun test)
    ```
 
-8. **Build**: every app, Storybook included.
+8. **Shared logic tests**: the tests of `packages/domain` and `packages/app-model`.
+
+   ```bash
+   bun test packages/domain packages/app-model
+   ```
+
+9. **Build**: every app except the mobile app, Storybook included.
 
    ```bash
    bun run build
@@ -70,15 +76,15 @@ CI runs no other `bun test` files, and there is no root `test` script. Run the t
 
 ### The `storybook` job
 
-9. Install Chromium for Playwright, once:
+10. Install Chromium for Playwright, once:
 
-   ```bash
-   (cd apps/storybook && bunx playwright install --with-deps chromium)
-   ```
+```bash
+(cd apps/storybook && bunx playwright install --with-deps chromium)
+```
 
-   `--with-deps` also installs the system libraries Chromium needs, through the package manager, and asks for `sudo`. Leave it out if they are already there.
+`--with-deps` also installs the system libraries Chromium needs, through the package manager, and asks for `sudo`. Leave it out if they are already there.
 
-10. **Story tests**: every story in headless Chromium, with its `play` function. See [Write a story](write-a-story.md).
+11. **Story tests**: every story in headless Chromium, with its `play` function. See [Write a story](write-a-story.md).
 
     ```bash
     (cd apps/storybook && bun run test)
@@ -86,9 +92,23 @@ CI runs no other `bun test` files, and there is no root `test` script. Run the t
 
     To run some stories only, pass their folder or file, such as `bun run test src/web/pages/goals`.
 
+### The `mobile` job
+
+12. **Tests** of the mobile app:
+
+    ```bash
+    (cd apps/mobile && bun run test)
+    ```
+
+13. **Bundle for iOS and Android**: Metro bundles the JavaScript of both platforms. No native app is built. See [Run the mobile app](run-the-mobile-app.md).
+
+    ```bash
+    (cd apps/mobile && bun run export)
+    ```
+
 ### The `compose` job
 
-11. Check that every development compose file parses:
+14. Check that every development compose file parses:
 
     ```bash
     docker compose -f docker-compose.dev.yml config --quiet
@@ -96,7 +116,7 @@ CI runs no other `bun test` files, and there is no root `test` script. Run the t
     docker compose -f docker-compose.dev.yml -f docker-compose.ai.yml config --quiet
     ```
 
-12. Check that `docker-compose.yml` and `deploy/docker-compose.yml` parse with their required values, and refuse to start without them. The job writes throwaway `.env` files, so run this in a scratch clone, or move your own `.env` and `deploy/.env` aside first:
+15. Check that `docker-compose.yml` and `deploy/docker-compose.yml` parse with their required values, and refuse to start without them. The job writes throwaway `.env` files, so run this in a scratch clone, or move your own `.env` and `deploy/.env` aside first:
 
     ```bash
     printf 'POSTGRES_PASSWORD=x\nBETTER_AUTH_SECRET=y\n' > .env
@@ -111,7 +131,7 @@ CI runs no other `bun test` files, and there is no root `test` script. Run the t
 
     The two `config` runs with empty files must fail. If `accepted empty values` prints, the check fails.
 
-13. Check `deploy/coolify.yml`, without the Coolify-only key `exclude_from_hc` that plain Compose rejects:
+16. Check `deploy/coolify.yml`, without the Coolify-only key `exclude_from_hc` that plain Compose rejects:
 
     ```bash
     grep -v 'exclude_from_hc' deploy/coolify.yml > /tmp/coolify.yml
@@ -121,7 +141,7 @@ CI runs no other `bun test` files, and there is no root `test` script. Run the t
 
 ### The commit hooks
 
-14. Install the hooks that `lefthook.yml` declares:
+17. Install the hooks that `lefthook.yml` declares:
 
     ```bash
     bun x lefthook install

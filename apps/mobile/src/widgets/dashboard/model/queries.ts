@@ -5,14 +5,11 @@ import {
 } from "@freenary/app-model/dashboard-finance";
 import { dateOf } from "@freenary/app-model/date-boundary";
 import { transactionFiltersOf } from "@freenary/app-model/widget-transaction-filters";
-import {
-  budgetMonthRuleOf,
-  CALENDAR_BUDGET_MONTH,
-} from "@freenary/domain/budget-month";
 import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import { useQuery } from "@tanstack/react-query";
 import type { Temporal } from "temporal-polyfill";
 
+import { useBudgetMonth } from "@/entities/budget";
 import { TRANSACTIONS_QUERY_KEY } from "@/entities/transaction";
 import { client, orpc } from "@/shared/api";
 
@@ -21,15 +18,6 @@ import type { WidgetQuery } from "./widget-query";
 
 export const endOfDay = (today: Temporal.PlainDate) =>
   dateOf(endOfLocalDay(today));
-
-export const useBudgetMonth = () => {
-  const query = useQuery(orpc.settings.getBudgetMonth.queryOptions());
-
-  return {
-    isKnown: query.data !== undefined || query.isError,
-    rule: query.data ? budgetMonthRuleOf(query.data) : CALENDAR_BUDGET_MONTH,
-  };
-};
 
 export const untilBudgetMonthKnown = <T>(
   query: WidgetQuery<T>,

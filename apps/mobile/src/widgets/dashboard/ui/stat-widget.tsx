@@ -2,11 +2,11 @@ import type { StatMetric } from "@freenary/domain/dashboard-widgets";
 import type { ReactNode } from "react";
 import type { Temporal } from "temporal-polyfill";
 
+import { useBudgetMonth } from "@/entities/budget";
 import { m } from "@/paraglide/messages.js";
 
 import {
   untilBudgetMonthKnown,
-  useBudgetMonth,
   useMonthCashFlows,
   useOverview,
   useRecurring,

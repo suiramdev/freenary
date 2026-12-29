@@ -1,6 +1,5 @@
 export {
   useBalanceHistory,
-  useBudgetMonth,
   useMonthBudget,
   useMonthCashFlows,
   useMonthlyCashFlow,

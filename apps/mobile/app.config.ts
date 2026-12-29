@@ -1,4 +1,6 @@
 import type { ExpoConfig } from "expo/config";
+import { AndroidConfig, withAndroidStyles } from "expo/config-plugins";
+import type { ConfigPlugin } from "expo/config-plugins";
 
 import manifest from "./package.json" with { type: "json" };
 
@@ -11,6 +13,23 @@ const FONTS = [
   "./assets/fonts/AlloRound-SemiBold.ttf",
   "./assets/fonts/AlloRound-Bold.ttf",
 ];
+
+const TINT = "#db2777";
+
+const withAndroidTint: ConfigPlugin = (app) =>
+  withAndroidStyles(app, (styles) => {
+    styles.modResults = AndroidConfig.Styles.assignStylesValue(
+      styles.modResults,
+      {
+        add: true,
+        name: "colorAccent",
+        parent: AndroidConfig.Styles.getAppThemeGroup(),
+        value: TINT,
+      }
+    );
+
+    return styles;
+  });
 
 const config: ExpoConfig = {
   android: {
@@ -62,10 +81,11 @@ const config: ExpoConfig = {
     "expo-web-browser",
     "expo-sharing",
   ],
+  primaryColor: TINT,
   scheme: "freenary",
   slug: "freenary",
   userInterfaceStyle: "automatic",
   version: manifest.version,
 };
 
-export default config;
+export default withAndroidTint(config);

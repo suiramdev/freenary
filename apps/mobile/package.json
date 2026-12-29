@@ -12,7 +12,7 @@
     "ios": "expo run:ios",
     "lint:fsd": "steiger src --fail-on-warnings",
     "messages": "paraglide-js compile --project ../web/project.inlang --outdir ./src/paraglide --output-structure locale-modules --strategy globalVariable baseLocale --emit-ts-declarations --silent",
-    "test": "bun test src"
+    "test": "bun run messages && bun test src"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.65",

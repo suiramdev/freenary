@@ -8,14 +8,23 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { useSessionPhase } from "@/entities/session";
+import { m } from "@/paraglide/messages.js";
 import { followAppFocus, offlineCopyOptions, queryClient } from "@/shared/api";
 import { useLocale } from "@/shared/i18n";
 import { useColors, useScheme } from "@/shared/theme";
-import { SHEET, TALL_SHEET, ToastView, useStackOptions } from "@/shared/ui";
+import {
+  SHEET,
+  TALL_SHEET,
+  TITLED_SHEET,
+  ToastView,
+  useStackOptions,
+} from "@/shared/ui";
 
 void SplashScreen.preventAutoHideAsync();
 
 const UNTITLED = { title: "" } as const;
+
+const HEADERLESS_SHEET = { ...TALL_SHEET, headerShown: false } as const;
 
 const ROOT = { flex: 1 } as const;
 
@@ -56,14 +65,17 @@ const Screens = () => {
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Protected guard={phase === "ready"}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="search" options={TALL_SHEET} />
-        <Stack.Screen name="notifications" />
+        <Stack.Screen
+          name="(tabs)"
+          options={{ headerShown: false, title: m.nav_home() }}
+        />
+        <Stack.Screen name="search" options={HEADERLESS_SHEET} />
+        <Stack.Screen name="notifications" options={TALL_SHEET} />
         <Stack.Screen name="to-check" />
         <Stack.Screen name="chats" options={TALL_SHEET} />
-        <Stack.Screen name="chat-model" options={SHEET} />
+        <Stack.Screen name="chat-model" options={TITLED_SHEET} />
         <Stack.Screen name="conversation/[id]" />
-        <Stack.Screen name="conversation/trace" options={SHEET} />
+        <Stack.Screen name="conversation/trace" options={TITLED_SHEET} />
         <Stack.Screen name="dashboards" options={SHEET} />
         <Stack.Screen name="dashboard/[id]" />
         <Stack.Screen name="transaction-filters" options={TALL_SHEET} />

@@ -49,5 +49,10 @@ export type { HeaderAction } from "./surface";
 export { FONT_FAMILY, Text } from "./text";
 export type { TextTone } from "./text";
 export { ToastView } from "./toast-view";
-export { SHEET, TALL_SHEET, useStackOptions } from "./navigation-options";
+export {
+  SHEET,
+  TALL_SHEET,
+  TITLED_SHEET,
+  useStackOptions,
+} from "./navigation-options";
 export { Toggle } from "./toggle";

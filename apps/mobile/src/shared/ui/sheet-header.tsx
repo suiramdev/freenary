@@ -73,7 +73,9 @@ export const SheetHeader = ({
   const close: SheetButton = {
     icon: "x",
     label: m.mobile_sheet_close(),
-    onPress: onClose ?? router.back,
+    onPress:
+      onClose ??
+      (() => (router.canGoBack() ? router.back() : router.replace("/"))),
   };
 
   const confirm: SheetButton | null = submit

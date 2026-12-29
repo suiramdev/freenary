@@ -30,9 +30,9 @@ const BackButton = ({ onPress }: { onPress: () => void }) => {
 };
 
 const backButton = (onPress: () => void) => {
-  const NamedBackButton = () => <BackButton onPress={onPress} />;
+  const renderBackButton = () => <BackButton onPress={onPress} />;
 
-  return NamedBackButton;
+  return renderBackButton;
 };
 
 export const StepHeader = ({

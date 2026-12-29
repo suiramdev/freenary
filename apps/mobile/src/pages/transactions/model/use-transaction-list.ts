@@ -3,11 +3,9 @@ import { budgetMonthRange } from "@freenary/domain/budget-month";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
+import { useBudgetMonth } from "@/entities/budget";
 import { transactionsQueryOptions } from "@/entities/transaction";
-import {
-  useBudgetMonthRule,
-  useTransactionFilters,
-} from "@/features/transaction-filter";
+import { useTransactionFilters } from "@/features/transaction-filter";
 import { getLocale } from "@/paraglide/runtime.js";
 
 import { daySectionsOf } from "./day-sections";
@@ -31,7 +29,7 @@ const useSettledSearch = (search: string): string => {
 
 export const useTransactionList = () => {
   const { direction, filters, month, search, sort } = useTransactionFilters();
-  const rule = useBudgetMonthRule();
+  const { rule } = useBudgetMonth();
   const query = useInfiniteQuery(
     transactionsQueryOptions({
       direction: direction ?? undefined,

@@ -1,25 +1,22 @@
 import { ORPCError } from "@orpc/client";
-import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import {
   focusManager,
   MutationCache,
   QueryCache,
   QueryClient,
 } from "@tanstack/react-query";
-import type {
-  PersistQueryClientOptions,
-  Persister,
-} from "@tanstack/react-query-persist-client";
+import type { PersistQueryClientOptions } from "@tanstack/react-query-persist-client";
 import { nativeApplicationVersion } from "expo-application";
 import { AppState } from "react-native";
 
 import { m } from "@/paraglide/messages.js";
 
+import { accountPreferences } from "../lib/preferences";
 import { createStore } from "../lib/store";
 import { showToast } from "../lib/toast";
 import { hasSession } from "./auth-client";
-import { deserializeCache, serializeCache } from "./cache-serializer";
 import { cacheStore } from "./cache-store";
+import { createOfflinePersister } from "./offline-persister";
 import { server } from "./server";
 import { ServerUnreachable } from "./server-fetch";
 
@@ -29,7 +26,6 @@ export const OFFLINE_COPY_DAYS = 7;
 const OFFLINE_COPY_MS = OFFLINE_COPY_DAYS * DAY_MS;
 const PERSIST_THROTTLE_MS = 2000;
 const MAX_RETRIES = 2;
-const CACHE_KEY = "queries";
 
 export const sessionRefusal = createStore(0);
 
@@ -101,34 +97,12 @@ export const queryClient = new QueryClient({
   }),
 });
 
-const ownRow = (key: string): string => `${key}@${server.url()}`;
-
-const savedAnswers = createAsyncStoragePersister({
-  deserialize: deserializeCache,
-  key: CACHE_KEY,
-  serialize: serializeCache,
-  storage: {
-    getItem: (key) => cacheStore.getItem(ownRow(key)),
-    removeItem: (key) => cacheStore.removeItem(ownRow(key)),
-    setItem: async (key, value) => {
-      if (await hasSession()) {
-        await cacheStore.setItem(ownRow(key), value);
-      }
-    },
-  },
+const persister = createOfflinePersister({
+  hasSession,
+  serverUrl: server.url,
+  store: cacheStore,
   throttleTime: PERSIST_THROTTLE_MS,
 });
-
-const persister: Persister = {
-  ...savedAnswers,
-  restoreClient: async () => {
-    const isKept = await hasSession();
-
-    await (isKept ? null : cacheStore.erase());
-
-    return isKept ? savedAnswers.restoreClient() : undefined;
-  },
-};
 
 export const offlineCopyOptions = (): Omit<
   PersistQueryClientOptions,
@@ -152,6 +126,7 @@ export const eraseOfflineCopy = async (): Promise<void> => {
 export const eraseLocalData = async (): Promise<void> => {
   await queryClient.cancelQueries();
   queryClient.clear();
+  accountPreferences.erase();
   await cacheStore.erase();
 };
 

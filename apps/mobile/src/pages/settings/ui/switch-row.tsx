@@ -1,7 +1,4 @@
-import { Switch } from "react-native";
-
-import { useColors } from "@/shared/theme";
-import { ListRow } from "@/shared/ui";
+import { ListRow, Toggle } from "@/shared/ui";
 
 export const SwitchRow = ({
   detail,
@@ -15,19 +12,13 @@ export const SwitchRow = ({
   isOn: boolean;
   label: string;
   onChange: (isOn: boolean) => void;
-}) => {
-  const colors = useColors();
-
-  return (
-    <ListRow detail={detail} label={label}>
-      <Switch
-        accessibilityHint={detail}
-        accessibilityLabel={label}
-        disabled={isDisabled}
-        onValueChange={onChange}
-        trackColor={{ true: colors.nativeTint }}
-        value={isOn}
-      />
-    </ListRow>
-  );
-};
+}) => (
+  <ListRow detail={detail} label={label}>
+    <Toggle
+      isDisabled={isDisabled}
+      isOn={isOn}
+      label={label}
+      onChange={onChange}
+    />
+  </ListRow>
+);

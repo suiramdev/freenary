@@ -21,10 +21,7 @@ export type {
   TransactionFilters,
   TransactionSort,
 } from "./model/transaction-filters";
-export {
-  useBudgetMonthRule,
-  useFilterContext,
-} from "./model/use-filter-context";
+export { useFilterContext } from "./model/use-filter-context";
 export { useSavedFilters } from "./model/use-saved-filters";
 export type { SavedFilter } from "./model/use-saved-filters";
 export { ActiveFilterChips } from "./ui/active-filter-chips";

@@ -1,9 +1,11 @@
 import { NativeTabs } from "expo-router/native-tabs";
+import { Platform } from "react-native";
 import type { ImageSourcePropType } from "react-native";
 
 import { useBackgroundSync } from "@/features/account-sync";
 import { m } from "@/paraglide/messages.js";
-import { useColors } from "@/shared/theme";
+import { getLocale } from "@/paraglide/runtime.js";
+import { useColors, withAlpha } from "@/shared/theme";
 import { FONT_FAMILY } from "@/shared/ui";
 
 import home from "../../../assets/tabs/home.png";
@@ -24,6 +26,8 @@ const TABS: readonly {
   { icon: menu, label: m.nav_more, name: "more" },
 ];
 
+const INDICATOR_ALPHA = 0.16;
+
 export const TabsLayout = () => {
   const colors = useColors();
 
@@ -31,6 +35,12 @@ export const TabsLayout = () => {
 
   return (
     <NativeTabs
+      {...(Platform.OS === "android" && {
+        backgroundColor: colors.nativeGroup,
+        indicatorColor: withAlpha(colors.brandPink, INDICATOR_ALPHA),
+        labelVisibilityMode: "labeled",
+      })}
+      key={getLocale()}
       labelStyle={{ fontFamily: FONT_FAMILY.medium }}
       tintColor={colors.nativeTint}
     >

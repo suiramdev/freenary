@@ -88,6 +88,10 @@ The check needs a server image built from a release, which knows its version thr
 
 The web app (`apps/web`) is a [TanStack Start](https://tanstack.com/start) app built with Vite and served by Bun. It ships in English and French. It learns the browser-facing API address at request time from `PUBLIC_SERVER_URL`, so one image works at any address.
 
+## The mobile app
+
+The mobile app (`apps/mobile`) is an [Expo](https://expo.dev) app for iOS and Android. It is one more client of the web address, like the browser. See [How the mobile app works](mobile-app.md).
+
 ## The source code
 
 The repository is a Bun workspace managed with Turborepo.
@@ -96,8 +100,11 @@ The repository is a Bun workspace managed with Turborepo.
 | --- | --- | --- |
 | `apps/server` | `server` | The API server entry point. |
 | `apps/web` | `web` | The web app. |
+| `apps/mobile` | `@freenary/mobile` | The iOS and Android app. |
 | `apps/fumadocs` | `fumadocs` | The documentation site. It renders the `docs/` folder. |
 | `apps/storybook` | `@freenary/storybook` | The Storybook of every component in `apps/web` and `packages/ui`, and their browser tests. |
+| `packages/domain` | `@freenary/domain` | The logic the server and both apps share: categories, budget months, money, version checks. It needs no server and no browser. |
+| `packages/app-model` | `@freenary/app-model` | The calculations behind the screens, shared by the web and mobile apps. It contains no interface text. |
 | `packages/api` | `@freenary/api` | The oRPC routers, bank providers (`powens`, `enable-banking`, `mock`, and `manual` for accounts entered by hand), categorisation and the assistant. |
 | `packages/auth` | `@freenary/auth` | The better-auth setup. |
 | `packages/db` | `@freenary/db` | The Prisma schema (`prisma/schema/*.prisma`), migrations and client. |
@@ -107,7 +114,7 @@ The repository is a Bun workspace managed with Turborepo.
 | `packages/ui` | `@freenary/ui` | Shared React components. |
 | `packages/config` | `@freenary/config` | The shared TypeScript base configuration. |
 
-The dependencies point one way: `apps/server` uses `api`, `auth`, `db`, `env` and `instance-config`. `api` uses `auth`, `db`, `email`, `env` and `instance-config`. `apps/web` uses `api` (for types and shared constants), `env` and `ui`. `apps/storybook` imports the source of `apps/web` and `ui`.
+The dependencies point one way: `apps/server` uses `api`, `auth`, `db`, `env` and `instance-config`. `api` uses `auth`, `db`, `domain`, `email`, `env` and `instance-config`. `domain` uses none of them, and `app-model` uses `domain`, with types from `api` and `ui`. `apps/web` uses `api` (for types and the assistant's prompt and tools), `app-model`, `domain`, `env` and `ui`. `apps/mobile` uses `app-model`, `domain`, `ui` (for its avatar and icon data) and types from `api`. `apps/storybook` imports the source of `apps/web` and `ui`.
 
 ## Related
 

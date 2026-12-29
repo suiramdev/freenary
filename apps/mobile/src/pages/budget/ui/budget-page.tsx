@@ -57,6 +57,8 @@ const EditButton = () => {
   );
 };
 
+const renderEditButton = () => <EditButton />;
+
 const BudgetHeader = ({ canEdit }: { canEdit: boolean }) => {
   const router = useRouter();
   const colors = useColors();
@@ -79,7 +81,7 @@ const BudgetHeader = ({ canEdit }: { canEdit: boolean }) => {
                     ]
                   : [],
             }
-          : { headerRight: canEdit ? EditButton : undefined }),
+          : { headerRight: canEdit ? renderEditButton : undefined }),
       }}
     />
   );
