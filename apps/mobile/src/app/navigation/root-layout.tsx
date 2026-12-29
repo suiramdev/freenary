@@ -71,18 +71,18 @@ const Screens = () => {
         />
         <Stack.Screen name="search" options={HEADERLESS_SHEET} />
         <Stack.Screen name="notifications" options={TALL_SHEET} />
-        <Stack.Screen name="to-check" />
+        <Stack.Screen name="to-check" options={TALL_SHEET} />
         <Stack.Screen name="chats" options={TALL_SHEET} />
         <Stack.Screen name="chat-model" options={TITLED_SHEET} />
-        <Stack.Screen name="conversation/[id]" />
+        <Stack.Screen name="(over)/conversation/[id]" />
         <Stack.Screen name="conversation/trace" options={TITLED_SHEET} />
         <Stack.Screen name="dashboards" options={SHEET} />
-        <Stack.Screen name="dashboard/[id]" />
+        <Stack.Screen name="(over)/dashboard/[id]" />
         <Stack.Screen name="transaction-filters" options={TALL_SHEET} />
         <Stack.Screen name="transaction/[id]" options={SHEET} />
         <Stack.Screen name="transaction-category" options={TALL_SHEET} />
-        <Stack.Screen name="account/[id]/index" />
-        <Stack.Screen name="account/[id]/settings" />
+        <Stack.Screen name="(over)/account/[id]/index" />
+        <Stack.Screen name="(over)/account/[id]/settings" />
         <Stack.Screen
           name="account/[id]/new-transaction"
           options={TALL_SHEET}
@@ -90,25 +90,14 @@ const Screens = () => {
         <Stack.Screen name="connect-bank" options={TALL_SHEET} />
         <Stack.Screen name="bank-callback/[provider]" options={TALL_SHEET} />
         <Stack.Screen name="new-asset" options={TALL_SHEET} />
-        <Stack.Screen name="budget/index" />
-        <Stack.Screen name="budget/[category]" />
         <Stack.Screen name="budget/edit" options={TALL_SHEET} />
-        <Stack.Screen name="recurring" />
-        <Stack.Screen name="goals/index" />
+        <Stack.Screen name="(over)/recurring" />
         <Stack.Screen name="goals/new" options={TALL_SHEET} />
         <Stack.Screen name="goals/[id]" options={TALL_SHEET} />
-        <Stack.Screen name="settings/index" />
-        <Stack.Screen name="settings/account" />
         <Stack.Screen name="settings/two-factor" options={TALL_SHEET} />
-        <Stack.Screen name="settings/devices" />
         <Stack.Screen name="settings/new-api-key" options={TALL_SHEET} />
-        <Stack.Screen name="settings/preferences" />
-        <Stack.Screen name="settings/banks" />
-        <Stack.Screen name="settings/budget" />
-        <Stack.Screen name="settings/assistant" />
+        <Stack.Screen name="(over)/settings/assistant" />
         <Stack.Screen name="settings/subscription" options={TALL_SHEET} />
-        <Stack.Screen name="settings/data" />
-        <Stack.Screen name="settings/server" />
       </Stack.Protected>
     </Stack>
   );

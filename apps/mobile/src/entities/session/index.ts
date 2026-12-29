@@ -7,6 +7,7 @@ export type { SessionAccount } from "./api/account-queries";
 export {
   beginSession,
   changeServer,
+  connectServer,
   refreshViewer,
   signOut,
   useSessionPhase,

@@ -47,7 +47,7 @@ export const clearTransactionFilters = (): void => {
 
 export const showTransactions = (preset: Partial<TransactionFilters>): void => {
   store.set({ ...NO_TRANSACTION_FILTERS, ...preset });
-  router.navigate("/(tabs)/transactions");
+  router.navigate("/transactions");
 };
 
 export const withFieldFilter = (

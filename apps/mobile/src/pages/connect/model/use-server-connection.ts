@@ -2,8 +2,9 @@ import { nativeApplicationVersion } from "expo-application";
 import { useRef, useState } from "react";
 import { Alert, Keyboard } from "react-native";
 
+import { connectServer } from "@/entities/session";
 import { m } from "@/paraglide/messages.js";
-import { parseServerAddress, server } from "@/shared/api";
+import { parseServerAddress } from "@/shared/api";
 
 import type { ServerCheck, ServerProblem } from "../lib/server-checks";
 import { checkServer } from "./check-server";
@@ -50,7 +51,7 @@ export const useServerConnection = () => {
     }
 
     if (problem === null) {
-      server.save(url);
+      await connectServer(url);
 
       return;
     }

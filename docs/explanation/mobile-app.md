@@ -15,6 +15,8 @@ Before it shows the sign-in form, the app checks three things:
 2. The versions fit. The public `instance.version` procedure returns the version of the server and the oldest app it accepts. The app also has an oldest server it accepts. Both limits are in `packages/domain/src/mobile-app.ts`. A server built from source has no version and is accepted.
 3. The instance is set up. The first setup stays in the web app.
 
+Connecting also forgets any session left on the phone. iOS keeps the keychain when an app is deleted, so a reinstalled app would otherwise open the previous account, or send its session to a different server.
+
 An `http://` address works after a warning, because many instances run on a home network without a certificate. That is why the iOS and Android builds allow connections that are not encrypted.
 
 ## Signing in

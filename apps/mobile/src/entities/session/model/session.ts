@@ -106,6 +106,11 @@ export const changeServer = async ({
   await forgetMemory();
 };
 
+export const connectServer = async (url: string): Promise<void> => {
+  await eraseSession();
+  server.save(url);
+};
+
 export const useSessionPhase = (): SessionPhase => {
   const serverUrl = useSyncExternalStore(server.subscribe, server.url);
   const cookie = useSyncExternalStore(cookieState.subscribe, cookieState.get);

@@ -1,5 +1,12 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+
 import type { ExpoConfig } from "expo/config";
-import { AndroidConfig, withAndroidStyles } from "expo/config-plugins";
+import {
+  AndroidConfig,
+  withAndroidStyles,
+  withDangerousMod,
+} from "expo/config-plugins";
 import type { ConfigPlugin } from "expo/config-plugins";
 
 import manifest from "./package.json" with { type: "json" };
@@ -31,6 +38,47 @@ const withAndroidTint: ConfigPlugin = (app) =>
     return styles;
   });
 
+const ACCENT_COLOR = "AccentColor";
+
+const ACCENT_COLOR_SET = {
+  colors: [
+    {
+      color: {
+        "color-space": "srgb",
+        components: {
+          alpha: "1.000",
+          blue: "0x77",
+          green: "0x27",
+          red: "0xDB",
+        },
+      },
+      idiom: "universal",
+    },
+  ],
+  info: { author: "expo", version: 1 },
+};
+
+const withIosTint: ConfigPlugin = (app) =>
+  withDangerousMod(app, [
+    "ios",
+    async (project) => {
+      const folder = path.join(
+        project.modRequest.platformProjectRoot,
+        String(project.modRequest.projectName),
+        "Images.xcassets",
+        `${ACCENT_COLOR}.colorset`
+      );
+
+      await mkdir(folder, { recursive: true });
+      await writeFile(
+        path.join(folder, "Contents.json"),
+        JSON.stringify(ACCENT_COLOR_SET, null, 2)
+      );
+
+      return project;
+    },
+  ]);
+
 const config: ExpoConfig = {
   android: {
     adaptiveIcon: {
@@ -50,6 +98,7 @@ const config: ExpoConfig = {
     infoPlist: {
       CFBundleAllowMixedLocalizations: true,
       CFBundleLocalizations: ["en", "fr"],
+      NSAccentColorName: ACCENT_COLOR,
       NSAppTransportSecurity: { NSAllowsArbitraryLoads: true },
       NSLocalNetworkUsageDescription:
         "Freenary connects to the server you choose, which can be on your local network.",
@@ -88,4 +137,4 @@ const config: ExpoConfig = {
   version: manifest.version,
 };
 
-export default withAndroidTint(config);
+export default withIosTint(withAndroidTint(config));

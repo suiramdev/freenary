@@ -20,10 +20,10 @@ const TABS: readonly {
   name: string;
 }[] = [
   { icon: home, label: m.nav_home, name: "(home)" },
-  { icon: messages, label: m.nav_ask, name: "ask" },
-  { icon: receipt, label: m.nav_budget_transactions, name: "transactions" },
-  { icon: wealth, label: m.nav_wealth, name: "wealth" },
-  { icon: menu, label: m.nav_more, name: "more" },
+  { icon: messages, label: m.nav_ask, name: "(ask)" },
+  { icon: receipt, label: m.nav_budget_transactions, name: "(transactions)" },
+  { icon: wealth, label: m.nav_wealth, name: "(wealth)" },
+  { icon: menu, label: m.nav_more, name: "(more)" },
 ];
 
 const INDICATOR_ALPHA = 0.16;
