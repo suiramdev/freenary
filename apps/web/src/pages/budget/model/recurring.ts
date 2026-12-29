@@ -1,14 +1,17 @@
-import type { SpendingCategory } from "@freenary/domain/taxonomy";
-import { Temporal } from "temporal-polyfill";
-
 import {
   merchantLabel,
   NO_USABLE_CADENCE,
   reportingTotalOf,
   upcomingPayments,
   usableCadenceDays,
-} from "@/entities/recurring";
-import type { RecurringData, RecurringItem } from "@/entities/recurring";
+} from "@freenary/app-model/upcoming-payments";
+import type {
+  RecurringData,
+  RecurringItem,
+} from "@freenary/app-model/upcoming-payments";
+import type { SpendingCategory } from "@freenary/domain/taxonomy";
+import { Temporal } from "temporal-polyfill";
+
 import type { Locale } from "@/paraglide/runtime.js";
 
 export type RecurringMonth = RecurringData["monthly"][number];

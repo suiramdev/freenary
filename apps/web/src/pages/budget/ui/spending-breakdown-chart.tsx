@@ -1,3 +1,12 @@
+import {
+  breakdownSlices,
+  isSliceSelected,
+  sliceCategories,
+} from "@freenary/app-model/spending-breakdown";
+import type {
+  BreakdownSlice,
+  CategoryAmount,
+} from "@freenary/app-model/spending-breakdown";
 import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import { PieChart } from "@freenary/ui/components/charts/pie-chart";
 import type { PieData } from "@freenary/ui/components/charts/pie-context";
@@ -19,16 +28,6 @@ import { m } from "@/paraglide/messages.js";
 import { CHART_COLOR_VARS } from "@/shared/lib/chart-colors";
 import { formatCurrency } from "@/shared/lib/format-currency";
 import { PRESS_MOTION } from "@/shared/ui/list-controls";
-
-import {
-  breakdownSlices,
-  isSliceSelected,
-  sliceCategories,
-} from "../model/spending-breakdown";
-import type {
-  BreakdownSlice,
-  CategoryAmount,
-} from "../model/spending-breakdown";
 
 interface SpendingBreakdownChartProps {
   activeCategories: SpendingCategory[];

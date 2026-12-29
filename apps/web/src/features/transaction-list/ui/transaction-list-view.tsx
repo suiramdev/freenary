@@ -1,3 +1,4 @@
+import type { ApiDayRange } from "@freenary/app-model/date-boundary";
 import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 import { Button } from "@freenary/ui/components/button";
 import { Tabs, TabsItem, TabsPanel } from "@freenary/ui/components/tabs";
@@ -6,7 +7,6 @@ import type { ReactNode } from "react";
 
 import type { Transaction } from "@/entities/budget";
 import { m } from "@/paraglide/messages.js";
-import type { ApiDayRange } from "@/shared/lib/date-boundary";
 import { formatCurrency } from "@/shared/lib/format-currency";
 import { ListSortToggle, useHoverIntent } from "@/shared/ui/list-controls";
 import { UnconvertedNote } from "@/shared/ui/unconverted-note";

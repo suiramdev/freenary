@@ -73,6 +73,7 @@ export default defineConfig(
           files: [
             "apps/web/src/**",
             "packages/api/src/**",
+            "packages/app-model/src/**",
             "packages/domain/src/**",
           ],
           rules: {

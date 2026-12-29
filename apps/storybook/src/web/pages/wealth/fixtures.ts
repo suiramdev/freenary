@@ -1,7 +1,8 @@
+import type { Overview } from "@freenary/app-model/dashboard-outputs";
+
 import { overview } from "#src/web/widgets/dashboard/fixtures";
 import type { WealthHolding } from "@/pages/wealth/ui/holdings-table";
 import type { Holdings } from "@/pages/wealth/ui/wealth-page-view";
-import type { Overview } from "@/widgets/dashboard/model/outputs";
 
 const valuedAt = new Date(2026, 11, 10);
 

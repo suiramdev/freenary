@@ -1,3 +1,5 @@
+import type { WidgetTransactions } from "@freenary/app-model/dashboard-outputs";
+import { transactionFiltersOf } from "@freenary/app-model/widget-transaction-filters";
 import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import { Skeleton } from "@freenary/ui/components/skeleton";
 import { Link } from "@tanstack/react-router";
@@ -8,8 +10,6 @@ import type { Transaction } from "@/entities/budget";
 import { TransactionItem } from "@/features/transaction-details";
 import { m } from "@/paraglide/messages.js";
 
-import type { WidgetTransactions } from "../model/outputs";
-import { transactionFiltersOf } from "../model/transaction-filters";
 import type { WidgetQuery } from "../model/widget-query";
 import {
   WidgetAction,

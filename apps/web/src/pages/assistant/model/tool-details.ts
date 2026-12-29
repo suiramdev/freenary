@@ -1,3 +1,4 @@
+import { TOOL_PART_TYPE_PREFIX } from "@freenary/app-model/assistant-execution";
 import { AGGREGATION_MODES } from "@freenary/domain/aggregation";
 import {
   CODEMODE_TOOL_NAME,
@@ -18,8 +19,6 @@ import { z } from "zod";
 import { categoryGroupLabel, categoryLabel } from "@/entities/category";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-
-import { TOOL_PART_TYPE_PREFIX } from "./execution";
 
 export interface ToolParameter {
   label: string;

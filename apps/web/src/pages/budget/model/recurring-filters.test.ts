@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import type { RecurringItem } from "@/entities/recurring";
+import type { RecurringItem } from "@freenary/app-model/upcoming-payments";
 
 import {
   EMPTY_RECURRING_FILTER,

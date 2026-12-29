@@ -3,8 +3,8 @@ import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import type { InferRouterOutputs } from "@orpc/server";
 import { Temporal } from "temporal-polyfill";
 
-import { bankDayOf, dayDelta } from "@/shared/lib/calendar-day";
-import { readableName } from "@/shared/lib/text";
+import { bankDayOf, dayDelta } from "./calendar-day";
+import { readableName } from "./merchant-name";
 
 export type RecurringData =
   InferRouterOutputs<AppRouter>["budget"]["getRecurring"];

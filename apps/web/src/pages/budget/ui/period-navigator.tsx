@@ -1,3 +1,4 @@
+import { localDateOf, localDayOfDate } from "@freenary/app-model/date-boundary";
 import { isCalendarBudgetMonth } from "@freenary/domain/budget-month";
 import type {
   BudgetMonth,
@@ -19,7 +20,6 @@ import { Temporal } from "temporal-polyfill";
 import { formatBudgetMonthSpan } from "@/entities/budget";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-import { localDateOf, localDayOfDate } from "@/shared/lib/date-boundary";
 import { useHoverIntent } from "@/shared/ui/list-controls";
 import { ValueTabs } from "@/shared/ui/value-tabs";
 

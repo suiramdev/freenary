@@ -1,3 +1,8 @@
+import {
+  topCategories,
+  unsortedSpendMinor,
+} from "@freenary/app-model/dashboard-finance";
+import type { CategoryShare } from "@freenary/app-model/dashboard-finance";
 import { predefinedCategoryAppearance } from "@freenary/domain/categories";
 import { numberFormat } from "@freenary/domain/number-format";
 import type { SpendingCategory } from "@freenary/domain/taxonomy";
@@ -15,8 +20,6 @@ import { getLocale } from "@/paraglide/runtime.js";
 import { formatCurrency } from "@/shared/lib/format-currency";
 import { UnconvertedNote } from "@/shared/ui/unconverted-note";
 
-import { topCategories, unsortedSpendMinor } from "../model/finance";
-import type { CategoryShare } from "../model/finance";
 import type { WidgetQuery } from "../model/widget-query";
 import {
   WidgetAction,

@@ -1,4 +1,4 @@
-import type { SankeyLink } from "./flow";
+import type { SankeyLink } from "./sankey-flow";
 
 export interface FlowEnd {
   id: string;

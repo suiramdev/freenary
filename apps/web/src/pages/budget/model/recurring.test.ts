@@ -1,8 +1,10 @@
 import { describe, expect, it } from "bun:test";
 
+import type {
+  RecurringData,
+  RecurringItem,
+} from "@freenary/app-model/upcoming-payments";
 import { Temporal } from "temporal-polyfill";
-
-import type { RecurringData, RecurringItem } from "@/entities/recurring";
 
 import {
   annualCostMinor,

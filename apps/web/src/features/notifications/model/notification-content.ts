@@ -1,3 +1,4 @@
+import type { NotificationEntry } from "@freenary/app-model/notification-groups";
 import {
   CoinsIcon,
   CreditCardIcon,
@@ -8,8 +9,6 @@ import type { KubaiIconComponent } from "kubai-icons-react/line";
 import { categoryLabel } from "@/entities/category";
 import { m } from "@/paraglide/messages.js";
 import { formatCurrency } from "@/shared/lib/format-currency";
-
-import type { NotificationEntry } from "./notification-groups";
 
 interface NotificationContent {
   body: (notification: NotificationEntry) => string;

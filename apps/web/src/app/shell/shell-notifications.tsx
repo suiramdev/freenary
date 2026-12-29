@@ -1,3 +1,4 @@
+import { dateOf } from "@freenary/app-model/date-boundary";
 import { useSidebar } from "@freenary/ui/components/sidebar";
 import { useNavigate } from "@tanstack/react-router";
 import {
@@ -25,7 +26,6 @@ import {
   TransactionsToCheckDrawer,
 } from "@/features/transaction-details";
 import { client } from "@/shared/api";
-import { dateOf } from "@/shared/lib/date-boundary";
 
 const EVERY_DATE = {
   from: dateOf(Temporal.Instant.from("1970-01-01T00:00:00.000Z")),

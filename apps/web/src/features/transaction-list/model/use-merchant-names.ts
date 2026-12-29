@@ -1,10 +1,10 @@
+import type { ApiDayRange } from "@freenary/app-model/date-boundary";
+import type { FilterDraft } from "@freenary/app-model/filter-draft";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { orpc } from "@/shared/api";
-import type { ApiDayRange } from "@/shared/lib/date-boundary";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 
-import type { FilterDraft } from "./filter-draft";
 import type { TransactionDirection } from "./list-search";
 import type { CompanyNames } from "./use-filter-token-search";
 

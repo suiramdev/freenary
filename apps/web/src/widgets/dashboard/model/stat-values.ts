@@ -1,18 +1,21 @@
+import {
+  availableToSpend,
+  spendingPace,
+} from "@freenary/app-model/dashboard-finance";
+import type { CashFlow } from "@freenary/app-model/dashboard-finance";
+import type { Overview } from "@freenary/app-model/dashboard-outputs";
+import { instantOf } from "@freenary/app-model/date-boundary";
+import type { RecurringData } from "@freenary/app-model/upcoming-payments";
 import type { BudgetMonthRule } from "@freenary/domain/budget-month";
 import { numberFormat } from "@freenary/domain/number-format";
 import type { Temporal } from "temporal-polyfill";
 
-import type { RecurringData } from "@/entities/recurring";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-import { instantOf } from "@/shared/lib/date-boundary";
 import { formatCurrency } from "@/shared/lib/format-currency";
 import type { UnconvertedSubject } from "@/shared/ui/unconverted-note";
 
 import type { CaptionTone } from "../ui/widget-card";
-import { availableToSpend, spendingPace } from "./finance";
-import type { CashFlow } from "./finance";
-import type { Overview } from "./outputs";
 
 export interface StatValue {
   caption: string;

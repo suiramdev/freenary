@@ -6,7 +6,7 @@ import type {
 } from "@freenary/domain/budget-month";
 import { Temporal } from "temporal-polyfill";
 
-import { utcDateOf } from "@/shared/lib/date-boundary";
+import { utcDateOf } from "./date-boundary";
 
 const SPAN_FORMAT: Intl.DateTimeFormatOptions = {
   day: "numeric",

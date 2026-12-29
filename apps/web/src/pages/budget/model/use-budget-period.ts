@@ -1,3 +1,4 @@
+import type { DateLike } from "@freenary/app-model/date-boundary";
 import type { BudgetMonthRule } from "@freenary/domain/budget-month";
 import { budgetMonthOfDay } from "@freenary/domain/budget-month";
 import { useCallback, useMemo } from "react";
@@ -8,7 +9,6 @@ import {
   todayLocal,
   utcDayRangeOf,
 } from "@/shared/lib/calendar-day";
-import type { DateLike } from "@/shared/lib/date-boundary";
 
 import type { PeriodInput } from "../api/budget-queries";
 import { computeDateRange, isMultiMonth } from "./period";

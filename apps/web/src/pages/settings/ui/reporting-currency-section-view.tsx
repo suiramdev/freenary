@@ -1,3 +1,4 @@
+import { instantOf } from "@freenary/app-model/date-boundary";
 import {
   Select,
   SelectContent,
@@ -10,7 +11,6 @@ import { useMemo } from "react";
 
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-import { instantOf } from "@/shared/lib/date-boundary";
 
 import { AUTOMATIC_CURRENCY } from "../model/use-reporting-currency-setting";
 import type { useReportingCurrencySetting } from "../model/use-reporting-currency-setting";

@@ -1,6 +1,6 @@
+import { traceOf } from "@freenary/app-model/assistant-execution";
 import type { ComponentProps } from "react";
 
-import { traceOf } from "@/pages/assistant/model/execution";
 import type { AssistantMessage } from "@/pages/assistant/ui/assistant-message";
 import type { AssistantToolCall } from "@/pages/assistant/ui/assistant-tool-call";
 import type { ChatList } from "@/pages/assistant/ui/chat-list";

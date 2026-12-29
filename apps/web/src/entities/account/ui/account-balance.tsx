@@ -1,9 +1,9 @@
+import type { PortfolioAccount } from "@freenary/app-model/portfolio-account";
 import { cn } from "@freenary/ui/lib/utils";
 
 import { m } from "@/paraglide/messages.js";
 
 import { accountHeadlineOf } from "../model/account-types";
-import type { PortfolioAccount } from "../model/account-types";
 
 const estimated = (amount: string, isEstimate: boolean) =>
   isEstimate ? `≈ ${amount}` : amount;

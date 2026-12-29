@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
+import { budgetTotalsOf } from "@freenary/app-model/home-hero";
+import {
+  averageMonthlySaving,
+  projectNetWorth,
+} from "@freenary/app-model/net-worth-projection";
 import { Temporal } from "temporal-polyfill";
-
-import { budgetTotalsOf } from "./home-hero";
-import { averageMonthlySaving, projectNetWorth } from "./net-worth-projection";
 
 describe("budgetTotalsOf", () => {
   test("sums only planned lines", () => {

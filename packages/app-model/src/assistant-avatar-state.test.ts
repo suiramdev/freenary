@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
-import { assistantAvatarState } from "./avatar-state";
-import type { AssistantAvatarInput } from "./avatar-state";
+import { assistantAvatarState } from "./assistant-avatar-state";
+import type { AssistantAvatarInput } from "./assistant-avatar-state";
 
 const resting: AssistantAvatarInput = {
   composerActive: false,

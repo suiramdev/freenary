@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 
 import type { ToolUIPart, UIMessage } from "ai";
 
-import { activityOf, toolStatusOf, traceOf } from "./execution";
+import { activityOf, toolStatusOf, traceOf } from "./assistant-execution";
 
 /* SAFETY: the SDK's tool part union needs every generic field filled in; a
    test fixture carries only what `traceOf` and `toolStatusOf` read. */

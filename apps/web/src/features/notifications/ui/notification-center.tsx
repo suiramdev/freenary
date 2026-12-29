@@ -1,3 +1,8 @@
+import { groupsOf } from "@freenary/app-model/notification-groups";
+import type {
+  NotificationEntry,
+  NotificationGroup,
+} from "@freenary/app-model/notification-groups";
 import { Button } from "@freenary/ui/components/button";
 import {
   Popover,
@@ -19,11 +24,6 @@ import type { Temporal } from "temporal-polyfill";
 import { m } from "@/paraglide/messages.js";
 import { useNow } from "@/shared/lib/calendar-day";
 
-import { groupsOf } from "../model/notification-groups";
-import type {
-  NotificationEntry,
-  NotificationGroup,
-} from "../model/notification-groups";
 import { NotificationBundle, NotificationItem } from "./notification-item";
 
 const SKELETON_ROWS = ["first", "second", "third"] as const;

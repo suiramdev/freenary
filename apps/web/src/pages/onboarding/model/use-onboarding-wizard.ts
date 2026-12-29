@@ -1,4 +1,9 @@
 import {
+  defaultHistoryChoice,
+  transactionsFromOf,
+} from "@freenary/app-model/transactions-from";
+import type { HistoryChoice } from "@freenary/app-model/transactions-from";
+import {
   DEFAULT_BUDGET_MONTH_ANCHOR,
   DEFAULT_BUDGET_MONTH_START_DAY,
 } from "@freenary/domain/budget-month";
@@ -27,8 +32,6 @@ import {
   shownStep,
 } from "./steps";
 import type { OnboardingStep } from "./steps";
-import { defaultHistoryChoice, transactionsFromOf } from "./transactions-from";
-import type { HistoryChoice } from "./transactions-from";
 
 export const useOnboardingWizard = (bankLinking: BankLinking) => {
   const navigate = useNavigate();

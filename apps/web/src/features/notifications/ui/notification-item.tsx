@@ -1,3 +1,6 @@
+import { instantOf } from "@freenary/app-model/date-boundary";
+import type { NotificationEntry } from "@freenary/app-model/notification-groups";
+import { notificationTimeLabel } from "@freenary/app-model/notification-time";
 import { cn } from "@freenary/ui/lib/utils";
 import { ChevronDownIcon, XIcon } from "kubai-icons-react/line";
 import { useId, useState } from "react";
@@ -5,11 +8,8 @@ import type { Temporal } from "temporal-polyfill";
 
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-import { instantOf } from "@/shared/lib/date-boundary";
 
-import { notificationTimeLabel } from "../lib/notification-time";
 import { contentOf } from "../model/notification-content";
-import type { NotificationEntry } from "../model/notification-groups";
 
 const ROW_FOCUS =
   "cursor-pointer select-none outline-none focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-[color:var(--focus-ring,#6B97FF)]";

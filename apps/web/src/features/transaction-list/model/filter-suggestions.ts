@@ -1,3 +1,11 @@
+import type {
+  AccountDraft,
+  AmountDraft,
+  CategoryDraft,
+  CompanyDraft,
+  ExclusionDraft,
+  FilterDraft,
+} from "@freenary/app-model/filter-draft";
 import { CATEGORY_GROUPS, categoriesInGroup } from "@freenary/domain/taxonomy";
 import {
   AMOUNT_FILTER_OPERATORS,
@@ -21,14 +29,6 @@ import { m } from "@/paraglide/messages.js";
 import { formatCurrency } from "@/shared/lib/format-currency";
 import { foldForSearch } from "@/shared/lib/text";
 
-import type {
-  AccountDraft,
-  AmountDraft,
-  CategoryDraft,
-  CompanyDraft,
-  ExclusionDraft,
-  FilterDraft,
-} from "./filter-draft";
 import {
   AMOUNT_OPERATOR_LABELS,
   AMOUNT_OPERATOR_SYMBOLS,

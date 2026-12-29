@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@freenary/api": "workspace:*",
+    "@freenary/app-model": "workspace:*",
     "@freenary/domain": "workspace:*",
     "@freenary/ui": "workspace:*",
     "@tanstack/react-table": "^8.21.3",

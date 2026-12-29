@@ -1,7 +1,7 @@
 import { Temporal } from "temporal-polyfill";
 
-import { dateOf, instantOf, utcDateOf } from "@/shared/lib/date-boundary";
-import type { ApiDayRange, DateLike } from "@/shared/lib/date-boundary";
+import { dateOf, instantOf, utcDateOf } from "./date-boundary";
+import type { ApiDayRange, DateLike } from "./date-boundary";
 
 const localTimeZone = () => Temporal.Now.timeZoneId();
 

@@ -1,3 +1,4 @@
+import { localDateOf } from "@freenary/app-model/date-boundary";
 import { Area, AreaChart } from "@freenary/ui/components/charts/area-chart";
 import { Grid } from "@freenary/ui/components/charts/grid";
 import {
@@ -11,7 +12,6 @@ import { z } from "zod";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { CHART_COLOR_VARS } from "@/shared/lib/chart-colors";
-import { localDateOf } from "@/shared/lib/date-boundary";
 import {
   formatCompactCurrency,
   formatCurrency,

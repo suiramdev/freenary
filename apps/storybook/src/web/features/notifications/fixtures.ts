@@ -1,4 +1,4 @@
-import type { NotificationEntry } from "@/features/notifications/model/notification-groups";
+import type { NotificationEntry } from "@freenary/app-model/notification-groups";
 
 const MINUTE = 60_000;
 

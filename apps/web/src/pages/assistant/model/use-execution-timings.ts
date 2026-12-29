@@ -1,7 +1,9 @@
+import {
+  isToolPart,
+  reasoningTimingKey,
+} from "@freenary/app-model/assistant-execution";
 import type { UIMessage } from "ai";
 import { useEffect, useState } from "react";
-
-import { isToolPart, reasoningTimingKey } from "./execution";
 
 export interface Timing {
   startedAt: number;

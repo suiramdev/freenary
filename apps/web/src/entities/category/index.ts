@@ -1,4 +1,7 @@
-export { type CategoryRow, categoryRowMatches } from "./model/category-search";
+export {
+  type CategoryRow,
+  categoryRowMatches,
+} from "@freenary/app-model/category-search";
 export {
   type CategoryFilter,
   type CategorySelection,
@@ -6,14 +9,14 @@ export {
   filterCount,
   toggleCategory,
   toggleGroup,
-} from "./model/category-selection";
+} from "@freenary/app-model/category-selection";
 export {
   categoryEntryLabel,
   categoryGroupLabel,
   categoryLabel,
 } from "./model/taxonomy-labels";
 export { CategoryIcon, SWATCH_BY_COLOR } from "./ui/category-icon";
-export { categoryChartColor } from "./model/chart-color";
+export { categoryChartColor } from "@freenary/app-model/category-chart-color";
 export {
   CategoryMenu,
   type CategoryMenuAction,

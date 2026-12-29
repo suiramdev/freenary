@@ -1,6 +1,6 @@
 import type { UIMessage } from "ai";
 
-import type { ChatStatus } from "./execution";
+import type { ChatStatus } from "./assistant-execution";
 
 export interface LivenessInput {
   messages: UIMessage[];

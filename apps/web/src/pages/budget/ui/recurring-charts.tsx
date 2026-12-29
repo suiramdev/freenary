@@ -1,3 +1,5 @@
+import { localDayOfDate } from "@freenary/app-model/date-boundary";
+import type { RecurringData } from "@freenary/app-model/upcoming-payments";
 import {
   Card,
   CardAction,
@@ -18,9 +20,7 @@ import { motion } from "motion/react";
 import type { ComponentProps } from "react";
 import { useMemo } from "react";
 
-import type { RecurringData } from "@/entities/recurring";
 import { m } from "@/paraglide/messages.js";
-import { localDayOfDate } from "@/shared/lib/date-boundary";
 import { PRESS_MOTION } from "@/shared/ui/list-controls";
 import { ValueTabs } from "@/shared/ui/value-tabs";
 

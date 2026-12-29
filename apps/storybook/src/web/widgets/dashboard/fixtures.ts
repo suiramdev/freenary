@@ -1,3 +1,12 @@
+import type { CashFlow } from "@freenary/app-model/dashboard-finance";
+import type {
+  BalanceHistory,
+  MonthBudget,
+  Overview,
+  SpendingBreakdown,
+  SpendingByWeek,
+  WidgetTransactions,
+} from "@freenary/app-model/dashboard-outputs";
 import { fn } from "storybook/test";
 import { Temporal } from "temporal-polyfill";
 
@@ -6,15 +15,6 @@ import {
   plannedCategories,
   spendingByCategory,
 } from "#src/web/pages/budget/fixtures";
-import type { CashFlow } from "@/widgets/dashboard/model/finance";
-import type {
-  BalanceHistory,
-  MonthBudget,
-  Overview,
-  SpendingBreakdown,
-  SpendingByWeek,
-  WidgetTransactions,
-} from "@/widgets/dashboard/model/outputs";
 import type { WidgetQuery } from "@/widgets/dashboard/model/widget-query";
 
 export const today = Temporal.Now.plainDateISO();

@@ -1,3 +1,4 @@
+import type { FilterDraft } from "@freenary/app-model/filter-draft";
 import {
   categoryGroupAppearance,
   predefinedCategoryAppearance,
@@ -16,7 +17,6 @@ import { CategoryIcon } from "@/entities/category";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 
-import type { FilterDraft } from "../model/filter-draft";
 import type { FilterSuggestion } from "../model/filter-suggestions";
 import {
   AMOUNT_OPERATOR_SYMBOLS,

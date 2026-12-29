@@ -1,4 +1,4 @@
-import { foldForSearch } from "@/shared/lib/text";
+import { foldForSearch } from "./search-text";
 
 export interface CategoryRow {
   group: string;

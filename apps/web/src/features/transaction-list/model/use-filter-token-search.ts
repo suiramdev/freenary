@@ -1,14 +1,4 @@
-import { toMinor } from "@freenary/domain/money";
-import type { TransactionFilter } from "@freenary/domain/transaction-filters";
-import { Match } from "effect";
-import { useRef, useState } from "react";
-import type { FocusEvent, KeyboardEvent } from "react";
-
-import { getLocale } from "@/paraglide/runtime.js";
-import type { ApiDayRange } from "@/shared/lib/date-boundary";
-import { parseAmountBound } from "@/shared/lib/text";
-import { useSettledText } from "@/shared/ui/list-controls";
-
+import type { ApiDayRange } from "@freenary/app-model/date-boundary";
 import {
   appliedAmount,
   appliedValues,
@@ -20,8 +10,18 @@ import {
   withCompany,
   withExclusion,
   withOperator,
-} from "./filter-draft";
-import type { FilterDraft } from "./filter-draft";
+} from "@freenary/app-model/filter-draft";
+import type { FilterDraft } from "@freenary/app-model/filter-draft";
+import { toMinor } from "@freenary/domain/money";
+import type { TransactionFilter } from "@freenary/domain/transaction-filters";
+import { Match } from "effect";
+import { useRef, useState } from "react";
+import type { FocusEvent, KeyboardEvent } from "react";
+
+import { getLocale } from "@/paraglide/runtime.js";
+import { parseAmountBound } from "@/shared/lib/text";
+import { useSettledText } from "@/shared/ui/list-controls";
+
 import {
   filterSuggestionsFor,
   filterSuggestionStatus,

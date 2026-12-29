@@ -1,3 +1,6 @@
+import { plannedLines } from "@freenary/app-model/dashboard-finance";
+import type { BudgetLine } from "@freenary/app-model/dashboard-finance";
+import type { MonthBudget } from "@freenary/app-model/dashboard-outputs";
 import { predefinedCategoryAppearance } from "@freenary/domain/categories";
 import { Skeleton } from "@freenary/ui/components/skeleton";
 import { cn } from "@freenary/ui/lib/utils";
@@ -8,9 +11,6 @@ import { m } from "@/paraglide/messages.js";
 import { formatCurrency } from "@/shared/lib/format-currency";
 import { UnconvertedNote } from "@/shared/ui/unconverted-note";
 
-import { plannedLines } from "../model/finance";
-import type { BudgetLine } from "../model/finance";
-import type { MonthBudget } from "../model/outputs";
 import type { WidgetQuery } from "../model/widget-query";
 import {
   WidgetCard,

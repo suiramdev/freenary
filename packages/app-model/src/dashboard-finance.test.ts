@@ -3,9 +3,7 @@ import { describe, expect, it } from "bun:test";
 import type { BudgetMonthRule } from "@freenary/domain/budget-month";
 import { Temporal } from "temporal-polyfill";
 
-import type { RecurringData, RecurringItem } from "@/entities/recurring";
-import { utcDayRangeOf } from "@/shared/lib/calendar-day";
-
+import { utcDayRangeOf } from "./calendar-day";
 import {
   availableToSpend,
   dashboardMonths,
@@ -15,7 +13,8 @@ import {
   stackedWeeks,
   topCategories,
   unsortedSpendMinor,
-} from "./finance";
+} from "./dashboard-finance";
+import type { RecurringData, RecurringItem } from "./upcoming-payments";
 
 const day = (value: string) => Temporal.PlainDate.from(value);
 

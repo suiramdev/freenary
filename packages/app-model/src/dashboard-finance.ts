@@ -11,9 +11,9 @@ import type {
 import type { SpendingCategory } from "@freenary/domain/taxonomy";
 import { Temporal } from "temporal-polyfill";
 
-import { reportingTotalOf, upcomingPayments } from "@/entities/recurring";
-import type { RecurringData, UpcomingPayment } from "@/entities/recurring";
-import { dayDelta } from "@/shared/lib/calendar-day";
+import { dayDelta } from "./calendar-day";
+import { reportingTotalOf, upcomingPayments } from "./upcoming-payments";
+import type { RecurringData, UpcomingPayment } from "./upcoming-payments";
 
 export interface MonthRange {
   from: Temporal.PlainDate;

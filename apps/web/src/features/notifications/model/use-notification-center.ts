@@ -1,7 +1,7 @@
+import type { NotificationEntry } from "@freenary/app-model/notification-groups";
 import { useRef, useState } from "react";
 
 import { useBrowserNotifications } from "./browser-notifications";
-import type { NotificationEntry } from "./notification-groups";
 import { useNotifications } from "./use-notifications";
 
 const nextFocusTarget = (

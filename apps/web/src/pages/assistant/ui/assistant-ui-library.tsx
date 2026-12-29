@@ -1,3 +1,4 @@
+import { localDateOf } from "@freenary/app-model/date-boundary";
 import { ASSISTANT_UI } from "@freenary/domain/assistant-ui";
 import { numberFormat } from "@freenary/domain/number-format";
 import { Bar } from "@freenary/ui/components/charts/bar";
@@ -24,7 +25,6 @@ import { z } from "zod";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { CHART_COLOR_VARS } from "@/shared/lib/chart-colors";
-import { localDateOf } from "@/shared/lib/date-boundary";
 
 interface Series {
   name: string;

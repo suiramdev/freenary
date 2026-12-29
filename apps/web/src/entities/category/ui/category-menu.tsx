@@ -1,3 +1,5 @@
+import { categoryRowMatches } from "@freenary/app-model/category-search";
+import type { CategoryRow } from "@freenary/app-model/category-search";
 import {
   DropdownContent,
   DropdownGroup,
@@ -15,9 +17,6 @@ import type { IconComponent } from "@freenary/ui/lib/icon-context";
 import { cn } from "@freenary/ui/lib/utils";
 import { useMemo, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
-
-import { categoryRowMatches } from "../model/category-search";
-import type { CategoryRow } from "../model/category-search";
 
 export interface CategoryMenuRow extends CategoryRow {
   icon: IconComponent;

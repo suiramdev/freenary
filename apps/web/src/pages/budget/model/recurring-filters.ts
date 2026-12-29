@@ -1,3 +1,6 @@
+import { instantOf } from "@freenary/app-model/date-boundary";
+import { merchantLabel } from "@freenary/app-model/upcoming-payments";
+import type { RecurringItem } from "@freenary/app-model/upcoming-payments";
 import { fromMinor } from "@freenary/domain/money";
 import { categoriesInGroup } from "@freenary/domain/taxonomy";
 import type { SpendingCategory } from "@freenary/domain/taxonomy";
@@ -5,9 +8,6 @@ import { Temporal } from "temporal-polyfill";
 
 import { EMPTY_CATEGORY_FILTER, filterCount } from "@/entities/category";
 import type { CategoryFilter } from "@/entities/category";
-import { merchantLabel } from "@/entities/recurring";
-import type { RecurringItem } from "@/entities/recurring";
-import { instantOf } from "@/shared/lib/date-boundary";
 import { EMPTY_AMOUNT_RANGE, foldForSearch } from "@/shared/lib/text";
 import type { AmountRange } from "@/shared/lib/text";
 

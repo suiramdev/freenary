@@ -1,10 +1,10 @@
+import type { ApiDayRange } from "@freenary/app-model/date-boundary";
 import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 import type { QueryClient } from "@tanstack/react-query";
 import { infiniteQueryOptions, keepPreviousData } from "@tanstack/react-query";
 
 import { TRANSACTIONS_QUERY_KEY } from "@/entities/budget";
 import { client } from "@/shared/api";
-import type { ApiDayRange } from "@/shared/lib/date-boundary";
 
 import type { SortMode, TransactionDirection } from "../model/list-search";
 

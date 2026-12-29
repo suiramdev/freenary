@@ -1,3 +1,4 @@
+import { budgetTotalsOf } from "@freenary/app-model/home-hero";
 import type { Temporal } from "temporal-polyfill";
 
 import type { PortfolioAccount } from "@/entities/account";
@@ -11,7 +12,6 @@ import {
   useRecurring,
 } from "@/widgets/dashboard";
 
-import { budgetTotalsOf } from "../model/home-hero";
 import { AccountSlideView, AllSlideView, HomeHeroView } from "./home-hero-view";
 
 const AllSlide = ({ today }: { today: Temporal.PlainDate }) => {

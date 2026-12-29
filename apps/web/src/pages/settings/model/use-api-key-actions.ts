@@ -1,3 +1,5 @@
+import { expiresInSecondsOf } from "@freenary/app-model/api-key-expiry";
+import type { ApiKeyExpiryChoice } from "@freenary/app-model/api-key-expiry";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -5,8 +7,6 @@ import { m } from "@/paraglide/messages.js";
 import { authClient } from "@/shared/auth";
 
 import { AUTH_API_KEYS_QUERY_KEY } from "../api/auth-queries";
-import { expiresInSecondsOf } from "./api-key-expiry";
-import type { ApiKeyExpiryChoice } from "./api-key-expiry";
 import { withReauth } from "./reauth-prompt";
 import { apiKeyErrorMessage } from "./security-error-messages";
 

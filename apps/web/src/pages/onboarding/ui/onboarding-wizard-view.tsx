@@ -1,3 +1,4 @@
+import type { HistoryChoice } from "@freenary/app-model/transactions-from";
 import type { BudgetMonthSetting } from "@freenary/domain/budget-month";
 import { Button } from "@freenary/ui/components/button";
 import type { ReactNode } from "react";
@@ -8,7 +9,6 @@ import { WizardShell, WizardStepper } from "@/shared/ui/wizard";
 import { onboardingAvatarState } from "../model/avatar-state";
 import { ONBOARDING_STEPS } from "../model/steps";
 import type { OnboardingStep } from "../model/steps";
-import type { HistoryChoice } from "../model/transactions-from";
 import { BudgetMonthStep } from "./budget-month-step";
 import { CountrySelectionStep } from "./country-selection-step";
 import { HistoryStep } from "./history-step";

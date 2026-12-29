@@ -1,9 +1,8 @@
+import type { SankeyFlow } from "@freenary/app-model/sankey-flow";
 import type {
   SankeyLinkDatum,
   SankeyNodeDatum,
 } from "@freenary/ui/components/charts/sankey";
-
-import type { SankeyFlow } from "../../lib/sankey";
 
 export interface FlowNodeDatum extends SankeyNodeDatum {
   amount: number;

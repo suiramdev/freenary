@@ -1,10 +1,9 @@
+import { historyChoiceSchema } from "@freenary/app-model/transactions-from";
 import { budgetMonthSettingInput } from "@freenary/domain/budget-month";
 import { Option } from "effect";
 import { z } from "zod";
 
 import { isServer, safeSessionStorage } from "@/shared/lib/browser";
-
-import { historyChoiceSchema } from "./transactions-from";
 
 const onboardingStateSchema = z.object({
   budgetMonth: budgetMonthSettingInput.optional(),

@@ -3,7 +3,7 @@ import { fromMinor } from "@freenary/domain/money";
 import { INTERNAL_TRANSFER_CATEGORY } from "@freenary/domain/taxonomy";
 import type { SpendingCategory } from "@freenary/domain/taxonomy";
 
-import { merchantName } from "@/shared/lib/text";
+import { merchantName } from "./merchant-name";
 
 export interface Transaction {
   id: string;

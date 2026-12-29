@@ -1,4 +1,4 @@
-import type { Transaction } from "@/entities/budget/model/transaction";
+import type { Transaction } from "@freenary/app-model/transaction";
 
 const base = {
   counterpartyName: null,

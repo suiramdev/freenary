@@ -5,6 +5,6 @@ export {
   localDayOf,
   todayLocal,
   utcDayRangeOf,
-} from "./calendar-day";
-export { recentDateLabel } from "./recent-date";
+} from "@freenary/app-model/calendar-day";
+export { recentDateLabel } from "@freenary/app-model/recent-date";
 export { useNow } from "./use-now";

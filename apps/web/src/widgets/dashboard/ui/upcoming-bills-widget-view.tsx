@@ -1,16 +1,22 @@
+import {
+  commitmentsDue,
+  UPCOMING_ROWS_SHOWN,
+} from "@freenary/app-model/dashboard-finance";
+import { reportingTotalOf } from "@freenary/app-model/upcoming-payments";
+import type {
+  RecurringData,
+  UpcomingPayment,
+} from "@freenary/app-model/upcoming-payments";
 import { predefinedCategoryAppearance } from "@freenary/domain/categories";
 import { Skeleton } from "@freenary/ui/components/skeleton";
 import { Link } from "@tanstack/react-router";
 import type { Temporal } from "temporal-polyfill";
 
 import { CategoryIcon, categoryLabel } from "@/entities/category";
-import { reportingTotalOf } from "@/entities/recurring";
-import type { RecurringData, UpcomingPayment } from "@/entities/recurring";
 import { m } from "@/paraglide/messages.js";
 import { formatCurrency } from "@/shared/lib/format-currency";
 import { UnconvertedNote } from "@/shared/ui/unconverted-note";
 
-import { commitmentsDue, UPCOMING_ROWS_SHOWN } from "../model/finance";
 import type { WidgetQuery } from "../model/widget-query";
 import {
   WidgetAction,

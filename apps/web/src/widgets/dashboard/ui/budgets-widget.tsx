@@ -1,6 +1,6 @@
+import { daysLeftInMonth } from "@freenary/app-model/dashboard-finance";
 import type { Temporal } from "temporal-polyfill";
 
-import { daysLeftInMonth } from "../model/finance";
 import { useMonthBudget } from "../model/queries";
 import { BudgetsWidgetView } from "./budgets-widget-view";
 

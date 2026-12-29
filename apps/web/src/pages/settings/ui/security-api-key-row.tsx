@@ -1,3 +1,4 @@
+import { formatInstant } from "@freenary/app-model/date-boundary";
 import { Button } from "@freenary/ui/components/button";
 import {
   Dialog,
@@ -20,7 +21,6 @@ import { useRegisterFluidHoverItem } from "@freenary/ui/hooks/use-fluid-hover";
 import { useRef } from "react";
 
 import { m } from "@/paraglide/messages.js";
-import { formatInstant } from "@/shared/lib/date-boundary";
 
 import type { ApiKeySummary } from "../api/auth-queries";
 

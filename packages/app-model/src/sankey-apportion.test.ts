@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { apportion } from "./apportion";
+import { apportion } from "./sankey-apportion";
 
 const end = (id: string, value: number) => ({ id, value });
 

@@ -1,3 +1,4 @@
+import { dateOf } from "@freenary/app-model/date-boundary";
 import { getRouteApi } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 import { Temporal } from "temporal-polyfill";
@@ -13,7 +14,6 @@ import type {
   TransactionsInput,
 } from "@/features/transaction-list";
 import { endOfLocalDay, todayLocal } from "@/shared/lib/calendar-day";
-import { dateOf } from "@/shared/lib/date-boundary";
 
 const route = getRouteApi("/_auth/accounts/$accountId");
 

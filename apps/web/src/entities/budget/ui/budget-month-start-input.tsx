@@ -1,3 +1,4 @@
+import { budgetMonthExample } from "@freenary/app-model/budget-month-label";
 import {
   budgetMonthOfDay,
   budgetMonthRuleOf,
@@ -12,8 +13,6 @@ import { useId, useState } from "react";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { useNow } from "@/shared/lib/calendar-day";
-
-import { budgetMonthExample } from "../model/budget-month-label";
 
 interface BudgetMonthStartInputProps {
   disabled?: boolean;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
-import { fitSideLabel } from "./side-label";
+import { fitSideLabel } from "./sankey-side-label";
 
 const DIGIT = /\d/u;
 

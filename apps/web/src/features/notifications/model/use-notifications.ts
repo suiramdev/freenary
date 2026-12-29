@@ -1,3 +1,4 @@
+import type { NotificationEntry } from "@freenary/app-model/notification-groups";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -8,7 +9,6 @@ import {
   notificationsQueryKey,
   notificationsQueryOptions,
 } from "../api/notifications-query";
-import type { NotificationEntry } from "./notification-groups";
 
 type NotificationList = Awaited<ReturnType<typeof client.notifications.list>>;
 

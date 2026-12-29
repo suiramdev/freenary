@@ -1,11 +1,7 @@
-import type { AppRouter } from "@freenary/api/routers/index";
-import type { InferRouterOutputs } from "@orpc/server";
+import type { PortfolioAccount } from "@freenary/app-model/portfolio-account";
 
 import { m } from "@/paraglide/messages.js";
 import { formatCurrency } from "@/shared/lib/format-currency";
-
-export type PortfolioAccount =
-  InferRouterOutputs<AppRouter>["portfolio"]["getOverview"]["accounts"][number];
 
 type AccountType = PortfolioAccount["type"];
 

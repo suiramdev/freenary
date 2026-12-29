@@ -1,10 +1,10 @@
+import type { NotificationEntry } from "@freenary/app-model/notification-groups";
 import { Option, Schema } from "effect";
 import { useEffect, useSyncExternalStore } from "react";
 
 import { safeLocalStorage } from "@/shared/lib/browser";
 
 import { contentOf } from "./notification-content";
-import type { NotificationEntry } from "./notification-groups";
 
 export type BrowserPermission = NotificationPermission | "unsupported";
 

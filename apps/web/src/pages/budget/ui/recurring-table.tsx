@@ -1,3 +1,5 @@
+import { merchantLabel } from "@freenary/app-model/upcoming-payments";
+import type { RecurringItem } from "@freenary/app-model/upcoming-payments";
 import {
   Empty,
   EmptyDescription,
@@ -20,8 +22,6 @@ import { RepeatIcon } from "kubai-icons-react/line";
 import type { Temporal } from "temporal-polyfill";
 
 import { categoryLabel } from "@/entities/category";
-import { merchantLabel } from "@/entities/recurring";
-import type { RecurringItem } from "@/entities/recurring";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { bankDayOf, dayDelta } from "@/shared/lib/calendar-day";

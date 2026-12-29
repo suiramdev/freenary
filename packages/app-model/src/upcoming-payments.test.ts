@@ -2,8 +2,7 @@ import { afterAll, describe, expect, it } from "bun:test";
 
 import { Temporal } from "temporal-polyfill";
 
-import { bankDayOf, localDayOf } from "@/shared/lib/calendar-day";
-
+import { bankDayOf, localDayOf } from "./calendar-day";
 import { reportingTotalOf, upcomingPayments } from "./upcoming-payments";
 import type { RecurringItem } from "./upcoming-payments";
 

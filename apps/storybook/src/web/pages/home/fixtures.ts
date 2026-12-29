@@ -1,4 +1,4 @@
-import type { MonthSankey } from "@/widgets/dashboard/model/outputs";
+import type { MonthSankey } from "@freenary/app-model/dashboard-outputs";
 
 export const monthSankey: MonthSankey = {
   currency: "EUR",

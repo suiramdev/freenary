@@ -1,10 +1,10 @@
+import type { FilterDraft } from "@freenary/app-model/filter-draft";
 import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 import { useState } from "react";
 import { expect, fn } from "storybook/test";
 
 import preview from "#.storybook/preview";
 import { accounts } from "#src/web/features/transaction-list/fixtures";
-import type { FilterDraft } from "@/features/transaction-list/model/filter-draft";
 import type { CompanyNames } from "@/features/transaction-list/model/use-filter-token-search";
 import { FilterTokenSearchView } from "@/features/transaction-list/ui/filter-token-search-view";
 

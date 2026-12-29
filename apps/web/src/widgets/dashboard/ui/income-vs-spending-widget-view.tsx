@@ -1,3 +1,4 @@
+import type { CashFlow } from "@freenary/app-model/dashboard-finance";
 import { Bar } from "@freenary/ui/components/charts/bar";
 import { BarChart } from "@freenary/ui/components/charts/bar-chart";
 import { BarXAxis } from "@freenary/ui/components/charts/bar-x-axis";
@@ -13,7 +14,6 @@ import { CHART_COLOR_VARS } from "@/shared/lib/chart-colors";
 import { formatCurrency } from "@/shared/lib/format-currency";
 import { UnconvertedNote } from "@/shared/ui/unconverted-note";
 
-import type { CashFlow } from "../model/finance";
 import type { WidgetQuery } from "../model/widget-query";
 import { RangeToggle } from "./range-toggle";
 import {

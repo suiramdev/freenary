@@ -1,3 +1,4 @@
+import { localDayOfDate } from "@freenary/app-model/date-boundary";
 import {
   Empty,
   EmptyDescription,
@@ -13,7 +14,6 @@ import type { CategoryFilter } from "@/entities/category";
 import { m } from "@/paraglide/messages.js";
 import { orpc } from "@/shared/api";
 import { useNow } from "@/shared/lib/calendar-day";
-import { localDayOfDate } from "@/shared/lib/date-boundary";
 import type { AmountRange } from "@/shared/lib/text";
 import { UnconvertedNote } from "@/shared/ui/unconverted-note";
 

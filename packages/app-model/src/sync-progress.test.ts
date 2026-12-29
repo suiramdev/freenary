@@ -2,8 +2,7 @@ import { describe, expect, it } from "bun:test";
 
 import { Temporal } from "temporal-polyfill";
 
-import { dateOf } from "@/shared/lib/date-boundary";
-
+import { dateOf } from "./date-boundary";
 import { syncProgressShape } from "./sync-progress";
 import type { SyncProgress } from "./sync-progress";
 

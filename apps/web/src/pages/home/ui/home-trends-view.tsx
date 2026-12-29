@@ -1,3 +1,9 @@
+import { localDateOf } from "@freenary/app-model/date-boundary";
+import { accountKindOf, budgetTotalsOf } from "@freenary/app-model/home-hero";
+import {
+  PROJECTION_MONTHS,
+  projectNetWorth,
+} from "@freenary/app-model/net-worth-projection";
 import type { BudgetMonthRule } from "@freenary/domain/budget-month";
 import { Area, AreaChart } from "@freenary/ui/components/charts/area-chart";
 import { Band } from "@freenary/ui/components/charts/band";
@@ -12,7 +18,6 @@ import type { Temporal } from "temporal-polyfill";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { CHART_COLOR_VARS } from "@/shared/lib/chart-colors";
-import { localDateOf } from "@/shared/lib/date-boundary";
 import { formatCurrency } from "@/shared/lib/format-currency";
 import { ValueTabs } from "@/shared/ui/value-tabs";
 import {
@@ -30,12 +35,6 @@ import type {
   Overview,
   WidgetQuery,
 } from "@/widgets/dashboard";
-
-import { accountKindOf, budgetTotalsOf } from "../model/home-hero";
-import {
-  PROJECTION_MONTHS,
-  projectNetWorth,
-} from "../model/net-worth-projection";
 
 type TrendView = "month" | "next";
 

@@ -1,10 +1,7 @@
 import type { Temporal } from "temporal-polyfill";
 
-import {
-  dayDelta,
-  localDayOf,
-  recentDateLabel,
-} from "@/shared/lib/calendar-day";
+import { dayDelta, localDayOf } from "./calendar-day";
+import { recentDateLabel } from "./recent-date";
 
 const TIME_FORMAT: Intl.DateTimeFormatOptions = {
   hour: "numeric",
