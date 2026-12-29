@@ -22,7 +22,7 @@ Run these commands in this order. Each one is a step of the `ci` job.
    bun install --frozen-lockfile
    ```
 
-2. **Lint & format**: Oxlint and Oxfmt through Ultracite, then Stylelint on the stylesheets.
+2. **Lint & format**: Oxlint and Oxfmt through Ultracite, then Stylelint on the stylesheets, then the scripts that check interface labels, icons, stories and [web and mobile parity](../../reference/code-conventions.md#web-and-mobile-parity).
 
    ```bash
    bun run check
