@@ -141,6 +141,28 @@ The code has no `Effect.gen`, `Effect.runSync`, `Layer`, `Context` services, `Ef
 - A query keeps its last answer on the phone unless it sets `meta: { keepOffline: false }`. `accountPreferences` in `@/shared/lib/preferences` holds the choices that sign-out erases.
 - The mobile app has no Storybook: Storybook renders in a browser and the components are native.
 
+## Web and mobile parity
+
+`scripts/platform-parity.ts`, run by `bun run check`, compares `apps/web/src` with `apps/mobile/src`, tests excluded. It fails on:
+
+- An API procedure that only one app uses. The names come from `docs/reference/openapi.json`. Reading a procedure's cache key, as in `orpc.budget.getSyncStatus.key()`, does not count as a use.
+- A `packages/app-model` module that only one app imports.
+- A colour with the same name but a different value in `packages/ui/src/styles/globals.css` and `apps/mobile/src/shared/config/tokens.ts`. `chartBlue` in the tokens is `--chart-blue` in the stylesheet.
+- An exemption that is no longer needed.
+
+`platform-parity.json` holds the exemptions, under `procedures` and `modules`. Each names the app that has the feature (`only`) and the reason:
+
+```json
+"instance.claim": {
+  "only": "web",
+  "reason": "The first setup of an instance stays in the web app."
+}
+```
+
+A reason that starts with `Gap:` marks a feature the other app should get. Link its issue in the reason when there is one.
+
+The script does not see a feature that uses neither a new procedure nor a new `packages/app-model` module, such as one that only changes the interface or one that calls Better Auth, and it does not compare how the two apps look.
+
 ## Shared UI
 
 - `packages/ui` (`@freenary/ui`) holds the shared primitives: `src/components/` (the components, and `charts/` with the `legend`, `patterns`, `sankey` and `tooltip` folders), `src/hooks/`, `src/lib/` and `src/styles/` (`globals.css` and `fonts/`). Its `package.json` `exports` map lists the importable paths, such as `@freenary/ui/components/button` and `@freenary/ui/lib/utils`.

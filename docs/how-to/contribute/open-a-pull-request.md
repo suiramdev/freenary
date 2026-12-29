@@ -67,7 +67,7 @@ This page helps you turn a change into a pull request against `suiramdev/freenar
    - **Drawbacks**: the costs or risks of merging it.
    - **Prior art**: how similar problems were solved elsewhere.
    - **Evidence**: optional, strongly recommended for a change a user can see. Drag screenshots or a screen recording into the box so GitHub hosts them. Use fake data only: no real keys, tokens or personal data, and no file paths from your machine. Delete the section if it does not apply.
-   - **Notes**: one line per fact: `Closes #n`; the visual change, or "no visual change"; the tests added; the stories added or updated in `apps/storybook`, or "no component change"; the `docs/` pages updated, or "none" and why; any migration, breaking change or merge-order constraint.
+   - **Notes**: one line per fact: `Closes #n`; the visual change, or "no visual change"; the tests added; the stories added or updated in `apps/storybook`, or "no component change"; both `apps/web` and `apps/mobile` changed, or why only one; the `docs/` pages updated, or "none" and why; any migration, breaking change or merge-order constraint.
 
 7. Mark the pull request ready for review when it is done. On a draft pull request, the `ci`, `storybook` and `mobile` jobs of the `CI` workflow are skipped and only `compose` runs, so run the checks of step 4 locally; marking it ready starts them. Draft pull requests are also skipped by the `Triage` and `OpenBot review` workflows, and the `Stale drafts` workflow closes a draft after 30 days without activity. Reopen it when you pick the work up again.
 
