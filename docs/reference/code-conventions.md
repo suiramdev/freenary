@@ -132,7 +132,7 @@ The code has no `Effect.gen`, `Effect.runSync`, `Layer`, `Context` services, `Ef
 
 ## The mobile app
 
-- `apps/mobile/src/app/routes` holds one file per route, read by Expo Router. Each re-exports a page of `src/pages`, so `oxslop/no-reexport-only-modules` is off there. `src/app/navigation/root-layout.tsx` lists the screens and how each opens.
+- `apps/mobile/src/app/routes` holds one file per route, read by Expo Router. Each re-exports a page of `src/pages`, so `oxslop/no-reexport-only-modules` is off there. `src/app/navigation/root-layout.tsx` lists the screens and how each opens. A page under `(tabs)/(home,wealth,more)` opens inside the current tab, with the tab bar. A page under `(over)` covers the tab bar. The same page is in both when a dashboard or a conversation can open it.
 - In `apps/mobile/**`, `no-restricted-imports` refuses every `@freenary/api` import except `import type`. Shared logic comes from `@freenary/domain` and `@freenary/app-model`.
 - `systomic/no-hardcoded-values` is off: React Native has no CSS variables. Colours come from `useColors()` in `@/shared/theme`, built from `src/shared/config/tokens.ts`.
 - `src/app/polyfills` adds what Hermes, the JavaScript engine, lacks: most of `Intl` (English and French only), `crypto.randomUUID`, `Array.prototype.toSorted` and `Intl.DateTimeFormat.prototype.formatRange`.
