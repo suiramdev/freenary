@@ -28,7 +28,7 @@
   "procedures": {
     "assistant.deleteConversation": {
       "only": "mobile",
-      "reason": "Gap: the web app has no way to delete a conversation yet."
+      "reason": "Gap: the web app has no way to delete a conversation yet. https://github.com/suiramdev/freenary/issues/637"
     },
     "assistant.saveTurn": {
       "only": "web",
@@ -44,7 +44,7 @@
     },
     "budget.getMerchants": {
       "only": "web",
-      "reason": "Gap: mobile shows a company filter that is already set, but cannot pick a company yet."
+      "reason": "Gap: mobile shows a company filter that is already set, but cannot pick a company yet. https://github.com/suiramdev/freenary/issues/638"
     },
     "instance.bankConnectionCount": {
       "only": "web",
