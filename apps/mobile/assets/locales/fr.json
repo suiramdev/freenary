@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSLocalNetworkUsageDescription": "Freenary se connecte au serveur que vous choisissez, qui peut être sur votre réseau local."
+  }
+}

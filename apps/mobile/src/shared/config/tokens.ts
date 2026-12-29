@@ -1,0 +1,115 @@
+export type ColorScheme = "dark" | "light";
+
+const LIGHT = {
+  background: "#ffffff",
+  border: "#e5e5e5",
+  brandPink: "#db2777",
+  category: {
+    blue: "#1c69e3",
+    "blue-alt": "#23459d",
+    brown: "#815849",
+    "brown-alt": "#553c2b",
+    green: "#33903c",
+    "green-alt": "#10602d",
+    grey: "#71717b",
+    orange: "#d56a10",
+    "orange-alt": "#9b5400",
+    pink: "#c63895",
+    "pink-alt": "#96225c",
+    purple: "#8843db",
+    "purple-alt": "#572e9d",
+    teal: "#018d87",
+    "teal-alt": "#005e66",
+    yellow: "#b0890e",
+    "yellow-alt": "#7b7414",
+  },
+  chartBlue: "#2b7fff",
+  chartGreen: "#00c950",
+  chartGrey: "#71717b",
+  chartOrange: "#ff6900",
+  chartPink: "#f6339a",
+  chartPurple: "#ad46ff",
+  chartRed: "#fb2c36",
+  destructive: "#e7000b",
+  foreground: "#0a0a0a",
+  mutedForeground: "#737373",
+  nativeAlert: "rgba(252, 252, 252, 0.97)",
+  nativeFill: "rgba(120, 120, 128, 0.13)",
+  nativeGlass: "rgba(255, 255, 255, 0.76)",
+  nativeGlassEdge: "rgba(0, 0, 0, 0.1)",
+  nativeGround: "#f3f3f3",
+  nativeGroup: "#ffffff",
+  nativeScrim: "rgba(0, 0, 0, 0.32)",
+  nativeSeparator: "rgba(60, 60, 67, 0.2)",
+  nativeTint: "#db2777",
+  success: "#148815",
+  warning: "#f59e0b",
+  warningInk: "#b45309",
+  wash: "rgba(0, 0, 0, 0.08)",
+};
+
+export type Colors = typeof LIGHT;
+
+const DARK: Colors = {
+  background: "#0a0a0a",
+  border: "rgba(255, 255, 255, 0.1)",
+  brandPink: "#db2777",
+  category: {
+    blue: "#59a0f9",
+    "blue-alt": "#91d0fc",
+    brown: "#a57b68",
+    "brown-alt": "#d1b099",
+    green: "#53ca6d",
+    "green-alt": "#a6e997",
+    grey: "#9f9fa9",
+    orange: "#f28e42",
+    "orange-alt": "#f9c59c",
+    pink: "#ea75c2",
+    "pink-alt": "#fdb0d4",
+    purple: "#b180fc",
+    "purple-alt": "#c8aefa",
+    teal: "#31c3b5",
+    "teal-alt": "#82ede6",
+    yellow: "#f0c543",
+    "yellow-alt": "#f6eaa4",
+  },
+  chartBlue: "#51a2ff",
+  chartGreen: "#05df72",
+  chartGrey: "#9f9fa9",
+  chartOrange: "#ff8904",
+  chartPink: "#fb64b6",
+  chartPurple: "#c27aff",
+  chartRed: "#ff6467",
+  destructive: "#ff6467",
+  foreground: "#fafafa",
+  mutedForeground: "#a1a1a1",
+  nativeAlert: "rgba(44, 44, 46, 0.97)",
+  nativeFill: "rgba(120, 120, 128, 0.3)",
+  nativeGlass: "rgba(52, 52, 54, 0.72)",
+  nativeGlassEdge: "rgba(255, 255, 255, 0.16)",
+  nativeGround: "#0a0a0a",
+  nativeGroup: "#191919",
+  nativeScrim: "rgba(0, 0, 0, 0.55)",
+  nativeSeparator: "rgba(130, 130, 135, 0.36)",
+  nativeTint: "#f779ba",
+  success: "#44a73f",
+  warning: "#fcd34d",
+  warningInk: "#fcd34d",
+  wash: "rgba(255, 255, 255, 0.25)",
+};
+
+export const COLORS: Record<ColorScheme, Colors> = { dark: DARK, light: LIGHT };
+
+export const HERO = {
+  budget: ["#be185d", "#581c87"],
+  cash: ["#1d4ed8", "#1e1b4b"],
+  invest: ["#6d28d9", "#312e81"],
+  neutral: ["#52525b", "#27272a"],
+  savings: ["#0f766e", "#134e4a"],
+} as const;
+
+export const ON_HERO = "#ffffff";
+export const HERO_GLASS = "rgba(255, 255, 255, 0.18)";
+export const HERO_GLASS_STRONG = "rgba(255, 255, 255, 0.28)";
+
+export const RADIUS = { control: 14, group: 22, sheet: 36 } as const;

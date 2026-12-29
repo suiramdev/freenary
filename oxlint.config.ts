@@ -44,6 +44,9 @@ export default defineConfig(
         ".windsurf/**",
         "packages/ui/**",
         "apps/web/src/paraglide/**",
+        "apps/mobile/src/paraglide/**",
+        "apps/mobile/ios/**",
+        "apps/mobile/android/**",
         "lint/plugins/**",
       ],
       jsPlugins: [
@@ -75,6 +78,7 @@ export default defineConfig(
             "packages/api/src/**",
             "packages/app-model/src/**",
             "packages/domain/src/**",
+            "apps/mobile/src/**",
           ],
           rules: {
             "freenary/no-local-calendar-math": [
@@ -124,6 +128,32 @@ export default defineConfig(
           ],
           rules: {
             "safe-storage/no-raw-web-storage": "off",
+          },
+        },
+        {
+          files: ["apps/mobile/src/app/routes/**"],
+          rules: {
+            "oxslop/no-reexport-only-modules": "off",
+          },
+        },
+        {
+          files: ["apps/mobile/**"],
+          rules: {
+            "no-restricted-imports": [
+              "error",
+              {
+                patterns: [
+                  {
+                    allowTypeImports: true,
+                    group: ["@freenary/api", "@freenary/api/**"],
+                    message:
+                      "The app runs on a phone: take shared logic from @freenary/domain, and `import type` anything from @freenary/api.",
+                  },
+                ],
+              },
+            ],
+            "react/style-prop-object": ["error", { allow: ["StatusBar"] }],
+            "systomic/no-hardcoded-values": "off",
           },
         },
         {
