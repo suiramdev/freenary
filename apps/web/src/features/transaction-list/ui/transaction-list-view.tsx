@@ -1,4 +1,5 @@
 import type { ApiDayRange } from "@freenary/app-model/date-boundary";
+import type { MonthChoice } from "@freenary/app-model/transaction-filter-list";
 import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 import { Button } from "@freenary/ui/components/button";
 import { Tabs, TabsItem, TabsPanel } from "@freenary/ui/components/tabs";
@@ -11,7 +12,6 @@ import { formatCurrency } from "@/shared/lib/format-currency";
 import { ListSortToggle, useHoverIntent } from "@/shared/ui/list-controls";
 import { UnconvertedNote } from "@/shared/ui/unconverted-note";
 
-import type { MonthChoice } from "../model/filter-menus";
 import type { AccountChoice } from "../model/filter-suggestions";
 import type { SortMode, TransactionDirection } from "../model/list-search";
 import type { TransactionGrouping } from "../model/transaction-groups";

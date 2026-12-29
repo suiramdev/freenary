@@ -1,3 +1,4 @@
+import { accountTotalOf } from "@freenary/app-model/portfolio-account";
 import type { PortfolioAccount } from "@freenary/app-model/portfolio-account";
 
 import { m } from "@/paraglide/messages.js";
@@ -32,28 +33,6 @@ export const institutionLabel = (account: PortfolioAccount): string =>
 export const accountName = (account: PortfolioAccount): string =>
   account.name ?? ACCOUNT_TYPE_LABELS[account.type]();
 
-export interface HeldBalance {
-  balanceMinor: number;
-  convertedBalanceMinor: number | null;
-  currency: string;
-}
-
-export const heldBalancesOf = (account: PortfolioAccount): HeldBalance[] => {
-  if (account.balances.length > 0) {
-    return account.balances;
-  }
-
-  return account.balanceMinor === null || account.currency === null
-    ? []
-    : [
-        {
-          balanceMinor: account.balanceMinor,
-          convertedBalanceMinor: null,
-          currency: account.currency,
-        },
-      ];
-};
-
 export type AccountHeadline =
   | { kind: "none" }
   | { amount: string; kind: "single" }
@@ -68,46 +47,18 @@ export const accountHeadlineOf = (
   account: PortfolioAccount,
   reportingCurrency: string
 ): AccountHeadline => {
-  const held = heldBalancesOf(account);
-  const [only] = held;
+  const total = accountTotalOf(account, reportingCurrency);
 
-  if (!only) {
+  if (total === null) {
     return { kind: "none" };
   }
 
-  if (held.length === 1) {
-    return {
-      amount: formatCurrency(only.balanceMinor, only.currency),
-      kind: "single",
-    };
-  }
+  const { balanceMinor, currency, currencyCount, isEstimate } = total;
+  const amount = formatCurrency(balanceMinor, currency);
 
-  let totalMinor = 0;
-  let isComplete = true;
-
-  for (const balance of held) {
-    if (balance.convertedBalanceMinor === null) {
-      isComplete = false;
-    } else {
-      totalMinor += balance.convertedBalanceMinor;
-    }
-  }
-
-  return isComplete
-    ? {
-        amount: formatCurrency(totalMinor, reportingCurrency),
-        currencyCount: held.length,
-        isEstimate: held.some(
-          (balance) => balance.currency !== reportingCurrency
-        ),
-        kind: "several",
-      }
-    : {
-        amount: formatCurrency(only.balanceMinor, only.currency),
-        currencyCount: held.length,
-        isEstimate: false,
-        kind: "several",
-      };
+  return currencyCount === 1
+    ? { amount, kind: "single" }
+    : { amount, currencyCount, isEstimate, kind: "several" };
 };
 
 export const formatAccountBalances = (

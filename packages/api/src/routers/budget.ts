@@ -678,6 +678,7 @@ export const budgetRouter = {
                 exclusionReason: true,
               },
             },
+            accountId: true,
             amount: true,
             category: true,
             counterpartyName: true,
@@ -710,6 +711,7 @@ export const budgetRouter = {
         nextCursor,
         totals,
         transactions: transactions.map((t) => ({
+          accountId: t.accountId,
           amount: t.amount,
           category: effectiveCategory(t),
           counterpartyName: t.counterpartyName,

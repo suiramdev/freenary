@@ -52,6 +52,7 @@ import planeIcon from "kubai-icons/line/icons/plane";
 import plusIcon from "kubai-icons/line/icons/plus";
 import receiptIcon from "kubai-icons/line/icons/receipt";
 import repeatIcon from "kubai-icons/line/icons/repeat";
+import rotateCwIcon from "kubai-icons/line/icons/rotate-cw";
 import searchIcon from "kubai-icons/line/icons/search";
 import serverIcon from "kubai-icons/line/icons/server";
 import settingsIcon from "kubai-icons/line/icons/settings";
@@ -69,6 +70,7 @@ import tagIcon from "kubai-icons/line/icons/tag";
 import targetIcon from "kubai-icons/line/icons/target";
 import trashIcon from "kubai-icons/line/icons/trash";
 import undoTwoIcon from "kubai-icons/line/icons/undo-2";
+import uploadIcon from "kubai-icons/line/icons/upload";
 import userIcon from "kubai-icons/line/icons/user";
 import usersIcon from "kubai-icons/line/icons/users";
 import utensilsIcon from "kubai-icons/line/icons/utensils";
@@ -130,6 +132,7 @@ export const ICONS = {
   plus: plusIcon,
   receipt: receiptIcon,
   repeat: repeatIcon,
+  "rotate-cw": rotateCwIcon,
   search: searchIcon,
   server: serverIcon,
   settings: settingsIcon,
@@ -148,6 +151,7 @@ export const ICONS = {
   trash: trashIcon,
   undo: undoTwoIcon,
   "undo-2": undoTwoIcon,
+  upload: uploadIcon,
   user: userIcon,
   users: usersIcon,
   utensils: utensilsIcon,

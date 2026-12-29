@@ -1,7 +1,9 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { Pressable, StyleSheet } from "react-native";
+import type { ReactNode } from "react";
+import { Platform, Pressable, StyleSheet } from "react-native";
 import Animated, { FadeInUp, FadeOutUp } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { FullWindowOverlay } from "react-native-screens";
 
 import { dismissToast, toastStore } from "@/shared/lib/toast";
 import { useColors } from "@/shared/theme";
@@ -28,6 +30,13 @@ const styles = StyleSheet.create({
     right: 16,
   },
 });
+
+const AboveSheets = ({ children }: { children: ReactNode }) =>
+  Platform.OS === "ios" ? (
+    <FullWindowOverlay>{children}</FullWindowOverlay>
+  ) : (
+    children
+  );
 
 export const ToastView = () => {
   const colors = useColors();
@@ -57,33 +66,35 @@ export const ToastView = () => {
   } as const;
 
   return (
-    <Animated.View
-      accessibilityLiveRegion="polite"
-      entering={FadeInUp.duration(200)}
-      exiting={FadeOutUp.duration(150)}
-      key={id}
-      style={[
-        styles.toast,
-        { backgroundColor: colors.nativeGroup, top: insets.top + 8 },
-      ]}
-    >
-      <Icon color={mark[tone].color} name={mark[tone].name} size={20} />
-      <Pressable
-        accessibilityRole="alert"
-        onPress={dismissToast}
-        style={styles.text}
+    <AboveSheets>
+      <Animated.View
+        accessibilityLiveRegion="polite"
+        entering={FadeInUp.duration(200)}
+        exiting={FadeOutUp.duration(150)}
+        key={id}
+        style={[
+          styles.toast,
+          { backgroundColor: colors.nativeGroup, top: insets.top + 8 },
+        ]}
       >
-        <Text size="callout">{text}</Text>
-      </Pressable>
-      {action ? (
-        <LinkAction
-          label={action.label}
-          onPress={() => {
-            dismissToast();
-            action.onPress();
-          }}
-        />
-      ) : null}
-    </Animated.View>
+        <Icon color={mark[tone].color} name={mark[tone].name} size={20} />
+        <Pressable
+          accessibilityRole="alert"
+          onPress={dismissToast}
+          style={styles.text}
+        >
+          <Text size="callout">{text}</Text>
+        </Pressable>
+        {action ? (
+          <LinkAction
+            label={action.label}
+            onPress={() => {
+              dismissToast();
+              action.onPress();
+            }}
+          />
+        ) : null}
+      </Animated.View>
+    </AboveSheets>
   );
 };

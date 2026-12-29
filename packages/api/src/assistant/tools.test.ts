@@ -211,6 +211,7 @@ const budgetApi: AssistantToolApi["budget"] = {
       totals: { incoming: 250_000, outgoing: 180_000, unconvertedCount: 0 },
       transactions: [
         {
+          accountId: "account",
           amount: -4250,
           category: "groceries",
           counterpartyName: null,

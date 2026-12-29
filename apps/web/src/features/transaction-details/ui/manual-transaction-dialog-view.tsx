@@ -1,3 +1,4 @@
+import { minorAmountOf } from "@freenary/app-model/amount-input";
 import {
   MAX_MANUAL_DATE,
   MAX_MANUAL_TEXT_LENGTH,
@@ -31,7 +32,7 @@ import { useId, useState } from "react";
 import type { Transaction } from "@/entities/budget";
 import { m } from "@/paraglide/messages.js";
 import { bankDayOf, todayLocal } from "@/shared/lib/calendar-day";
-import { AmountInput, minorAmountOf } from "@/shared/ui/amount-input";
+import { AmountInput } from "@/shared/ui/amount-input";
 
 type Direction = "incoming" | "outgoing";
 

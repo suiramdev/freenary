@@ -169,6 +169,7 @@ const api: McpToolApi = {
         totals: null,
         transactions: [
           {
+            accountId: "account",
             amount: -1250,
             category: "groceries",
             counterpartyName: "Market",
@@ -444,6 +445,7 @@ describe("createFreenaryMcpServer", () => {
       totals: null,
       transactions: [
         {
+          accountId: "account",
           amount: "-12.50",
           exchangeFee: "0.25",
           id: "tx_1",

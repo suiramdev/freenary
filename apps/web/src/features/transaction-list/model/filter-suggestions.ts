@@ -6,6 +6,7 @@ import type {
   ExclusionDraft,
   FilterDraft,
 } from "@freenary/app-model/filter-draft";
+import { canAddFilter } from "@freenary/app-model/transaction-filter-list";
 import { CATEGORY_GROUPS, categoriesInGroup } from "@freenary/domain/taxonomy";
 import {
   AMOUNT_FILTER_OPERATORS,
@@ -32,7 +33,6 @@ import { foldForSearch } from "@/shared/lib/text";
 import {
   AMOUNT_OPERATOR_LABELS,
   AMOUNT_OPERATOR_SYMBOLS,
-  canAddFilter,
   categoryValueLabel,
   exclusionValueLabel,
   FILTER_FIELD_LABELS,

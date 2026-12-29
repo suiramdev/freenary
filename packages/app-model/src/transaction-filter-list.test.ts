@@ -3,12 +3,12 @@ import { describe, expect, it } from "bun:test";
 import { Temporal } from "temporal-polyfill";
 
 import {
-  EXCLUSION_PRESETS,
+  EXCLUSION_PRESET_FILTERS,
   pickedExclusionPreset,
   recentMonths,
   replacingField,
   singleValueOf,
-} from "./filter-menus";
+} from "./transaction-filter-list";
 
 describe("replacingField", () => {
   it("swaps the filter of the same field and keeps the others", () => {
@@ -85,7 +85,7 @@ describe("pickedExclusionPreset", () => {
       pickedExclusionPreset([
         { field: "exclusion", operator: "is", values: ["transaction"] },
       ])
-    ).toBe(EXCLUSION_PRESETS.length - 1);
+    ).toBe(EXCLUSION_PRESET_FILTERS.length - 1);
   });
 
   it("checks nothing for no exclusion filter or one no preset sets", () => {

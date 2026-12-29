@@ -1,6 +1,7 @@
 import { NativeTabs } from "expo-router/native-tabs";
 import type { ImageSourcePropType } from "react-native";
 
+import { useBackgroundSync } from "@/features/account-sync";
 import { m } from "@/paraglide/messages.js";
 import { useColors } from "@/shared/theme";
 import { FONT_FAMILY } from "@/shared/ui";
@@ -25,6 +26,8 @@ const TABS: readonly {
 
 export const TabsLayout = () => {
   const colors = useColors();
+
+  useBackgroundSync();
 
   return (
     <NativeTabs

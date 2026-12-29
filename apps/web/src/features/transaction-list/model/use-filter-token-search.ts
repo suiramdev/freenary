@@ -12,6 +12,10 @@ import {
   withOperator,
 } from "@freenary/app-model/filter-draft";
 import type { FilterDraft } from "@freenary/app-model/filter-draft";
+import {
+  searchKey,
+  withoutFilterAt,
+} from "@freenary/app-model/transaction-filter-list";
 import { toMinor } from "@freenary/domain/money";
 import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 import { Match } from "effect";
@@ -34,7 +38,6 @@ import type {
   FilterSuggestion,
   SuggestionContext,
 } from "./filter-suggestions";
-import { searchKey, withoutFilterAt } from "./filter-tokens";
 import type { TransactionDirection } from "./list-search";
 
 export interface FilterTokenSearchOptions extends ApiDayRange {

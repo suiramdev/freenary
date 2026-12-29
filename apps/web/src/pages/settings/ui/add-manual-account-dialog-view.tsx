@@ -1,3 +1,4 @@
+import { minorAmountOf } from "@freenary/app-model/amount-input";
 import { MAX_ACCOUNT_NAME_LENGTH } from "@freenary/domain/account-name";
 import { Button } from "@freenary/ui/components/button";
 import {
@@ -24,7 +25,7 @@ import { ACCOUNT_TYPE_LABELS } from "@/entities/account";
 import type { PortfolioAccount } from "@/entities/account";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
-import { AmountInput, minorAmountOf } from "@/shared/ui/amount-input";
+import { AmountInput } from "@/shared/ui/amount-input";
 
 type AccountType = PortfolioAccount["type"];
 

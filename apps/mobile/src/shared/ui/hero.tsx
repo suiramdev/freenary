@@ -33,6 +33,7 @@ const styles = StyleSheet.create({
   },
   hero: { paddingBottom: 20, paddingHorizontal: 16 },
   pressed: { opacity: 0.6 },
+  title: { flex: 1, paddingHorizontal: 10, textAlign: "center" },
   top: {
     alignItems: "center",
     flexDirection: "row",
@@ -89,11 +90,13 @@ export const HeroButton = ({
 export const Hero = ({
   children,
   leading,
+  title,
   tone,
   trailing,
 }: {
   children: ReactNode;
   leading?: ReactNode;
+  title?: string;
   tone: HeroTone;
   trailing?: ReactNode;
 }) => {
@@ -110,6 +113,17 @@ export const Hero = ({
       {isFocused ? <StatusBar style="light" /> : null}
       <View style={styles.top}>
         <View>{leading}</View>
+        {title ? (
+          <Text
+            accessibilityRole="header"
+            size="headline"
+            style={styles.title}
+            tone="onHero"
+            weight="semibold"
+          >
+            {title}
+          </Text>
+        ) : null}
         <View style={styles.trailing}>{trailing}</View>
       </View>
       {children}

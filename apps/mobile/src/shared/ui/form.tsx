@@ -1,7 +1,5 @@
 import {
   Column,
-  FieldGroup,
-  Host,
   ListItem,
   Picker,
   RNHostView,
@@ -17,17 +15,19 @@ import { useEffect } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import type { KeyboardTypeOptions } from "react-native";
 
-import { useColors, useScheme } from "@/shared/theme";
+import { useColors } from "@/shared/theme";
 import type { Colors } from "@/shared/theme";
 
+import { SectionContainer } from "./form-layout";
 import { Icon } from "./icon";
 import type { IconName } from "./icon";
 import { FONT_FAMILY, Text } from "./text";
 
 const styles = StyleSheet.create({
-  host: { flex: 1 },
   trailing: { alignItems: "center", flexDirection: "row", gap: 6 },
 });
+
+export { FormContainer as Form } from "./form-layout";
 
 const LABEL = { fontFamily: FONT_FAMILY.regular, fontSize: 16 };
 const FOOTNOTE = { fontFamily: FONT_FAMILY.regular, fontSize: 13 };
@@ -63,21 +63,13 @@ const Embedded = ({ children }: { children: ReactNode }) =>
     <View>{children}</View>
   );
 
-export const Form = ({ children }: { children: ReactNode }) => {
-  const scheme = useScheme();
+const SectionNote = ({ text }: { text: string }) => {
   const colors = useColors();
 
   return (
-    <Host
-      colorScheme={scheme}
-      seedColor={colors.brandPink}
-      style={[styles.host, { backgroundColor: colors.nativeGround }]}
-      useViewportSizeMeasurement
-    >
-      <FieldGroup style={{ backgroundColor: colors.nativeGround }}>
-        {children}
-      </FieldGroup>
-    </Host>
+    <SystemText textStyle={{ ...FOOTNOTE, color: colors.mutedForeground }}>
+      {text}
+    </SystemText>
   );
 };
 
@@ -89,33 +81,14 @@ export const FormSection = ({
   children: ReactNode;
   footer?: string;
   title?: string;
-}) => {
-  const colors = useColors();
-
-  return (
-    <FieldGroup.Section>
-      {title ? (
-        <FieldGroup.SectionHeader>
-          <SystemText
-            textStyle={{ ...FOOTNOTE, color: colors.mutedForeground }}
-          >
-            {title}
-          </SystemText>
-        </FieldGroup.SectionHeader>
-      ) : null}
-      {children}
-      {footer ? (
-        <FieldGroup.SectionFooter>
-          <SystemText
-            textStyle={{ ...FOOTNOTE, color: colors.mutedForeground }}
-          >
-            {footer}
-          </SystemText>
-        </FieldGroup.SectionFooter>
-      ) : null}
-    </FieldGroup.Section>
-  );
-};
+}) => (
+  <SectionContainer
+    footer={footer ? <SectionNote text={footer} /> : undefined}
+    header={title ? <SectionNote text={title} /> : undefined}
+  >
+    {children}
+  </SectionContainer>
+);
 
 export const FormRow = ({
   accessory = "none",
@@ -150,6 +123,7 @@ export const FormRow = ({
 
   return (
     <ListItem
+      colors={{ containerColor: "transparent" }}
       leading={glyph ? <Embedded>{glyph}</Embedded> : undefined}
       onPress={onPress}
       supportingText={
@@ -202,15 +176,32 @@ export const FormSwitch = ({
   onChange: (value: boolean) => void;
   testID?: string;
   value: boolean;
-}) => (
-  <Switch
-    disabled={disabled}
-    label={label}
-    onValueChange={onChange}
-    testID={testID}
-    value={value}
-  />
-);
+}) => {
+  const colors = useColors();
+  const control = (
+    <Switch
+      disabled={disabled}
+      label={Platform.OS === "android" ? undefined : label}
+      onValueChange={onChange}
+      testID={testID}
+      value={value}
+    />
+  );
+
+  return Platform.OS === "android" ? (
+    <ListItem
+      colors={{ containerColor: "transparent" }}
+      onPress={disabled ? undefined : () => onChange(!value)}
+      trailing={control}
+    >
+      <SystemText textStyle={{ ...LABEL, color: colors.foreground }}>
+        {label}
+      </SystemText>
+    </ListItem>
+  ) : (
+    control
+  );
+};
 
 export const FormTextInput = ({
   label,

@@ -4,16 +4,16 @@ export {
 } from "./api/subscription-queries";
 export {
   showsSubscriptionSettings,
-  SUBSCRIPTION_PROVIDER_NAMES,
   subscriptionChoiceId,
   subscriptionChoiceOf,
   usableSubscriptionsOf,
-} from "./model/providers";
+} from "@freenary/app-model/assistant-subscription-choice";
 export type {
   ConnectedSubscription,
   SubscriptionChoice,
   SubscriptionStatus,
-} from "./model/providers";
+} from "@freenary/app-model/assistant-subscription-choice";
+export { SUBSCRIPTION_PROVIDER_NAMES } from "./model/providers";
 export { SUBSCRIPTION_PROVIDERS } from "@freenary/domain/assistant-subscription";
 export type {
   ReasoningEffort,

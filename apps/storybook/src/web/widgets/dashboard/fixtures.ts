@@ -231,6 +231,7 @@ export const widgetTransactions: WidgetTransactions = {
   totals: null,
   transactions: transactions.map((transaction) => ({
     ...transaction,
+    accountId: "current",
     exchangeFeeMinor: transaction.exchangeFeeMinor ?? null,
     exclusion: transaction.exclusion ?? null,
     exclusionReason: transaction.exclusionReason ?? null,

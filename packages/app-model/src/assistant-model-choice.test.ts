@@ -4,7 +4,7 @@ import {
   resolveEffort,
   resolveModelChoice,
   SERVER_MODEL,
-} from "./model-choice";
+} from "./assistant-model-choice";
 
 const DEVICE = "Qwen3-4B-q4f16_1-MLC";
 

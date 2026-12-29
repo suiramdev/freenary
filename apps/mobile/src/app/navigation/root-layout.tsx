@@ -60,7 +60,7 @@ const Screens = () => {
         <Stack.Screen name="search" options={TALL_SHEET} />
         <Stack.Screen name="notifications" />
         <Stack.Screen name="to-check" />
-        <Stack.Screen name="chats" options={SHEET} />
+        <Stack.Screen name="chats" options={TALL_SHEET} />
         <Stack.Screen name="chat-model" options={SHEET} />
         <Stack.Screen name="conversation/[id]" />
         <Stack.Screen name="conversation/trace" options={SHEET} />

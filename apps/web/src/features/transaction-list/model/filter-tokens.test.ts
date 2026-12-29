@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 
+import { searchKey } from "@freenary/app-model/transaction-filter-list";
 import type { TransactionFilter } from "@freenary/domain/transaction-filters";
 
 import {
@@ -16,7 +17,6 @@ import {
   filterTokenSentence,
   filterTokenText,
   highlightedChartCategories,
-  searchKey,
   selectChartCategory,
 } from "./filter-tokens";
 

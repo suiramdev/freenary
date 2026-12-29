@@ -1,8 +1,7 @@
+import { assistantToolNameOf } from "@freenary/app-model/assistant-tool-payload";
 import type { AssistantChatToolName } from "@freenary/domain/assistant-tool-names";
 
 import { m } from "@/paraglide/messages.js";
-
-import { assistantToolNameOf } from "./tool-details";
 
 const ASSISTANT_TOOL_MESSAGES = {
   get_accounts_overview: m.assistant_tool_accounts,

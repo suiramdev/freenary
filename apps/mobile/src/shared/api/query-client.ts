@@ -109,7 +109,7 @@ export const offlineCopyOptions = (): Omit<
   dehydrateOptions: {
     shouldDehydrateMutation: () => false,
     shouldDehydrateQuery: (query) =>
-      query.state.status === "success" && query.meta?.keepOffline !== false,
+      query.state.data !== undefined && query.meta?.keepOffline !== false,
   },
   maxAge: OFFLINE_COPY_MS,
   persister,
