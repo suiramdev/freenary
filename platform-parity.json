@@ -1,0 +1,82 @@
+{
+  "modules": {
+    "category-chart-color": {
+      "only": "web",
+      "reason": "Returns a CSS variable. Mobile reads the same palette from its colour tokens."
+    },
+    "filter-draft": {
+      "only": "web",
+      "reason": "Steps of a filter typed in the web search field. Mobile picks filters from menus."
+    },
+    "notification-time": {
+      "only": "web",
+      "reason": "Mobile words the time of a notification with moment-label, as its design asks."
+    },
+    "sankey-side-label": {
+      "only": "web",
+      "reason": "Fits a label and its value on one line of an SVG. Mobile draws the label as native text."
+    },
+    "sync-progress": {
+      "only": "web",
+      "reason": "Text of the web sync toast. Mobile syncs without showing the steps."
+    },
+    "transaction-days": {
+      "only": "mobile",
+      "reason": "Day lists of an account and a budget category. The web groups rows in transaction-groups.ts."
+    }
+  },
+  "procedures": {
+    "assistant.deleteConversation": {
+      "only": "mobile",
+      "reason": "Gap: the web app has no way to delete a conversation yet."
+    },
+    "assistant.saveTurn": {
+      "only": "web",
+      "reason": "Saves answers of the model that runs in the browser. Mobile has no on-device model."
+    },
+    "bankInstitutions.list": {
+      "only": "web",
+      "reason": "Server settings: operators change them in the web app."
+    },
+    "bankInstitutions.setActive": {
+      "only": "web",
+      "reason": "Server settings: operators change them in the web app."
+    },
+    "budget.getMerchants": {
+      "only": "web",
+      "reason": "Gap: mobile shows a company filter that is already set, but cannot pick a company yet."
+    },
+    "instance.bankConnectionCount": {
+      "only": "web",
+      "reason": "Server settings: operators change them in the web app."
+    },
+    "instance.check": {
+      "only": "web",
+      "reason": "Server settings: operators change them in the web app."
+    },
+    "instance.claim": {
+      "only": "web",
+      "reason": "The first setup of an instance stays in the web app."
+    },
+    "instance.complete": {
+      "only": "web",
+      "reason": "The first setup of an instance stays in the web app."
+    },
+    "instance.save": {
+      "only": "web",
+      "reason": "Server settings: operators change them in the web app."
+    },
+    "instance.update": {
+      "only": "web",
+      "reason": "Announces a new server release, which is installed on the server, not from a phone."
+    },
+    "instance.version": {
+      "only": "mobile",
+      "reason": "Checks that the app and the server fit. The web app ships with its server."
+    },
+    "onboarding.getStatus": {
+      "only": "web",
+      "reason": "Mobile reads the same answer from auth.viewer."
+    }
+  }
+}
