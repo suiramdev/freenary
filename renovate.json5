@@ -20,9 +20,10 @@
   // branch here, which is what makes the automerge below safe to leave on.
   minimumReleaseAge: "3 days",
 
-  // .github/workflows/renovate-lockfile.yml commits bun.lock on Renovate's own
-  // branches. Without this, Renovate reads that commit as a branch someone else
-  // changed and stops updating and merging the pull request.
+  // .github/workflows/renovate-lockfile.yml commits bun.lock and the generated
+  // compose reference on Renovate's own branches. Without this, Renovate reads
+  // that commit as a branch someone else changed and stops updating and merging
+  // the pull request.
   gitIgnoredAuthors: ["41898282+github-actions[bot]@users.noreply.github.com"],
 
   lockFileMaintenance: {

@@ -3,7 +3,10 @@ name: Renovate lockfile
 # Renovate cannot read a Bun workspace catalog yet, so `renovate.json5` updates
 # the catalog in the root package.json through a regex custom manager. A custom
 # manager writes no lock file, and `bun install --frozen-lockfile` in CI refuses
-# a catalog that moved without bun.lock. This job closes that one gap.
+# a catalog that moved without bun.lock. An image update leaves a second file
+# behind: docs/reference/compose-files.md is generated from the compose files and
+# names their images, and `docs:check` in CI refuses a stale page. This job
+# refreshes both.
 #
 # The push below carries GITHUB_TOKEN, and a push made with that token starts no
 # workflow. GitHub exempts workflow_dispatch and repository_dispatch from that
@@ -29,6 +32,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # The compose step compares the branch with where it left dev.
+          fetch-depth: 0
 
       # This job writes bun.lock, so it runs the Bun the repository pins rather
       # than `latest`: another version can rewrite the whole file for its own
@@ -42,19 +48,49 @@ jobs:
       # already locked for itself.
       - run: bun install --lockfile-only --ignore-scripts
 
-      - name: Commit bun.lock and start CI on the new commit
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Commit bun.lock
         run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git diff --quiet -- bun.lock; then
             echo "bun.lock already matches the manifests"
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore(deps): refresh bun.lock" -- bun.lock
+
+      # The generator loads the API, so it needs an install and runs package code
+      # with this job's write token. Only a branch that changes a compose file and
+      # leaves bun.lock alone gets here, so that code is what dev already runs.
+      - name: Commit the compose reference
+        env:
+          BASE: origin/${{ github.event.repository.default_branch }}
+        run: |
+          if git diff --quiet "$BASE...HEAD" -- "docker-compose*.yml" "deploy/*.yml"; then
+            echo "No compose file changed"
+            exit 0
+          fi
+          if ! git diff --quiet "$BASE...HEAD" -- bun.lock; then
+            echo "::warning::This branch changes a compose file and bun.lock. Run \`bun run docs:generate\` on it by hand."
+            exit 0
+          fi
+          bun install --frozen-lockfile
+          bun run docs:generate
+          if git diff --quiet -- docs/reference/compose-files.md; then
+            echo "docs/reference/compose-files.md already matches the compose files"
+            exit 0
+          fi
+          git commit -m "docs: regenerate the compose reference" -- docs/reference/compose-files.md
+
+      - name: Push and start CI on the new commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(git rev-parse HEAD)" = "$GITHUB_SHA" ]; then
+            echo "Nothing to push"
+            exit 0
+          fi
           git push
           if ! gh workflow run ci.yml --ref "$GITHUB_REF_NAME"; then
-            echo "::error::bun.lock is committed, but CI did not start on it. GitHub reads the workflow_dispatch trigger from the default branch, so this call works only while ci.yml on dev carries it. Start CI by hand on $GITHUB_REF_NAME."
+            echo "::error::The refreshed files are committed, but CI did not start on them. GitHub reads the workflow_dispatch trigger from the default branch, so this call works only while ci.yml on dev carries it. Start CI by hand on $GITHUB_REF_NAME."
             exit 1
           fi
