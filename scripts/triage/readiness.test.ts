@@ -275,6 +275,7 @@ describe("checkGaps", () => {
       checkGaps([
         { conclusion: null, id: 1, name: "ci", status: "in_progress" },
         { conclusion: "failure", id: 2, name: "compose", status: "completed" },
+        { conclusion: "success", id: 10, name: "mobile", status: "completed" },
       ])
     ).toEqual([
       { owner: "waiting", text: "Wait for the `ci` check." },
@@ -282,13 +283,24 @@ describe("checkGaps", () => {
     ]);
   });
 
-  it("passes when both checks succeed", () => {
+  it("passes when every check succeeds", () => {
     expect(
       checkGaps([
         { conclusion: "success", id: 1, name: "ci", status: "completed" },
         { conclusion: "success", id: 2, name: "compose", status: "completed" },
+        { conclusion: "success", id: 10, name: "mobile", status: "completed" },
       ])
     ).toEqual([]);
+  });
+
+  it("flags a failed mobile check", () => {
+    expect(
+      checkGaps([
+        { conclusion: "success", id: 1, name: "ci", status: "completed" },
+        { conclusion: "success", id: 2, name: "compose", status: "completed" },
+        { conclusion: "failure", id: 3, name: "mobile", status: "completed" },
+      ])
+    ).toEqual([{ owner: "author", text: "Fix the failing `mobile` check." }]);
   });
 });
 
@@ -384,6 +396,7 @@ describe("checkGaps with reruns", () => {
         { conclusion: "success", id: 9, name: "ci", status: "completed" },
         { conclusion: "failure", id: 3, name: "ci", status: "completed" },
         { conclusion: "success", id: 4, name: "compose", status: "completed" },
+        { conclusion: "success", id: 10, name: "mobile", status: "completed" },
       ])
     ).toEqual([]);
   });
@@ -604,6 +617,7 @@ describe("superseded checks", () => {
       checkGaps([
         { conclusion: "cancelled", id: 1, name: "ci", status: "completed" },
         { conclusion: "stale", id: 2, name: "compose", status: "completed" },
+        { conclusion: "success", id: 10, name: "mobile", status: "completed" },
       ])
     ).toEqual([
       { owner: "waiting", text: "Wait for the `ci` check." },
