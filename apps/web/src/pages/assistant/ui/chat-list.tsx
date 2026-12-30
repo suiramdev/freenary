@@ -11,13 +11,16 @@ import {
   PlusIcon,
 } from "kubai-icons-react/line";
 import type { KubaiIconComponent } from "kubai-icons-react/line";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { Temporal } from "temporal-polyfill";
 
 import type { DashboardSummary } from "@/entities/dashboard";
 import { m } from "@/paraglide/messages.js";
 import { getLocale } from "@/paraglide/runtime.js";
 import { recentDateLabel } from "@/shared/lib/calendar-day";
+
+import { ChatRowMenu } from "./chat-row-menu";
+import { DeleteChatDialog } from "./delete-chat-dialog";
 
 export interface ChatSummary {
   id: string;
@@ -28,11 +31,17 @@ export interface ChatSummary {
 interface ChatListProps {
   chats: ChatSummary[] | undefined;
   dashboards: DashboardSummary[] | undefined;
+  deletingChatId: string | null;
+  onDeleteChat: (chatId: string) => void;
   today: Temporal.PlainDate;
 }
 
-interface ListRowProps {
-  current: boolean;
+interface DeleteRequest {
+  chatId: string;
+  trigger: HTMLElement | null;
+}
+
+interface RowContentProps {
   date: Temporal.PlainDate;
   icon: KubaiIconComponent;
   title: string;
@@ -45,15 +54,12 @@ const SKELETON_ROWS = 5;
 
 const AddIcon = PlusIcon;
 
-const rowClass =
-  "hover:bg-accent focus-visible:ring-ring/50 flex h-9 items-center gap-2.5 rounded-md px-2 text-sm outline-none focus-visible:ring-3";
+const rowClass = "hover:bg-accent flex items-center rounded-md";
 
-const RowContent = ({
-  date,
-  icon: Icon,
-  title,
-  today,
-}: Omit<ListRowProps, "current">) => (
+const rowLinkClass =
+  "focus-visible:ring-ring/50 flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 text-sm outline-none focus-visible:ring-3";
+
+const RowContent = ({ date, icon: Icon, title, today }: RowContentProps) => (
   <>
     <Icon
       aria-hidden="true"
@@ -83,18 +89,39 @@ const EmptyList = ({ children }: { children: string }) => (
   </p>
 );
 
-export const ChatList = ({ chats, dashboards, today }: ChatListProps) => {
+export const ChatList = ({
+  chats,
+  dashboards,
+  deletingChatId,
+  onDeleteChat,
+  today,
+}: ChatListProps) => {
   const pathname = useLocation({ select: (location) => location.pathname });
   const tabsId = useId();
   const [selectedIndex, setSelectedIndex] = useState(
     pathname.startsWith("/dashboards") ? 1 : 0
   );
 
+  const newChatRef = useRef<HTMLButtonElement>(null);
+  const [deleteRequest, setDeleteRequest] = useState<DeleteRequest | null>(
+    null
+  );
+
+  const [isConfirming, setIsConfirming] = useState(false);
+  const isRequestedChatListed =
+    chats?.some(({ id }) => id === deleteRequest?.chatId) ?? false;
+
+  const focusAfterDialog = () =>
+    deleteRequest?.trigger?.isConnected
+      ? deleteRequest.trigger
+      : newChatRef.current;
+
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <Button
         className="w-full justify-start"
         leadingIcon={AddIcon}
+        ref={newChatRef}
         render={<Link to="/ask" />}
         variant="secondary"
       >
@@ -124,12 +151,16 @@ export const ChatList = ({ chats, dashboards, today }: ChatListProps) => {
         <ul className="flex flex-col gap-0.5">
           {chats?.map((chat) => {
             const current = pathname === `/ask/${chat.id}`;
+            const title = chat.title ?? m.ask_untitled_chat();
 
             return (
-              <li key={chat.id}>
+              <li
+                className={cn(rowClass, "pe-1", current && "bg-accent")}
+                key={chat.id}
+              >
                 <Link
                   aria-current={current ? "page" : undefined}
-                  className={cn(rowClass, current && "bg-accent")}
+                  className={rowLinkClass}
                   params={{ conversationId: chat.id }}
                   title={chat.title ?? undefined}
                   to="/ask/$conversationId"
@@ -137,10 +168,17 @@ export const ChatList = ({ chats, dashboards, today }: ChatListProps) => {
                   <RowContent
                     date={localDayOfDate(chat.updatedAt)}
                     icon={MessageCircleIcon}
-                    title={chat.title ?? m.ask_untitled_chat()}
+                    title={title}
                     today={today}
                   />
                 </Link>
+                <ChatRowMenu
+                  onDelete={(trigger) => {
+                    setDeleteRequest({ chatId: chat.id, trigger });
+                    setIsConfirming(true);
+                  }}
+                  title={title}
+                />
               </li>
             );
           })}
@@ -160,9 +198,9 @@ export const ChatList = ({ chats, dashboards, today }: ChatListProps) => {
         )}
         <ul className="flex flex-col gap-0.5">
           {dashboards?.map((dashboard) => (
-            <li key={dashboard.id}>
+            <li className={rowClass} key={dashboard.id}>
               <Link
-                className={rowClass}
+                className={rowLinkClass}
                 params={{ dashboardId: dashboard.id }}
                 title={dashboard.title}
                 to="/dashboards/$dashboardId"
@@ -178,6 +216,19 @@ export const ChatList = ({ chats, dashboards, today }: ChatListProps) => {
           ))}
         </ul>
       </TabsPanel>
+      <DeleteChatDialog
+        finalFocus={focusAfterDialog}
+        isDeleting={
+          deletingChatId !== null && deletingChatId === deleteRequest?.chatId
+        }
+        onConfirm={() => {
+          if (deleteRequest) {
+            onDeleteChat(deleteRequest.chatId);
+          }
+        }}
+        onOpenChange={setIsConfirming}
+        open={isConfirming && isRequestedChatListed}
+      />
     </div>
   );
 };

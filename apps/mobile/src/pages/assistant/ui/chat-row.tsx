@@ -63,14 +63,14 @@ export const ChatRow = ({
             style={[styles.delete, { backgroundColor: colors.destructive }]}
           >
             <Text tone="onHero" weight="semibold">
-              {m.mobile_ask_delete()}
+              {m.ask_delete()}
             </Text>
           </Pressable>
         )}
       >
         <Pressable
           accessibilityActions={[
-            { label: m.mobile_ask_delete(), name: DELETE_ACTION },
+            { label: m.ask_delete(), name: DELETE_ACTION },
           ]}
           accessibilityRole="button"
           onAccessibilityAction={({ nativeEvent }) => {

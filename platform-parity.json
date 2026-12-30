@@ -26,10 +26,6 @@
     }
   },
   "procedures": {
-    "assistant.deleteConversation": {
-      "only": "mobile",
-      "reason": "Gap: the web app has no way to delete a conversation yet. https://github.com/suiramdev/freenary/issues/637"
-    },
     "assistant.saveTurn": {
       "only": "web",
       "reason": "Saves answers of the model that runs in the browser. Mobile has no on-device model."
