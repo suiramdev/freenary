@@ -37,16 +37,16 @@ export const useDeleteChat = () => {
   });
 
   return (conversationId: string, onCancel: () => void) =>
-    Alert.alert(m.mobile_ask_delete_title(), m.mobile_ask_delete_text(), [
+    Alert.alert(m.ask_delete_title(), m.ask_delete_text(), [
       {
         onPress: onCancel,
         style: "cancel",
-        text: m.mobile_ask_delete_cancel(),
+        text: m.ask_delete_cancel(),
       },
       {
         onPress: () => mutate({ conversationId }),
         style: "destructive",
-        text: m.mobile_ask_delete(),
+        text: m.ask_delete(),
       },
     ]);
 };

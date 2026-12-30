@@ -1,3 +1,4 @@
+import { fn } from "storybook/test";
 import { Temporal } from "temporal-polyfill";
 
 import preview from "#.storybook/preview";
@@ -7,7 +8,13 @@ import { AskAreaView } from "@/pages/assistant/ui/ask-area-view";
 const meta = preview.meta({
   args: {
     children: <p className="text-muted-foreground p-4 text-sm">Chat content</p>,
-    lists: { chats, dashboards, today: Temporal.PlainDate.from("2026-12-10") },
+    lists: {
+      chats,
+      dashboards,
+      deletingChatId: null,
+      onDeleteChat: fn(),
+      today: Temporal.PlainDate.from("2026-12-10"),
+    },
   },
   component: AskAreaView,
   title: "App/Pages/Assistant/Ask area",
@@ -20,6 +27,8 @@ export const Loading = meta.story({
     lists: {
       chats: undefined,
       dashboards: undefined,
+      deletingChatId: null,
+      onDeleteChat: fn(),
       today: Temporal.PlainDate.from("2026-12-10"),
     },
   },
